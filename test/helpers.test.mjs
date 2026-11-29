@@ -349,3 +349,47 @@ test("deviceTypeOf: wet-dry vacuum, mopping robot, robot vacuum", () => {
   assert.equal(deviceTypeOf({ kind: "robot", name: "Braava jet m6", entities: {}, dock: {} }), "robot_mop");
   assert.equal(deviceTypeOf({ kind: "robot", name: "Roomba i7+", entities: {}, dock: {} }), "robot_vacuum");
 });
+
+// A SwitchBot K11+ Pro over Matter, as Home Assistant 2026.11 exposes it (issue #27 of ha-notify-hub), next to a Matter
+// light that must stay out.
+const matterHass = () => ({
+  devices: {
+    rvc: { id: "rvc", name: "K11+ Pro", manufacturer: "SwitchBot", model: "K11+ pro", identifiers: [["matter", "x"]] },
+    lamp: { id: "lamp", name: "Lamp", manufacturer: "Signify", model: "Hue", identifiers: [["matter", "y"]] },
+  },
+  entities: {
+    "vacuum.k11": { entity_id: "vacuum.k11", platform: "matter", device_id: "rvc", translation_key: "vacuum" },
+    "sensor.k11_state": { entity_id: "sensor.k11_state", platform: "matter", device_id: "rvc", translation_key: "operational_state" },
+    "sensor.k11_error": { entity_id: "sensor.k11_error", platform: "matter", device_id: "rvc", translation_key: "operational_error" },
+    "select.k11_mode": { entity_id: "select.k11_mode", platform: "matter", device_id: "rvc", translation_key: "clean_mode" },
+    "button.k11_identify": { entity_id: "button.k11_identify", platform: "matter", device_id: "rvc" },
+    "light.lamp": { entity_id: "light.lamp", platform: "matter", device_id: "lamp" },
+  },
+  states: {},
+});
+
+test("Matter: robot vacuums only, their keys mapped, the brand from the manufacturer", () => {
+  const { devices: found } = vc.resolve(matterHass());
+  assert.equal(found.length, 1);
+  const [dev] = found;
+  assert.equal(dev.kind, "robot");
+  assert.equal(dev.vacuum, "vacuum.k11");
+  assert.equal(dev.entities.status, "sensor.k11_state");
+  assert.equal(dev.entities.vacuum_error, "sensor.k11_error");
+  assert.equal(dev.entities.cleaning_mode, "select.k11_mode");
+  assert.equal(vc.platformBrand(dev), "switchbot");
+  assert.equal(vc.brandFor(dev).name, "SwitchBot");
+  assert.equal(vc.autoSvg({ ...dev, dock: {} }), vc.switchbotPicture("K11+ Pro"));
+  assert.equal(vc.deviceTypeOf(dev), "robot_vacuum");
+  for (const [manufacturer, brand] of [["Roborock", "roborock"], ["Dreame Technology", "dreame"], ["ECOVACS", "ecovacs"], ["iRobot", "irobot"], ["Acme", null]])
+    assert.equal(vc.platformBrand({ platform: "matter", manufacturer }), brand);
+});
+
+test("Matter: operational states give the color and the animation", () => {
+  assert.equal(vc.statusClass("running"), "active");
+  assert.equal(vc.statusClass("seeking_charger"), "active");
+  assert.equal(vc.statusClass("docked"), "ok");
+  assert.equal(vc.activityOf("running", "Deep Clean"), "vacuum");
+  assert.equal(vc.activityOf("seeking_charger"), "returning");
+  assert.equal(vc.activityOf("stopped"), null);
+});

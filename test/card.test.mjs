@@ -1465,3 +1465,18 @@ test("room selector: no passes row for a Roborock robot on the Xiaomi Miio integ
   assert.match(card.shadowRoot.innerHTML, />Kitchen</);
   assert.doesNotMatch(card.shadowRoot.innerHTML, /data-passes/);
 });
+
+test("an Identify button is not listed as a routine", () => {
+  const card = newCard(makeHass());
+  const dev = { name: "Saros", extra: { button: ["button.routine", "button.identify"] } };
+  card._hass = {
+    ...card._hass,
+    states: {
+      "button.routine": { entity_id: "button.routine", state: "unknown", attributes: { friendly_name: "Saros Morning" } },
+      "button.identify": { entity_id: "button.identify", state: "unknown", attributes: { friendly_name: "Saros Identify", device_class: "identify" } },
+    },
+  };
+  const html = card._routines(dev);
+  assert.match(html, /Morning/);
+  assert.doesNotMatch(html, /Identify/);
+});

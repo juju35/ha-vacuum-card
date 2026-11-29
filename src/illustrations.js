@@ -410,6 +410,8 @@ export const SWITCHBOT_MODELS = {
   "robot vacuum cleaner k11 plus": "K11+",
   "robot vacuum cleaner k11+": "K11+",
   "robot vacuum cleaner k11 plus pro": "K11+ Pro",
+  // Over Matter: the model the robot reports (its brand comes from the manufacturer).
+  "k11+ pro": "K11+ Pro",
   "k20 vacuum": "K20+ Pro",
   "k20+ pro": "K20+ Pro",
   "robot vacuum cleaner k20 plus pro": "K20+ Pro",

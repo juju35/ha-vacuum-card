@@ -110,7 +110,7 @@ export const statusClass = (state) => {
   const s = String(state || "").toLowerCase();
   if (/error|problem|offline|locked|fail|unavailable/.test(s)) return "crit";
   if (/paused|waiting|updating|starting|unknown/.test(s)) return "warn";
-  if (/clean|mop|sweep|washing|mapping|target|return|docking|emptying|drying|dusting|patrol|ventilating/.test(s)) return "active";
+  if (/clean|mop|sweep|washing|mapping|target|return|docking|emptying|drying|dusting|patrol|ventilating|running|seeking_charger/.test(s)) return "active";
   if (/charg|docked|ready/.test(s)) return "ok";
   return "idle";
 };
@@ -190,7 +190,7 @@ export const resolve = (hass) => {
     if (!d) continue;
     const vacuum = item.entities.roborock || item.entities._vacuum;
     // The Xiaomi integrations cover every Xiaomi device (purifiers, lamps…): only their vacuums are kept.
-    // Neither are Dreame devices without a vacuum (lawn mowers…).
+    // Neither are Dreame devices without a vacuum (lawn mowers…), nor the other Matter devices (lights, plugs…).
     if (item.platform !== "roborock" && !vacuum) continue;
     if (item.platform === "roborock" && isDock(d)) docks.push({ d, item });
     else {
@@ -202,6 +202,7 @@ export const resolve = (hass) => {
         name: devName(d),
         rawName: d.name,
         model: d.model,
+        manufacturer: d.manufacturer,
         platform: item.platform,
         kind,
         vacuum,

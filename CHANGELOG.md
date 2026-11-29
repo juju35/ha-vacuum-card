@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.22.0 - 2026-11-29
+
+### Features
+- Matter robot vacuums (`matter` integration): status (`operational_state`), error (`operational_error`), cleaning mode (`clean_mode`), battery and controls; the brand (logo, accent, picture) comes from the device's manufacturer, since Matter is a protocol — only Matter devices with a vacuum are listed. The SwitchBot K11+ Pro is recognized from the model it reports over Matter (`K11+ pro`). Running counts as cleaning and seeking the charger as returning.
+
+### Fixes
+- An Identify button (`device_class: identify`) is no longer listed as a routine, whatever the integration.
+
 ## 2.21.0 - 2026-11-27
 
 ### Features

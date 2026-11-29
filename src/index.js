@@ -44,12 +44,12 @@ for (const card of [
   {
     type: "vacuum-card",
     name: "Vacuum Card",
-    description: "Monitor and control a Roborock, Xiaomi, Dreame, Ecovacs, Dyson, iRobot or SwitchBot robot vacuum or wet-dry vacuum: status, battery, routines, dock, maintenance and statistics.",
+    description: "Monitor and control a Roborock, Xiaomi, Dreame, Ecovacs, Dyson, iRobot, SwitchBot or Matter robot vacuum or wet-dry vacuum: status, battery, routines, dock, maintenance and statistics.",
   },
   {
     type: "vacuum-mini-card",
     name: "Vacuum Mini Card",
-    description: "Compact Roborock, Xiaomi, Dreame, Ecovacs, Dyson, iRobot or SwitchBot robot vacuum overview: status, battery, current room and quick controls.",
+    description: "Compact Roborock, Xiaomi, Dreame, Ecovacs, Dyson, iRobot, SwitchBot or Matter robot vacuum overview: status, battery, current room and quick controls.",
   },
 ]) {
   if (!window.customCards.some((c) => c.type === card.type))
