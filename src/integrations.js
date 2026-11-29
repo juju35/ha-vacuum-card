@@ -2,7 +2,7 @@
 // header and the accent color of the buttons, from the logo: [light theme, dark theme]. The light-theme shades are
 // darker so that the tinted buttons keep at least the contrast of the Roborock red (≈ 3.5:1) on a white card;
 // the dark-theme ones are the logo colors.
-import { IMG_LOGO, IMG_LOGO_DREAME, IMG_LOGO_DYSON, IMG_LOGO_ECOVACS, IMG_LOGO_IROBOT, IMG_LOGO_MIHOME, IMG_LOGO_SWITCHBOT, IMG_LOGO_XIAOMI } from "./constants.js";
+import { IMG_LOGO, IMG_LOGO_DREAME, IMG_LOGO_DYSON, IMG_LOGO_ECOVACS, IMG_LOGO_IROBOT, IMG_LOGO_MATTER, IMG_LOGO_MIHOME, IMG_LOGO_SWITCHBOT, IMG_LOGO_XIAOMI } from "./constants.js";
 import { brandOf } from "./models.js";
 
 export const BRANDS = {
@@ -14,8 +14,10 @@ export const BRANDS = {
   dyson: { logo: IMG_LOGO_DYSON, name: "Dyson", site: "https://www.dyson.com", accent: ["#4a4a4a", "#b8b8b8"] },
   irobot: { logo: IMG_LOGO_IROBOT, name: "iRobot", site: "https://www.irobot.com", accent: ["#4a8209", "#64a70b"] },
   switchbot: { logo: IMG_LOGO_SWITCHBOT, name: "SwitchBot", site: "https://www.switch-bot.com", accent: ["#b8292b", "#e5484d"] },
+  // A Matter robot of a manufacturer the cards do not know: the Matter mark and a neutral slate accent.
+  matter: { logo: IMG_LOGO_MATTER, name: "Matter", site: "https://csa-iot.org/all-solutions/matter/", accent: ["#475569", "#94a3b8"] },
 };
-export const brandFor = (dev) => BRANDS[brandOf(dev.model)] || BRANDS[PLATFORMS[dev.platform]] || BRANDS.roborock;
+export const brandFor = (dev) => BRANDS[brandOf(dev.model)] || BRANDS[platformBrand(dev)] || BRANDS.roborock;
 // Accent of the device's brand for the current theme, overriding the default red of the shared styles.
 export const accentStyle = (dev, hass) => `:host { --vc-accent: ${brandFor(dev).accent[hass?.themes?.darkMode ? 1 : 0]}; }`;
 // Integrations the cards read → their logo.
@@ -30,7 +32,22 @@ export const PLATFORMS = {
   braava_240_ble: "irobot",
   switchbot: "switchbot",
   switchbot_cloud: "switchbot",
+  // Matter is a protocol, not a brand: the brand comes from the device's manufacturer (platformBrand).
+  matter: null,
 };
+// Matter: manufacturer of the device → brand.
+export const MATTER_MANUFACTURERS = [
+  [/switchbot|woan/i, "switchbot"], // SwitchBot is made by Woan Technology
+  [/roborock/i, "roborock"],
+  [/dreame/i, "dreame"],
+  [/ecovacs/i, "ecovacs"],
+  [/irobot/i, "irobot"],
+  [/dyson/i, "dyson"],
+  [/xiaomi|mijia/i, "xiaomi"],
+];
+// Brand of the integration of a device: the one of PLATFORMS, the manufacturer's over Matter ("matter" when unknown).
+export const platformBrand = (dev) =>
+  dev.platform === "matter" ? (MATTER_MANUFACTURERS.find(([re]) => re.test(dev.manufacturer || ""))?.[1] ?? "matter") : PLATFORMS[dev.platform];
 // Xiaomi Miio translation_key → the Roborock integration's, so the cards read both the same way.
 // Their last clean "duration" / "area" are left aside: "clean_time" / "clean_area" hold the current
 // clean while the robot works and the last one afterwards, like the Roborock cleaning_time / cleaning_area.
@@ -117,6 +134,9 @@ export const DREAME_DOCK_KEYS = [
   "self_clean_button",
   "manual_drying_button",
 ];
-export const KEY_MAPS = { xiaomi_miio: MIIO_KEYS, dreame_vacuum: DREAME_KEYS, ecovacs: ECOVACS_KEYS, roomba: ROOMBA_KEYS, braava_240_ble: BRAAVA_240_KEYS, switchbot: SWITCHBOT_KEYS };
+// Matter robot vacuum cleaners (RVC clusters) translation_key → the card's. Their battery sensor, when there is one, has
+// no key (found by its device class).
+export const MATTER_KEYS = { vacuum: "_vacuum", operational_state: "status", operational_error: "vacuum_error", clean_mode: "cleaning_mode" };
+export const KEY_MAPS = { xiaomi_miio: MIIO_KEYS, dreame_vacuum: DREAME_KEYS, ecovacs: ECOVACS_KEYS, roomba: ROOMBA_KEYS, braava_240_ble: BRAAVA_240_KEYS, switchbot: SWITCHBOT_KEYS, matter: MATTER_KEYS };
 export const PENDING_MS = 45000;
 export const DEFAULT_COLLAPSED = ["stats", "dock"];

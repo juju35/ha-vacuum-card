@@ -201,7 +201,8 @@ export class VacuumCard extends VacuumBase {
 
   _routines(dev) {
     const prefix = dev.rawName || dev.name;
-    const buttons = (dev.extra.button || []).map((id) => this._s(id)).filter((s) => s && s.state !== "unavailable");
+    // An Identify button (blinks / beeps the device) is no routine, whatever the integration.
+    const buttons = (dev.extra.button || []).map((id) => this._s(id)).filter((s) => s && s.state !== "unavailable" && s.attributes?.device_class !== "identify");
     if (!buttons.length) return "";
     const items = buttons.map((s) => {
       let name = s.attributes?.friendly_name || s.entity_id;

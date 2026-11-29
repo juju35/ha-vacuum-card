@@ -3,7 +3,7 @@
 // (« DustBusters »). Sources: python-roborock (const.py, device_info.yaml), python-miio, the tested vacuums of
 // python-roborock's local server and the Mijia list of Tasshack/dreame-vacuum (Xiaomi Home).
 import { IROBOT_SKUS, SWITCHBOT_MODELS, dysonSvg, isSwitchbotModel, irobotName, robotSvg, roombaSvg, switchbotPicture, wetdrySvg } from "./illustrations.js";
-import { PLATFORMS } from "./integrations.js";
+import { platformBrand } from "./integrations.js";
 
 export const MODEL_NAMES = {
   "rockrobo.vacuum.v1": "Mi Robot Vacuum",
@@ -176,8 +176,8 @@ export const autoSvg = (dev, activity = null, white = undefined) => {
   const name = modelName(dev);
   if (dev.kind === "wetdry") return wetdrySvg({ white: white ?? !/dyad/i.test(name), activity });
   if (dev.kind !== "robot") return null;
-  if (brandOf(dev.model) === "dyson" || dev.platform === "dyson_local") return dysonSvg({ visnav: /vis nav/i.test(name), white, activity });
-  if (brandOf(dev.model) === "irobot" || PLATFORMS[dev.platform] === "irobot") {
+  if (brandOf(dev.model) === "dyson" || platformBrand(dev) === "dyson") return dysonSvg({ visnav: /vis nav/i.test(name), white, activity });
+  if (brandOf(dev.model) === "irobot" || platformBrand(dev) === "irobot") {
     // braava_240_ble only sets up the Braava 240, whatever its device name.
     const b240 = dev.platform === "braava_240_ble";
     const braava = b240 || /braava|\bm6\b/i.test(name);
@@ -192,10 +192,11 @@ export const autoSvg = (dev, activity = null, white = undefined) => {
       activity,
     });
   }
-  if (brandOf(dev.model) === "switchbot" || PLATFORMS[dev.platform] === "switchbot") return switchbotPicture(switchbotName(dev) || name, activity, white);
+  if (brandOf(dev.model) === "switchbot" || platformBrand(dev) === "switchbot") return switchbotPicture(switchbotName(dev) || name, activity, white);
   return robotSvg({
     turret: !/saros|essential|\b(e\d|c1|1c)\b/i.test(name),
-    white: white ?? (/\bq\s?(revo|\d)|\bmi robot/i.test(name) || ["xiaomi", "dreame", "ecovacs"].includes(brandOf(dev.model))),
+    // Over Matter, the brand of an unknown model comes from the manufacturer.
+    white: white ?? (/\bq\s?(revo|\d)|\bmi robot/i.test(name) || ["xiaomi", "dreame", "ecovacs"].includes(brandOf(dev.model) || (dev.platform === "matter" ? platformBrand(dev) : null))),
     dock: Object.keys(dev.dock || {}).length > 0 || /ultra|plus|\+|saros|q\s?revo|omni|self-cleaning|\bg\d\d/i.test(name),
     activity,
   });
@@ -205,11 +206,11 @@ export const autoSvg = (dev, activity = null, white = undefined) => {
 export const activityOf = (status, mode, drying) => {
   const s = String(status || "").toLowerCase();
   if (/dry/.test(s)) return "drying";
-  if (/going_to_wash|return|docking/.test(s)) return "returning";
+  if (/going_to_wash|return|docking|seeking_charger/.test(s)) return "returning";
   if (/wash|self_clean/.test(s)) return "washing";
   if (/mopping/.test(s)) return "mop";
   // The dock drying flag only counts while the robot is not out cleaning.
-  if (!/clean|sweep|dusting|mapping|target|working/.test(s)) return drying ? "drying" : null;
+  if (!/clean|sweep|dusting|mapping|target|working|running/.test(s)) return drying ? "drying" : null;
   const m = String(mode || "").toLowerCase();
   if (/vac|sweep/.test(m) && /mop/.test(m)) return "vacmop";
   return /mop/.test(m) ? "mop" : "vacuum";
@@ -223,7 +224,7 @@ export const deviceTypeOf = (dev) => {
   const name = modelName(dev);
   // SwitchBot: the roller-mop S10 / S20 / S30 mop, the K10+ Pro "Combo" is a robot vacuum with a handheld vacuum — from the
   // commercial name, the device name only for an unknown model (a renamed robot keeps its type).
-  if (PLATFORMS[dev.platform] === "switchbot" || brandOf(dev.model) === "switchbot") return /\bs[123]0\b/i.test(switchbotName(dev) || name) ? "robot_mop" : "robot_vacuum";
+  if (platformBrand(dev) === "switchbot" || brandOf(dev.model) === "switchbot") return /\bs[123]0\b/i.test(switchbotName(dev) || name) ? "robot_mop" : "robot_vacuum";
   return dev.platform === "braava_240_ble" || /braava|combo|\bm6\b/i.test(name) ? "robot_mop" : "robot_vacuum";
 };
 export const svgUri = (svg) => svg && `data:image/svg+xml,${encodeURIComponent(svg)}`;

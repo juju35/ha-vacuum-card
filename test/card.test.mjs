@@ -1465,3 +1465,67 @@ test("room selector: no passes row for a Roborock robot on the Xiaomi Miio integ
   assert.match(card.shadowRoot.innerHTML, />Kitchen</);
   assert.doesNotMatch(card.shadowRoot.innerHTML, /data-passes/);
 });
+
+test("an Identify button is not listed as a routine", () => {
+  const card = newCard(makeHass());
+  const dev = { name: "Saros", extra: { button: ["button.routine", "button.identify"] } };
+  card._hass = {
+    ...card._hass,
+    states: {
+      "button.routine": { entity_id: "button.routine", state: "unknown", attributes: { friendly_name: "Saros Morning" } },
+      "button.identify": { entity_id: "button.identify", state: "unknown", attributes: { friendly_name: "Saros Identify", device_class: "identify" } },
+    },
+  };
+  const html = card._routines(dev);
+  assert.match(html, /Morning/);
+  assert.doesNotMatch(html, /Identify/);
+});
+
+// A SwitchBot K11+ Pro over Matter (Home Assistant 2026.11.3): status, error, mode and controls from its Matter entities.
+const matterCard = (stateOverrides = {}) => {
+  const ent = (id, translation_key) => ({ entity_id: id, platform: "matter", device_id: "rvc", ...(translation_key ? { translation_key } : {}) });
+  const st = (id, state, attributes = {}) => ({ entity_id: id, state, attributes });
+  const states = {
+    "vacuum.k11": st("vacuum.k11", "cleaning", { friendly_name: "K11+ Pro", supported_features: 29212 }),
+    "sensor.k11_state": st("sensor.k11_state", "running", { friendly_name: "K11+ Pro Operational state" }),
+    "sensor.k11_error": st("sensor.k11_error", "no_error", { friendly_name: "K11+ Pro Operational error" }),
+    "select.k11_mode": st("select.k11_mode", "Deep Clean", { friendly_name: "K11+ Pro Clean mode" }),
+    "button.k11_identify": st("button.k11_identify", "unknown", { friendly_name: "K11+ Pro Identify", device_class: "identify" }),
+    ...stateOverrides,
+  };
+  const hass = {
+    calls: [],
+    language: "en",
+    states,
+    devices: { rvc: { id: "rvc", name: "K11+ Pro", manufacturer: "SwitchBot", model: "K11+ pro", identifiers: [["matter", "x"]] } },
+    entities: {
+      "vacuum.k11": ent("vacuum.k11", "vacuum"),
+      "sensor.k11_state": ent("sensor.k11_state", "operational_state"),
+      "sensor.k11_error": ent("sensor.k11_error", "operational_error"),
+      "select.k11_mode": ent("select.k11_mode", "clean_mode"),
+      "button.k11_identify": ent("button.k11_identify"),
+    },
+    callService(...a) {
+      this.calls.push(a);
+    },
+  };
+  const card = new vc.VacuumCard();
+  card.setConfig({ show_map: "never" });
+  card.hass = hass;
+  return card.shadowRoot.innerHTML;
+};
+
+test("Matter: the card reads the robot's state, mode and controls, without a false alert or an Identify routine", () => {
+  const html = matterCard();
+  assert.match(html, /alt="SwitchBot"/);
+  assert.match(html, /data-entity="sensor\.k11_state"/);
+  assert.match(html, /Deep Clean/);
+  for (const action of ["pause", "stop", "return_to_base", "locate"]) assert.match(html, new RegExp(`data-action="${action}"`));
+  assert.doesNotMatch(html, /data-entity="sensor\.k11_error"/);
+  assert.doesNotMatch(html, /Identify/);
+});
+
+test("Matter: an operational error is an alert", () => {
+  const html = matterCard({ "sensor.k11_error": { entity_id: "sensor.k11_error", state: "stuck", attributes: {} } });
+  assert.match(html, /data-entity="sensor\.k11_error"/);
+});
