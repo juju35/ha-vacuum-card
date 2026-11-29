@@ -18,7 +18,8 @@
   <img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/images/ecovacs.png" alt="Ecovacs" width="64">&nbsp;&nbsp;
   <img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/images/dyson.png" alt="Dyson" width="64">&nbsp;&nbsp;
   <img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/images/irobot.png" alt="iRobot" width="64">&nbsp;&nbsp;
-  <img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/images/switchbot.png" alt="SwitchBot" width="64">
+  <img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/images/switchbot.png" alt="SwitchBot" width="64">&nbsp;&nbsp;
+  <img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/images/matter.svg" alt="Matter" width="64">
 </p>
 
 Lovelace cards for Home Assistant to monitor and control robot vacuums and wet-dry vacuums from **[Roborock](https://www.roborock.com)**, **Xiaomi / Mijia**, **[Dreame](https://www.dreametech.com)**, **[Ecovacs](https://www.ecovacs.com)**, **[Dyson](https://www.dyson.com)**, **[iRobot](https://www.irobot.com)** (Roomba, Braava) and **[SwitchBot](https://www.switch-bot.com)**: status, battery, room, maintenance, statistics and map at a glance, plus room selection (Roborock, Dreame, Xiaomi Miio), routines and dock for Roborock.
@@ -81,7 +82,7 @@ The cards work on top of the integrations you already use — [Roborock](https:/
 | <img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/images/irobot.png" alt="" width="16"> [iRobot Braava 240 BLE](https://github.com/mtheli/braava_240_ble) (custom, `braava_240_ble`) | iRobot Braava jet 240 (Bluetooth) | Status and error reason, battery, cleaning mode, pad and its wetness, current job runtime, controls (start, stop, locate), statistics (missions, successful / failed, average time) |
 | <img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/images/switchbot.png" alt="" width="16"> [SwitchBot Bluetooth](https://www.home-assistant.io/integrations/switchbot/) (core, `switchbot`) | SwitchBot K10+, K10+ Pro, K10+ Pro Combo, K11+, K20+ Pro, S10, S20 (Bluetooth) | Status, battery, controls (start, return to dock) |
 | <img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/images/switchbot.png" alt="" width="16"> [SwitchBot Cloud](https://www.home-assistant.io/integrations/switchbot_cloud/) (core, `switchbot_cloud`) | SwitchBot K10+, K10+ Pro, K10+ Pro Combo, K11+, K11+ Pro, K20+ Pro, S1, S1 Plus, S10, S20, S30 (the K11+ Pro and S30 as soon as the integration lists them) | Status, suction power (quiet / standard / strong / max), controls (start, pause, return to dock) |
-| [Matter](https://www.home-assistant.io/integrations/matter/) (core, `matter`) | Any Matter robot vacuum (SwitchBot K11+ Pro, Roborock, Dreame, Ecovacs, iRobot…) | Status, error, cleaning mode, battery when the robot reports one, controls (start, pause, stop, return to dock); logo, color and picture from the manufacturer |
+| <img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/images/matter.svg" alt="" width="16"> [Matter](https://www.home-assistant.io/integrations/matter/) (core, `matter`) | Any Matter robot vacuum (SwitchBot K11+ Pro, Roborock, Dreame, Ecovacs, iRobot…) | Status, error, cleaning mode, battery when the robot reports one, controls (start, pause, stop, return to dock); logo, color and picture from the manufacturer |
 
 Only robot vacuums and wet-dry vacuums are listed: the other devices of these integrations (fans, purifiers, air conditioners, lamps, mowers, the Roborock Zeo washing machine…) are skipped. Details in [Integrations](#integrations).
 
@@ -470,7 +471,7 @@ States and errors are shown with the card's own translations when available, oth
 
 ### Brands
 
-The brand comes from the model id of the device: `roborock.*` → Roborock, the Mi / Xiaomi / Mijia robots (`rockrobo.vacuum.v1`, `roborock.vacuum.m1s`, `xiaomi.*`, `mijia.*`, `ijai.*` and the Mi models built by Dreame or Viomi) → Xiaomi, other `dreame.*` → Dreame, `DEEBOT …` → Ecovacs, Dyson product types (`N223`, `276`, `277`) → Dyson, iRobot SKUs (`R980020`, `i755020`, `j755840`, `m611020`…) → iRobot, SwitchBot models (`K10+ Pro Vacuum` over Bluetooth, `Robot Vacuum Cleaner S10` from the Cloud…) → SwitchBot. A model of another brand gets the brand of its integration: Mi Home for Xiaomi Miio, Xiaomi for Xiaomi Home, Dreame for Dreame Vacuum, Ecovacs for Ecovacs, Dyson for Dyson, iRobot for iRobot, SwitchBot for SwitchBot and SwitchBot Cloud. Over Matter, a protocol rather than a brand, the brand is the device's manufacturer (SwitchBot, Roborock, Dreame, Ecovacs, iRobot, Dyson, Xiaomi). A Q5 Pro set up with Xiaomi Miio therefore shows the Roborock logo, an X10+ (built by Dreame, sold by Xiaomi) the Xiaomi one.
+The brand comes from the model id of the device: `roborock.*` → Roborock, the Mi / Xiaomi / Mijia robots (`rockrobo.vacuum.v1`, `roborock.vacuum.m1s`, `xiaomi.*`, `mijia.*`, `ijai.*` and the Mi models built by Dreame or Viomi) → Xiaomi, other `dreame.*` → Dreame, `DEEBOT …` → Ecovacs, Dyson product types (`N223`, `276`, `277`) → Dyson, iRobot SKUs (`R980020`, `i755020`, `j755840`, `m611020`…) → iRobot, SwitchBot models (`K10+ Pro Vacuum` over Bluetooth, `Robot Vacuum Cleaner S10` from the Cloud…) → SwitchBot. A model of another brand gets the brand of its integration: Mi Home for Xiaomi Miio, Xiaomi for Xiaomi Home, Dreame for Dreame Vacuum, Ecovacs for Ecovacs, Dyson for Dyson, iRobot for iRobot, SwitchBot for SwitchBot and SwitchBot Cloud. Over Matter, a protocol rather than a brand, the brand is the device's manufacturer (SwitchBot / Woan Technology, Roborock, Dreame, Ecovacs, iRobot, Dyson, Xiaomi); another manufacturer gets the Matter mark and a neutral accent. A Q5 Pro set up with Xiaomi Miio therefore shows the Roborock logo, an X10+ (built by Dreame, sold by Xiaomi) the Xiaomi one.
 
 The brand gives the logo and the color of the buttons, taken from the logo, with a darker shade in the light theme so that they stay readable on a white card:
 
@@ -484,8 +485,9 @@ The brand gives the logo and the color of the buttons, taken from the logo, with
 | <img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/images/dyson.png" alt="" width="16"> Dyson | `#4a4a4a` | `#b8b8b8` |
 | <img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/images/irobot.png" alt="" width="16"> iRobot | `#4a8209` | `#64a70b` |
 | <img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/images/switchbot.png" alt="" width="16"> SwitchBot | `#b8292b` | `#e5484d` |
+| <img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/images/matter.svg" alt="" width="16"> Matter (other manufacturers) | `#475569` | `#94a3b8` |
 
-The Ecovacs and Dyson logos are drawn on a white rounded tile, so that they stay visible on a dark card; the iRobot and SwitchBot logos are their green and red rounded tiles.
+The Ecovacs, Dyson and Matter logos are drawn on a white rounded tile, so that they stay visible on a dark card; the iRobot and SwitchBot logos are their green and red rounded tiles.
 
 ### Device pictures
 

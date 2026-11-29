@@ -381,7 +381,11 @@ test("Matter: robot vacuums only, their keys mapped, the brand from the manufact
   assert.equal(vc.brandFor(dev).name, "SwitchBot");
   assert.equal(vc.autoSvg({ ...dev, dock: {} }), vc.switchbotPicture("K11+ Pro"));
   assert.equal(vc.deviceTypeOf(dev), "robot_vacuum");
-  for (const [manufacturer, brand] of [["Roborock", "roborock"], ["Dreame Technology", "dreame"], ["ECOVACS", "ecovacs"], ["iRobot", "irobot"], ["Acme", null]])
+  // An unknown manufacturer gets the Matter mark, not the Roborock logo.
+  assert.equal(vc.brandFor({ platform: "matter", manufacturer: "Acme", model: "R1" }).name, "Matter");
+  // A Dreame robot over Matter is drawn white, as with the Dreame Vacuum integration.
+  assert.equal(vc.autoSvg({ kind: "robot", platform: "matter", manufacturer: "Dreame", model: "L10s", dock: {} }), vc.autoSvg({ kind: "robot", model: "L10s", dock: {} }, null, true));
+  for (const [manufacturer, brand] of [["Roborock", "roborock"], ["Dreame Technology", "dreame"], ["ECOVACS", "ecovacs"], ["iRobot", "irobot"], ["Woan Technology (Shenzhen) Co., Ltd.", "switchbot"], ["Acme", "matter"]])
     assert.equal(vc.platformBrand({ platform: "matter", manufacturer }), brand);
 });
 

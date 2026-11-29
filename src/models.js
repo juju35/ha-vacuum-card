@@ -195,7 +195,8 @@ export const autoSvg = (dev, activity = null, white = undefined) => {
   if (brandOf(dev.model) === "switchbot" || platformBrand(dev) === "switchbot") return switchbotPicture(switchbotName(dev) || name, activity, white);
   return robotSvg({
     turret: !/saros|essential|\b(e\d|c1|1c)\b/i.test(name),
-    white: white ?? (/\bq\s?(revo|\d)|\bmi robot/i.test(name) || ["xiaomi", "dreame", "ecovacs"].includes(brandOf(dev.model))),
+    // Over Matter, the brand of an unknown model comes from the manufacturer.
+    white: white ?? (/\bq\s?(revo|\d)|\bmi robot/i.test(name) || ["xiaomi", "dreame", "ecovacs"].includes(brandOf(dev.model) || (dev.platform === "matter" ? platformBrand(dev) : null))),
     dock: Object.keys(dev.dock || {}).length > 0 || /ultra|plus|\+|saros|q\s?revo|omni|self-cleaning|\bg\d\d/i.test(name),
     activity,
   });
