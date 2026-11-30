@@ -229,6 +229,22 @@ export const resolve = (hass) => {
 // image entity set with map_entity (Xiaomi Cloud Map Extractor, Valetudo…), which belongs to no device.
 // Same dependency list (same length, same objects): what a memoized value was built from has not changed.
 export const sameDeps = (a, b) => !!a && a.length === b.length && a.every((d, i) => d === b[i]);
+// Dreame Vacuum: its map camera lists the cleaning history in `cleaning_history_picture` (label "1: <date> - …" →
+// URL of its /api/camera_history_map_proxy view, the latest job first). A job that mopped can also have the wash
+// map of the Dreame app's history (the second map of the record: mopped areas and the stains it washed again), drawn
+// by the same view with `cleaning=1` (`data=1` gives the record's map data, with `cleaning_map_data` when there is one).
+export const WASH_SUFFIX = "#wash";
+export const withQuery = (url, key, value) => `${url}${url.includes("?") ? "&" : "?"}${key}=${value}`;
+export const lastHistoryUrl = (state) => {
+  const history = state?.attributes?.cleaning_history_picture;
+  if (!history || typeof history !== "object") return null;
+  const entries = Object.entries(history);
+  const [, url] = entries.find(([label]) => /^1:/.test(label)) || entries[0] || [];
+  return typeof url === "string" && url ? url : null;
+};
+// The same record whatever the access token (the camera rotates it every few minutes).
+export const historyKey = (url) => url.replace(/([?&])token=[^&]*&?/, "$1");
+
 export const mapIds = (dev, config) => (config?.map_entity ? [config.map_entity] : [...(dev.extra.image || []), ...(dev.extra.camera || [])]);
 
 // Vacuum Map (https://github.com/juju35/ha-vacuum-map): its integration loads the vacuum-map-card element on every

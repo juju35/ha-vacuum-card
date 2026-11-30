@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.23.0 - 2026-11-30
+
+### Features
+- Dreame Vacuum: the wash map of the last job (the second map of a cleaning record in the Dreame app: mopped areas and the stains washed again), read from the map camera's cleaning history (`cleaning_history_picture`), with a **Live / Wash map** switch above the map when the job has one; a click enlarges it full screen. Shown once the job is over (the live map comes back when the next job starts); the answer is looked up once per job for all the cards of the page, and asked again after a minute if the lookup failed. New `wash_map` option (on by default, in the visual editor) to hide it (#125).
+
+### Fixes
+- Dreame X50 Ultra Complete recognized from its regional model ids too (`dreame.vacuum.r50485`, `r5048a`, `r2532a`…, `r9446k`), and the X50 Ultra from `r2489a`…`r9538u`: every id of the Dreame Vacuum supported device list; `r2518` is named X50 Ultra (Enhanced Edition), as in that list (#122).
+
 ## 2.22.0 - 2026-11-29
 
 ### Features

@@ -56,7 +56,7 @@ The cards work on top of the integrations you already use — [Roborock](https:/
 - Start / pause, stop, return to dock and locate buttons
 - Maintenance: main brush, side brush, filter, sensors, mop, dock strainer… with remaining time or percentage, and a reset button (with confirmation) when the integration provides one
 - Statistics: last clean, number of cleanings, total area and time
-- Map of the current floor while the robot is cleaning (or always, always folded when idle, or never), with optional cropping, enlarged full screen on click; any camera or image entity can be used (`map_entity`)
+- Map of the current floor while the robot is cleaning (or always, always folded when idle, or never), with optional cropping, enlarged full screen on click; any camera or image entity can be used (`map_entity`); with Dreame, the wash map of the last job (mopped areas and stains washed again) next to the live map
 - Room selector on the Start button: Roborock, Dreame Vacuum, and Xiaomi Miio with the `rooms` option (see [Room selection](#room-selection))
 - Roborock: routines of the Roborock app as one-tap buttons, dock (water tanks, detergent, auto-empty mode, mop drying, Empty bin / Wash mop / Dry mop buttons)
 - Collapsible sections (statistics and dock folded by default)
@@ -75,7 +75,7 @@ The cards work on top of the integrations you already use — [Roborock](https:/
 | <img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/images/logo.svg" alt="" width="16"> [Roborock](https://www.home-assistant.io/integrations/roborock/) (core) | Roborock, Mi Robot Vacuum (1S…) | Everything: status, room, progress, modes, controls, **room selector**, **routines**, **dock**, maintenance with reset, statistics, map |
 | <img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/images/mihome.png" alt="" width="16"> [Xiaomi Miio](https://www.home-assistant.io/integrations/xiaomi_miio/) (core) | Roborock and Xiaomi robots paired with Mi Home | Status, errors, fan speed, controls, maintenance with reset, statistics; room selector with the `rooms` option; map with `map_entity` |
 | <img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/images/xiaomi.png" alt="" width="16"> [Xiaomi Home](https://github.com/XiaoMi/ha_xiaomi_home) (custom) | Xiaomi / Mijia robots | Vacuum (status, fan speed, controls) and battery |
-| <img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/images/dreame.png" alt="" width="16"> [Dreame Vacuum](https://github.com/Tasshack/dreame-vacuum) (custom) | Dreame, Xiaomi / Mijia robots built by Dreame | Status, room, progress, errors, controls, **room selector**, maintenance (mop included) with reset, statistics, map |
+| <img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/images/dreame.png" alt="" width="16"> [Dreame Vacuum](https://github.com/Tasshack/dreame-vacuum) (custom) | Dreame, Xiaomi / Mijia robots built by Dreame | Status, room, progress, errors, controls, **room selector**, maintenance (mop included) with reset, statistics, map with the **wash map** of the last job |
 | <img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/images/ecovacs.png" alt="" width="16"> [Ecovacs](https://www.home-assistant.io/integrations/ecovacs/) (core) | Ecovacs DEEBOT | Status, errors, cleaning mode and water amount, controls, maintenance in % (mop included) with reset, statistics, map |
 | <img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/images/dyson.png" alt="" width="16"> [Dyson](https://github.com/libdyson-wg/ha-dyson) (custom, `dyson_local`) | Dyson 360 Eye, 360 Heurist, 360 Vis Nav | Vacuum (status, power mode, controls) and battery |
 | <img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/images/irobot.png" alt="" width="16"> [iRobot Roomba and Braava](https://www.home-assistant.io/integrations/roomba/) (core, `roomba`) | iRobot Roomba (600, 900, e, i, s, j, Combo) and Braava jet m6 | Status (Clean Base emptying the bin included), battery, current clean, errors and bin full, fan speed or mopping behavior, water tanks, controls, statistics |
@@ -216,6 +216,7 @@ language: fr
 | `show_stats` | both | `true` | Cleaning statistics |
 | `show_map` | both | `cleaning` | Map of the current floor: `cleaning` (only while the robot is cleaning), `always` (or `true`), `always_folded` (always shown, as a collapsible **Map** section that is folded while the robot is idle and unfolds while it cleans — fold or unfold it by hand anytime) or `never` (or `false`). On the mini card, under the robot in the compact view |
 | `keep_last_map` | both | `false` | Once a cleaning job ends, the map keeps its last frame of the job — with the cleaned path — instead of the integration's next picture (Dreame and other integrations clear the path when the robot docks), until the next job starts. With `show_map: cleaning`, the map then also stays on screen after the job. Kept in the browser only: after a page reload, the integration's current picture is shown. Not used by the Vacuum Map live map (`vector_map`) |
+| `wash_map` | both | `true` | Dreame Vacuum: when the last job of the cleaning history has a wash map (the second map of the record in the Dreame app: mopped areas and the stains washed again), a **Live / Wash map** switch above the map shows it; a click enlarges it full screen. `false` hides the switch. See [Dreame wash map](#dreame-wash-map) |
 | `collapsed` | both | `[stats, dock]` | Sections folded by default, among `routines`, `dock`, `consumables` and `stats` (`[]` to unfold everything). Click a section title (or Tab to it and press Enter or Space) to fold or unfold it. The dock section unfolds on its own when the dock reports a problem |
 | `vector_map` | both | `true` | Roborock: the live map of [Vacuum Map](https://github.com/juju35/ha-vacuum-map) (rooms, path, robot, 2D / 3D, full screen) instead of the map picture, when it is installed |
 | `vector_map_options` | both | — | Options of the Vacuum Map card, e.g. `{view: 3d, rotation: 90}` (see its [options](https://github.com/juju35/ha-vacuum-map#card)). YAML only (the visual editor keeps it) |
@@ -235,6 +236,16 @@ vector_map_options:
 ```
 
 `vector_map: false` brings the map picture back; a `map_entity` is always shown as set. `vector_map_options` is YAML only (the visual editor keeps it).
+
+### Dreame wash map
+
+With [Dreame Vacuum](https://github.com/Tasshack/dreame-vacuum), the map camera lists the cleaning history of the robot. When its last job mopped and the Dreame app shows a second map for it (the wash map: mopped areas and the stains it washed again), a **Live / Wash map** switch appears above the map; **Wash map** shows that map, drawn by the integration, and a click enlarges it full screen. Nothing to configure (`wash_map: false` hides the switch). The cleaning history comes from the Dreame cloud: the integration must be set up with the cloud account. The `crop` option is not applied to the wash map.
+
+The switch is shown once the job is over, with the map: with the default `show_map: cleaning`, the map (and so the switch) is hidden as soon as the robot stops. To see the wash map after a job, use `show_map: always` or `always_folded`, or `keep_last_map: true` (the map then stays on screen after the job). While the robot is out on a new job, the switch is hidden and the live map is shown: the last record of the history is still the previous job's.
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/screenshots/card-dreame-wash.png" alt="dreame wash map" width="350"> | <img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/screenshots/card-dreame-wash-dark.png" alt="dreame wash map dark" width="350"> |
 
 ### Cropping the map
 
@@ -530,7 +541,7 @@ The option can be set on the mini card too. It is YAML only (the visual editor k
 - **Roborock**: the dock entities, which the integration puts on a separate "… Dock" device, are attached to their robot. The room selector reads the rooms of the current map (the one chosen in the integration's **Selected map** select) with the `roborock.get_maps` service, then cleans the selected rooms with the same `app_segment_clean` command the integration uses; when the robot is paused, the Start button resumes the cleaning instead. Routines created in the Roborock app appear as buttons in the integration; the card lists them and asks for confirmation before running one.
 - **Xiaomi Miio**: current / last clean (`clean_time`, `clean_area`), totals (`total_duration`, `total_area`, `count`), last clean start / end, maintenance (`main_brush_left`, `side_brush_left`, `filter_left`, `sensor_dirty_left`) with their **Reset** buttons. The status comes from the vacuum entity, errors from its `error` attribute. Some of these sensors are disabled by default in the integration (totals, DND): enable them to see the statistics. No map: set `map_entity` to the camera of [Xiaomi Cloud Map Extractor](https://github.com/PiotrMachowski/Home-Assistant-custom-components-Xiaomi-Cloud-Map-Extractor).
 - **Xiaomi Home**: its entities have no `translation_key`, so the cards show the vacuum (status, fan speed, controls) and the battery only. No map: use `map_entity` as for Xiaomi Miio.
-- **Dreame Vacuum**: status, battery, current room, cleaning progress, error, current and total cleaning, maintenance (`main_brush_time_left`, `side_brush_time_left`, `filter_time_left`, `sensor_dirty_time_left`, `mop_pad_time_left`) with the **Reset** buttons of the integration, and its map camera.
+- **Dreame Vacuum**: status, battery, current room, cleaning progress, error, current and total cleaning, maintenance (`main_brush_time_left`, `side_brush_time_left`, `filter_time_left`, `sensor_dirty_time_left`, `mop_pad_time_left`) with the **Reset** buttons of the integration, and its map camera, with the wash map of the last job from its `cleaning_history_picture` attribute (see [Dreame wash map](#dreame-wash-map)).
 - **Ecovacs**: current and total cleaning (`stats_area`, `stats_time`, `total_stats_*`), cleaning mode (`work_mode`) and water amount (`water_amount`), maintenance in percent (`lifespan_brush`, `lifespan_side_brush`, `lifespan_filter`, `lifespan_round_mop`) with the `reset_lifespan_*` buttons, error code (`0`: no error) with its description, the station state (`station_state`: mops washed / dried, animated on the picture), and the map image. The error sensor is disabled by default in the integration: enable it to see the errors.
 - **Dyson** (`dyson_local`): the vacuum entity only — status, power mode, controls — and the battery from its `battery_level` attribute. The picture is a dedicated Dyson 360 drawing.
 - **iRobot** (`roomba`): the vacuum (status, fan speed — Automatic / Eco / Performance on the Roombas with Carpet Boost — or mopping behavior of the Braava, controls), the battery sensor, the current clean (time and area, attributes of the vacuum while it cleans; the area in m², or ft² with the US customary unit system), the error (`error` attribute) and the **Bin full** sensor as alerts, the statistics (`total_missions`, `total_cleaned_area`, `total_cleaning_time`, `last_mission`), the robot's water tank (`tank_level`, Braava and Combo) and the Clean Base's (`dock_tank_level`, Combo j9+). The vacuum's `status` attribute tells the Clean Base emptying the bin (`Emptying Bin`, shown and animated) and the robot charging. No map and no maintenance counters (the integration has none).
@@ -644,7 +655,7 @@ Models the cards recognize from the model id the integration reports (drawn pict
 
 </details>
 
-<details><summary>Dreame (8)</summary>
+<details><summary>Dreame (9)</summary>
 
 | Model | Model id |
 |---|---|
@@ -653,8 +664,9 @@ Models the cards recognize from the model id the integration reports (drawn pict
 | F9 | `dreame.vacuum.p2008` |
 | L10 Pro | `dreame.vacuum.p2029` |
 | L10s Ultra | `dreame.vacuum.r2228o` |
-| X50 Ultra | `dreame.vacuum.r2518` |
-| X50 Ultra Complete | `dreame.vacuum.r2532` |
+| X50 Ultra | `dreame.vacuum.r24896`, `dreame.vacuum.r24898`, `dreame.vacuum.r2489a`, `dreame.vacuum.r2489b`, `dreame.vacuum.r2489c`, `dreame.vacuum.r2489e`, `dreame.vacuum.r2489f`, `dreame.vacuum.r2489h`, `dreame.vacuum.r2489j`, `dreame.vacuum.r2489k`, `dreame.vacuum.r2489l`, `dreame.vacuum.r2489p`, `dreame.vacuum.r2489q`, `dreame.vacuum.r2489s`, `dreame.vacuum.r2489t`, `dreame.vacuum.r2489u`, `dreame.vacuum.r2489z`, `dreame.vacuum.r9538a`, `dreame.vacuum.r9538b`, `dreame.vacuum.r9538c`, `dreame.vacuum.r9538e`, `dreame.vacuum.r9538h`, `dreame.vacuum.r9538k`, `dreame.vacuum.r9538l`, `dreame.vacuum.r9538t`, `dreame.vacuum.r9538u` |
+| X50 Ultra (Enhanced Edition) | `dreame.vacuum.r2518` |
+| X50 Ultra Complete | `dreame.vacuum.r2532`, `dreame.vacuum.r2532a`, `dreame.vacuum.r2532d`, `dreame.vacuum.r2532h`, `dreame.vacuum.r2532v`, `dreame.vacuum.r2532w`, `dreame.vacuum.r2532z`, `dreame.vacuum.r2538a`, `dreame.vacuum.r2538z`, `dreame.vacuum.r50485`, `dreame.vacuum.r5048a`, `dreame.vacuum.r5048h`, `dreame.vacuum.r9446a`, `dreame.vacuum.r9446b`, `dreame.vacuum.r9446c`, `dreame.vacuum.r9446h`, `dreame.vacuum.r9446j`, `dreame.vacuum.r9446k` |
 | Z10 Pro | `dreame.vacuum.p2028` |
 
 </details>

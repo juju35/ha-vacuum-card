@@ -3,7 +3,7 @@ import { MODEL_NAMES, activityOf, autoSvg, deviceTypeOf, presetDevice, svgUri } 
 import { PENDING_MS, brandFor } from "./integrations.js";
 import { ICONS } from "./icons.js";
 import { STRINGS } from "./i18n/strings.js";
-import { VECTOR_MAP, ago, esc, findDevice, hours, intlLocale, lang, num, pretty, statusClass, svgIcon, t, tankClass, valid } from "./helpers.js";
+import { VECTOR_MAP, WASH_SUFFIX, ago, esc, findDevice, hours, intlLocale, lang, num, pretty, statusClass, svgIcon, t, tankClass, valid } from "./helpers.js";
 import { vcIsNight, vcPlace, vcSceneSvg } from "./banner.js";
 import { BASE_STYLE, DIALOG_STYLE } from "./styles.js";
 import { CONFIRM_GUARD_MS, DATA_IMGS, imgTag, isOutside, morph, watchOutside } from "./dom.js";
@@ -138,6 +138,7 @@ export class VacuumBase extends HTMLElement {
     // back unfolded or with its popup open.
     this._toggled = new Map();
     this._confirm = null;
+    this._mapView = "live";
     window.removeEventListener("keydown", this._onKey);
     document.removeEventListener("visibilitychange", this._onVisibility);
     this._observer?.disconnect();
@@ -338,8 +339,10 @@ export class VacuumBase extends HTMLElement {
 
   // The map <img> outlives the renders, like the inlined pictures: a new node has no height until its picture has
   // loaded, which would collapse the card.
+  // A map taken off the card (the Dreame wash map shown instead of the live one) is set aside with its picture: back on
+  // the card, it shows it again at once, a frozen frame of keep_last_map included.
   _placeMaps() {
-    const kept = this._mapNodes || new Map();
+    const kept = new Map([...(this._mapAside || []), ...(this._mapNodes || [])]);
     this._mapNodes = new Map();
     for (const img of this.shadowRoot.querySelectorAll("img[data-map]")) {
       const id = img.dataset.map;
@@ -358,6 +361,7 @@ export class VacuumBase extends HTMLElement {
         this._mapNodes.set(id, img);
       }
     }
+    this._mapAside = new Map([...kept].filter(([id, node]) => !this._mapNodes.has(id) && node.hasAttribute?.("src")));
   }
 
   // The map URL can change on every frame and is left out of the HTML: the next picture is loaded aside and only given
@@ -371,14 +375,15 @@ export class VacuumBase extends HTMLElement {
     const nodeOf = (key, id) => (key === ZOOM_KEY ? this._zoomImg : this._mapNodes.get(id));
     for (const [key, id] of targets) {
       const img = nodeOf(key, id);
-      const url = this._s(id)?.attributes?.entity_picture;
+      const url = this._mapUrl(id);
       if (!url || img.getAttribute("src") === url) continue;
       if (!img.hasAttribute("src")) {
         img.setAttribute("src", url);
         continue;
       }
-      // keep_last_map: a frozen map keeps the frame it shows; only a picture never loaded yet gets one.
-      if (this._mapFrozen) continue;
+      // keep_last_map: a frozen map keeps the frame it shows; only a picture never loaded yet gets one. The wash map
+      // (a past job) is not frozen: it only changes with its URL's access token or with the next job.
+      if (this._mapFrozen && !id.endsWith(WASH_SUFFIX)) continue;
       if (this._mapNext.get(key)?.getAttribute("src") === url) continue;
       const next = new Image();
       next.src = url;
@@ -397,15 +402,16 @@ export class VacuumBase extends HTMLElement {
   // when the robot docks). Its new frames are shown again as soon as the next job starts. In memory only: a page
   // reload, or a card that never saw the job, shows the integration's current picture.
   _trackJob() {
-    if (!this._config.keep_last_map) {
-      this._mapFrozen = false;
+    const { dev } = findDevice(this._hass, this._config);
+    if (!dev) {
+      if (!this._config.keep_last_map) this._mapFrozen = false;
       return;
     }
-    const { dev } = findDevice(this._hass, this._config);
-    if (!dev) return;
     const st = this._s(dev.vacuum)?.state;
     const inJob = st === "cleaning" || st === "returning" || this._s(dev.entities.in_cleaning)?.state === "on";
-    if (inJob) this._mapFrozen = false;
+    // A new job: the live map is shown again (the wash map shown before was the previous job's).
+    if (inJob && !this._inJob) this._mapView = "live";
+    if (!this._config.keep_last_map || inJob) this._mapFrozen = false;
     else if (this._inJob) this._mapFrozen = true;
     this._inJob = inJob;
   }
@@ -476,6 +482,10 @@ export class VacuumBase extends HTMLElement {
     if ((VACUUM_ACTIONS.has(action) || (action === "routine" && this._dev?.vacuum)) && this._offline(this._dev)) return;
     if (this._roomAction(action, entity, el.dataset.passes ?? el.dataset.room)) return;
     if (action === "zoom_map") return this._zoomMap(entity);
+    if (action === "map_view") {
+      this._mapView = el.dataset.view;
+      return this._update();
+    }
     if (action === "zoom_vector") return this._vectorMap?.openFullscreen?.();
     if (action === "zoom") return this._toggleZoom(ev);
     if (action === "toggle_section") {

@@ -1,7 +1,7 @@
 // The README screenshots (PNG) and animations (GIF) rendered by scripts/screenshots.mjs.
 // Every capture has a twin in the other theme ("-dark" for a light capture, "-light" for a dark one)
 // that shows exactly the same state: only the theme differs (checked by test/screenshots.test.mjs).
-import { cleaning, returning, washing, drying, f25Cleaning, ecovacsCleaning, ecovacsReturning, ecovacsWashing, ecovacsDrying, dysonCleaning, dysonReturning, irobotCleaning, irobotReturning, irobotEmptying, braavaMopping, switchbotCleaning, switchbotReturning, switchbotS10Cleaning } from "./mock-states.mjs";
+import { cleaning, returning, washing, drying, f25Cleaning, ecovacsCleaning, ecovacsReturning, ecovacsWashing, ecovacsDrying, dysonCleaning, dysonReturning, irobotCleaning, irobotReturning, irobotEmptying, braavaMopping, switchbotCleaning, switchbotReturning, switchbotS10Cleaning, dreameHistory } from "./mock-states.mjs";
 
 export const shots = [
   { file: "card", type: "vacuum-card", theme: "light", width: 460, config: {} },
@@ -21,6 +21,11 @@ export const shots = [
   { file: "mini-card-xiaomi", type: "vacuum-mini-card", theme: "light", width: 380, config: { device: "Robot vacuum" } },
   { file: "card-dreame", type: "vacuum-card", theme: "dark", width: 460, config: { device: "Upstairs robot", show_map: "always", collapsed: ["stats"] } },
   { file: "card-dreame-light", type: "vacuum-card", theme: "light", width: 460, config: { device: "Upstairs robot", show_map: "always", collapsed: ["stats"] } },
+  // Dreame: the wash map of the last job, chosen with the switch above the map.
+  { file: "card-dreame-wash", type: "vacuum-card", theme: "light", width: 460, overrides: dreameHistory,
+    config: { device: "Upstairs robot", show_map: "always", show_dock: false, show_consumables: false, show_stats: false }, clicks: ['[data-view="wash"]'] },
+  { file: "card-dreame-wash-dark", type: "vacuum-card", theme: "dark", width: 460, overrides: dreameHistory,
+    config: { device: "Upstairs robot", show_map: "always", show_dock: false, show_consumables: false, show_stats: false }, clicks: ['[data-view="wash"]'] },
   { file: "mini-card-dreame", type: "vacuum-mini-card", theme: "dark", width: 380, config: { device: "Upstairs robot" } },
   { file: "mini-card-dreame-light", type: "vacuum-mini-card", theme: "light", width: 380, config: { device: "Upstairs robot" } },
   { file: "mini-card-xiaomi-dark", type: "vacuum-mini-card", theme: "dark", width: 380, config: { device: "Robot vacuum" } },
