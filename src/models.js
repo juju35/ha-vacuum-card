@@ -104,7 +104,7 @@ export const MODEL_NAMES = {
   "dreame.vacuum.r2205": "D10 Plus",
   "dreame.vacuum.r2228o": "L10s Ultra",
   // X50 Ultra / X50 Ultra Complete: every model id of Tasshack's supported device list (regional variants).
-  "dreame.vacuum.r2518": "X50 Ultra",
+  "dreame.vacuum.r2518": "X50 Ultra (Enhanced Edition)",
   ...Object.fromEntries(
     ["r24896", "r24898", "r2489a", "r2489b", "r2489c", "r2489e", "r2489f", "r2489h", "r2489j", "r2489k", "r2489l", "r2489p", "r2489q", "r2489s", "r2489t", "r2489u", "r2489z", "r9538a", "r9538b", "r9538c", "r9538e", "r9538h", "r9538k", "r9538l", "r9538t", "r9538u"].map((id) => [`dreame.vacuum.${id}`, "X50 Ultra"]),
   ),

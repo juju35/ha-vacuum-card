@@ -655,7 +655,7 @@ Models the cards recognize from the model id the integration reports (drawn pict
 
 </details>
 
-<details><summary>Dreame (8)</summary>
+<details><summary>Dreame (9)</summary>
 
 | Model | Model id |
 |---|---|
@@ -664,7 +664,8 @@ Models the cards recognize from the model id the integration reports (drawn pict
 | F9 | `dreame.vacuum.p2008` |
 | L10 Pro | `dreame.vacuum.p2029` |
 | L10s Ultra | `dreame.vacuum.r2228o` |
-| X50 Ultra | `dreame.vacuum.r2518`, `dreame.vacuum.r24896`, `dreame.vacuum.r24898`, `dreame.vacuum.r2489a`, `dreame.vacuum.r2489b`, `dreame.vacuum.r2489c`, `dreame.vacuum.r2489e`, `dreame.vacuum.r2489f`, `dreame.vacuum.r2489h`, `dreame.vacuum.r2489j`, `dreame.vacuum.r2489k`, `dreame.vacuum.r2489l`, `dreame.vacuum.r2489p`, `dreame.vacuum.r2489q`, `dreame.vacuum.r2489s`, `dreame.vacuum.r2489t`, `dreame.vacuum.r2489u`, `dreame.vacuum.r2489z`, `dreame.vacuum.r9538a`, `dreame.vacuum.r9538b`, `dreame.vacuum.r9538c`, `dreame.vacuum.r9538e`, `dreame.vacuum.r9538h`, `dreame.vacuum.r9538k`, `dreame.vacuum.r9538l`, `dreame.vacuum.r9538t`, `dreame.vacuum.r9538u` |
+| X50 Ultra | `dreame.vacuum.r24896`, `dreame.vacuum.r24898`, `dreame.vacuum.r2489a`, `dreame.vacuum.r2489b`, `dreame.vacuum.r2489c`, `dreame.vacuum.r2489e`, `dreame.vacuum.r2489f`, `dreame.vacuum.r2489h`, `dreame.vacuum.r2489j`, `dreame.vacuum.r2489k`, `dreame.vacuum.r2489l`, `dreame.vacuum.r2489p`, `dreame.vacuum.r2489q`, `dreame.vacuum.r2489s`, `dreame.vacuum.r2489t`, `dreame.vacuum.r2489u`, `dreame.vacuum.r2489z`, `dreame.vacuum.r9538a`, `dreame.vacuum.r9538b`, `dreame.vacuum.r9538c`, `dreame.vacuum.r9538e`, `dreame.vacuum.r9538h`, `dreame.vacuum.r9538k`, `dreame.vacuum.r9538l`, `dreame.vacuum.r9538t`, `dreame.vacuum.r9538u` |
+| X50 Ultra (Enhanced Edition) | `dreame.vacuum.r2518` |
 | X50 Ultra Complete | `dreame.vacuum.r2532`, `dreame.vacuum.r2532a`, `dreame.vacuum.r2532d`, `dreame.vacuum.r2532h`, `dreame.vacuum.r2532v`, `dreame.vacuum.r2532w`, `dreame.vacuum.r2532z`, `dreame.vacuum.r2538a`, `dreame.vacuum.r2538z`, `dreame.vacuum.r50485`, `dreame.vacuum.r5048a`, `dreame.vacuum.r5048h`, `dreame.vacuum.r9446a`, `dreame.vacuum.r9446b`, `dreame.vacuum.r9446c`, `dreame.vacuum.r9446h`, `dreame.vacuum.r9446j`, `dreame.vacuum.r9446k` |
 | Z10 Pro | `dreame.vacuum.p2028` |
 
