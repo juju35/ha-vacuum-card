@@ -12,7 +12,10 @@ const entity = (entity_id, device_id, translation_key, state, attributes = {}, p
   entities[entity_id] = { entity_id, device_id, platform, translation_key: translation_key || null };
   states[entity_id] = { entity_id, state: String(state), attributes };
 };
-const hoursAgo = (h) => new Date(Date.now() - h * 3600e3).toISOString();
+// The mock "now": every timestamp below is relative to it, never to the clock of the machine, and the captures
+// (page.clock) and unit tests (test/load.mjs) freeze their clock to it, so "20 hours ago" reads the same on every run.
+export const NOW = Date.parse("2025-11-30T12:00:00Z");
+const hoursAgo = (h) => new Date(NOW - h * 3600e3).toISOString();
 
 // Floor plan standing in for the map image entity.
 const MAP = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 220">

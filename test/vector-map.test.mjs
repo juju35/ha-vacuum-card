@@ -1,10 +1,15 @@
 // Vacuum Map: the map section of a Roborock robot shows its vacuum-map-card when that element is defined.
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { beforeEach, test } from "node:test";
 import { devices, entities, states } from "../scripts/mock-states.mjs";
 import { load } from "./load.mjs";
 
-const vc = load();
+// A fresh sandbox per test: no custom element, overlay, window.Image or timer left by another test, so each test
+// passes alone and in any order.
+let vc;
+beforeEach(() => {
+  vc = load();
+});
 const hass = { entities, devices, states, language: "en", callService() {} };
 
 const render = (config) => {
@@ -18,14 +23,22 @@ test("without Vacuum Map, the map picture", () => {
   assert.doesNotMatch(render({}), /data-vector-map/);
 });
 
-test("with Vacuum Map, its map instead of the picture, unless vector_map is false or map_entity is set", () => {
+// Vacuum Map installed: a stand-in vacuum-map-card element, registered in this test's sandbox.
+const defineVectorMap = () => {
   const configs = [];
-  class FakeMap {
-    setConfig(config) {
-      configs.push(config);
-    }
-  }
-  vc.window.customElements.define("vacuum-map-card", FakeMap);
+  vc.window.customElements.define(
+    "vacuum-map-card",
+    class {
+      setConfig(config) {
+        configs.push(config);
+      }
+    },
+  );
+  return configs;
+};
+
+test("with Vacuum Map, its map instead of the picture, unless vector_map is false or map_entity is set", () => {
+  defineVectorMap();
   const html = render({ vector_map_options: { view: "3d" } });
   assert.match(html, /data-action="zoom_vector"/);
   assert.match(html, /data-vector-map="vacuum\.[a-z0-9_]+"/);
@@ -58,6 +71,7 @@ test("an update while the map is kept in place (no new slot) keeps it, without a
 });
 
 test("the mini card shows the map under the robot as the full card does (show_map, while cleaning by default)", () => {
+  defineVectorMap();
   const mini = (config) => {
     const card = new vc.VacuumMiniCard();
     card.setConfig({ device: "saros", ...config });
