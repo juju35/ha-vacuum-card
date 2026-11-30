@@ -112,6 +112,13 @@ test("the device picture follows the model, the image option overrides it", () =
   assert.equal(vc.brandOf("viomi.vacuum.v99"), null);
   assert.equal(vc.brandOf("dreame.vacuum.p2114a"), "xiaomi"); // Mi Robot Vacuum X10+
   assert.equal(byModel("dreame.vacuum.p2114a"), robotSvg({ white: true })); // with its station
+  // Dreame X50: the regional model ids of Tasshack's list too (r50485 reported by an X50 Ultra Complete, #122).
+  for (const id of ["r50485", "r2532a", "r9446k", "r2489a", "r9538u"]) {
+    assert.equal(vc.brandOf(`dreame.vacuum.${id}`), "dreame");
+    assert.equal(byModel(`dreame.vacuum.${id}`), robotSvg({ white: true }), id); // white, with its station
+  }
+  assert.equal(vc.MODEL_NAMES["dreame.vacuum.r50485"], "X50 Ultra Complete");
+  assert.equal(vc.MODEL_NAMES["dreame.vacuum.r2489a"], "X50 Ultra");
   assert.equal(byModel("xiaomi.vacuum.c102cn"), robotSvg({ white: true })); // Mijia Omni 2
   assert.equal(byModel("roborock.vacuum.a187"), robotSvg({ white: true })); // Qrevo Edge
   // Dyson 360: its own drawing (drum on tracks, 360° camera), Vis Nav wider with a purple band.
