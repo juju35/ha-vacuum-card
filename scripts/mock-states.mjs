@@ -360,3 +360,50 @@ export const maps = {
     ],
   },
 };
+
+// Dreame Vacuum: the cleaning history of the L10s Ultra's map camera (`cleaning_history_picture`), served by
+// scripts/screenshots.mjs from HISTORY_ORIGIN (see historyResponse): the last job, a mopping one, has a wash map.
+export const HISTORY_ORIGIN = "http://homeassistant.local:8123";
+const historyUrl = (index, v) => `${HISTORY_ORIGIN}/api/camera_history_map_proxy/camera.etage_carte?token=mock&index=${index}&v=${v}`;
+export const dreameHistory = {
+  "camera.etage_carte": {
+    attributes: {
+      ...states["camera.etage_carte"].attributes,
+      cleaning_history_picture: {
+        "1: 11/29 10:12 - Cleaning (Completed)": historyUrl(1, 1764407520),
+        "2: 11/28 09:40 - Sweeping (Completed)": historyUrl(2, 1764319200),
+      },
+    },
+  },
+};
+// Wash map of the last job: the floor plan in grey, the mopped areas in blue and the stains washed again darker.
+const WASH_MAP = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 220">
+  <rect width="400" height="220" fill="#1f2a36" rx="12"/>
+  <g stroke="#0d141b" stroke-width="3" fill="#5b6675">
+    <rect x="20" y="20" width="150" height="110"/>
+    <rect x="170" y="20" width="110" height="80"/>
+    <rect x="280" y="20" width="100" height="120"/>
+    <rect x="20" y="130" width="90" height="70"/>
+    <rect x="110" y="100" width="170" height="40"/>
+    <rect x="110" y="140" width="120" height="60"/>
+    <rect x="230" y="140" width="150" height="60"/>
+  </g>
+  <g fill="#6fb3f2">
+    <rect x="26" y="26" width="138" height="98" rx="4"/>
+    <rect x="176" y="26" width="98" height="68" rx="4"/>
+    <rect x="116" y="106" width="158" height="28" rx="4"/>
+    <rect x="236" y="146" width="138" height="48" rx="4"/>
+  </g>
+  <g fill="#2f6fbf">
+    <circle cx="70" cy="60" r="12"/>
+    <circle cx="210" cy="55" r="9"/>
+    <ellipse cx="300" cy="170" rx="18" ry="10"/>
+  </g>
+  <rect x="300" y="125" width="16" height="10" rx="2" fill="#fff"/>
+</svg>`;
+// Answer of the history map view for a URL: the record's map data (data=1), the wash map (cleaning=1) or the map.
+export const historyResponse = (url) => {
+  const q = new URL(url).searchParams;
+  if (q.get("data") === "1") return { contentType: "application/json", body: JSON.stringify({ cleaning_map_data: { size: [0, 0] } }) };
+  return { contentType: "image/svg+xml", body: q.get("cleaning") === "1" ? WASH_MAP : MAP };
+};

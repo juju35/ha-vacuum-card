@@ -3,7 +3,7 @@
 // ---------------------------------------------------------------------------
 import { DEFAULT_COLLAPSED, accentStyle } from "./integrations.js";
 import { ICONS } from "./icons.js";
-import { CONSUMABLES, DREAME_DOCK_TILES, areaUnitOf, dreameDockClass, esc, findDevice, fmtHours, fmtNum, hours, mapIds, num, resolve, statusClass, svgIcon, tankClass, valid, vectorMapOn } from "./helpers.js";
+import { CONSUMABLES, DREAME_DOCK_TILES, WASH_SUFFIX, areaUnitOf, dreameDockClass, esc, findDevice, fmtHours, fmtNum, historyKey, hours, lastHistoryUrl, mapIds, num, resolve, statusClass, svgIcon, tankClass, valid, vectorMapOn, withQuery } from "./helpers.js";
 import { BANNER_STYLE } from "./banner.js";
 import { BASE_STYLE } from "./styles.js";
 import { ZOOM_KEY } from "./actions.js";
@@ -485,16 +485,67 @@ export class VacuumCard extends VacuumBase {
     if (!maps.length) return "";
     const selected = this._s(dev.entities.selected_map)?.state;
     const map = (selected && maps.find((s) => (s.attributes.friendly_name || "").endsWith(selected))) || maps[0];
-    const img = `<img alt="${esc(this._t("map"))}" data-map="${esc(map.entity_id)}"`;
-    const crop = this._mapCrop(map.entity_id);
-    const attrs = `class="map clickable" role="button" tabindex="0" data-action="zoom_map" data-entity="${esc(map.entity_id)}" title="${esc(this._t("map"))}"`;
-    if (!crop) return `<div ${attrs}>${img}></div>`;
-    return `<div ${attrs}><div class="crop" style="aspect-ratio:${crop.ratio}">${img} style="${crop.img}"></div></div>`;
+    // Dreame Vacuum: the live map or the wash map of the last job, when it has one (see _washMap).
+    const wash = this._washMap(map) && this._mapView === "wash";
+    const key = wash ? `${map.entity_id}${WASH_SUFFIX}` : map.entity_id;
+    const label = this._t(wash ? "map_wash" : "map");
+    const img = `<img alt="${esc(label)}" data-map="${esc(key)}"`;
+    const crop = this._mapCrop(key);
+    const attrs = `class="map clickable" role="button" tabindex="0" data-action="zoom_map" data-entity="${esc(key)}" title="${esc(label)}"`;
+    const html = crop ? `<div ${attrs}><div class="crop" style="aspect-ratio:${crop.ratio}">${img} style="${crop.img}"></div></div>` : `<div ${attrs}>${img}></div>`;
+    return this._washMap(map) ? `<div class="map-box">${this._mapViews(wash)}${html}</div>` : html;
+  }
+
+  // Live map / wash map switch, above the map.
+  _mapViews(wash) {
+    return `<div class="map-views" role="group" aria-label="${esc(this._t("map"))}">${[
+      ["live", "map_live", !wash],
+      ["wash", "map_wash", wash],
+    ]
+      .map(([view, label, on]) => `<button class="room${on ? " on" : ""}" data-action="map_view" data-view="${view}" aria-pressed="${on}">${esc(this._t(label))}</button>`)
+      .join("")}</div>`;
+  }
+
+  // Dreame Vacuum: URL of the last job's history map when that job has a wash map (wash_map: false turns it off).
+  // Whether it has one is only in the record's map data: fetched once per job (in the background, the switch shows
+  // up when it is known), as the integration draws the plain history map for `cleaning=1` when there is none.
+  _washMap(state) {
+    if (this._config.wash_map === false) return null;
+    const url = lastHistoryUrl(state);
+    if (!url) return null;
+    const key = historyKey(url);
+    this._washProbe ??= new Map();
+    if (!this._washProbe.has(key)) {
+      this._washProbe.set(key, null);
+      this._probeWash(key, url);
+    }
+    return this._washProbe.get(key) ? url : null;
+  }
+
+  async _probeWash(key, url) {
+    let found = false;
+    try {
+      const res = await fetch(withQuery(url, "data", "1"));
+      found = !!(res.ok && (await res.json())?.cleaning_map_data);
+    } catch {
+      found = false;
+    }
+    this._washProbe.set(key, found);
+    if (found && this.isConnected !== false) this._update();
+  }
+
+  // Picture URL of a map key: the entity's picture, or the wash map of its last job (`<entity>#wash`).
+  _mapUrl(key) {
+    if (!key?.endsWith(WASH_SUFFIX)) return this._s(key)?.attributes?.entity_picture;
+    const url = this._washMap(this._s(key.slice(0, -WASH_SUFFIX.length)));
+    return url ? withQuery(url, "cleaning", "1") : undefined;
   }
 
   // crop: { top, bottom, left, right } in pixels of the map image. The image size is only known once
   // it has loaded (see _onLoad), so until then the map is shown uncropped.
   _mapCrop(id) {
+    // The wash map is drawn by the integration at its own size: crop (pixels of the live map) is not applied.
+    if (id?.endsWith(WASH_SUFFIX)) return null;
     const crop = this._config.crop || {};
     const [t, b, l, r] = ["top", "bottom", "left", "right"].map((k) => Math.max(0, Number(crop[k]) || 0));
     const size = this._mapSizes?.[id];
@@ -514,9 +565,8 @@ export class VacuumCard extends VacuumBase {
   // (themes with blur or transforms). Closes on click or Escape. A modal dialog for screen readers: it takes the
   // focus and gives it back on close. Its picture gets the new map frames like the card's (see _syncMaps).
   _zoomMap(id) {
-    const s = this._s(id);
     // A frozen map (keep_last_map) is enlarged as shown in the card, not with the integration's current picture.
-    const url = (this._mapFrozen && this._mapNodes?.get(id)?.getAttribute("src")) || s?.attributes?.entity_picture;
+    const url = (this._mapFrozen && this._mapNodes?.get(id)?.getAttribute("src")) || this._mapUrl(id);
     if (!url) return;
     const size = this._mapSizes?.[id];
     const crop = this._mapCrop(id);
@@ -524,7 +574,8 @@ export class VacuumCard extends VacuumBase {
     const overlay = document.createElement("div");
     overlay.setAttribute("role", "dialog");
     overlay.setAttribute("aria-modal", "true");
-    overlay.setAttribute("aria-label", this._t("map"));
+    const label = this._t(id.endsWith(WASH_SUFFIX) ? "map_wash" : "map");
+    overlay.setAttribute("aria-label", label);
     overlay.tabIndex = -1;
     overlay.style.cssText =
       "position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.82);cursor:zoom-out;padding:16px;box-sizing:border-box";
@@ -533,7 +584,7 @@ export class VacuumCard extends VacuumBase {
     const img = document.createElement("img");
     img.setAttribute("src", url);
     img.dataset.map = id;
-    img.alt = this._t("map");
+    img.alt = label;
     img.style.cssText = crop ? crop.img : "width:100%;height:100%;object-fit:contain;display:block";
     box.appendChild(img);
     overlay.appendChild(box);

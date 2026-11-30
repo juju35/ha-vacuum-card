@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
-import { states, entities, devices, maps } from "./mock-states.mjs";
+import { states, entities, devices, maps, HISTORY_ORIGIN, historyResponse } from "./mock-states.mjs";
 import { unchanged } from "./pixels.mjs";
 import { shots, gifs } from "./screenshot-list.mjs";
 
@@ -71,6 +71,10 @@ async function openCard(browser, { file, type, config, theme, width, overrides }
     console.error(`pageerror (${file}): ${err.message}`);
     pageErrors.push(`${file}: ${err.message}`);
   });
+  // Dreame's history map view (mock cleaning history, see dreameHistory): answered here, never fetched.
+  await page.route(`${HISTORY_ORIGIN}/**`, (route) =>
+    route.fulfill({ status: 200, headers: { "Access-Control-Allow-Origin": "*" }, ...historyResponse(route.request().url()) })
+  );
   await page.setContent(page_html(theme, width));
   await page.addScriptTag({ content: HA_CARD });
   await page.addScriptTag({ content: cardJs });
@@ -125,6 +129,8 @@ const browser = await chromium.launch(
 for (const s of shots) {
   const page = await openCard(browser, s);
   for (const sel of s.clicks || []) {
+    // A control drawn once data has loaded (the Dreame wash map switch) may not be there yet.
+    await page.waitForFunction((sel) => document.querySelector("#root").firstElementChild.shadowRoot.querySelector(sel), sel, { timeout: 5000 });
     // A mouse click (detail 1), not .click(): a keyboard-like click would move the focus and show its ring.
     await page.evaluate(
       (sel) =>

@@ -79,6 +79,10 @@ export const BASE_STYLE = `
   .room.on:hover { background: color-mix(in srgb, var(--vc-accent) 24%, transparent); }
   .room.all { color: var(--secondary-text-color); }
   .room.all.on { color: var(--vc-accent-text); }
+  /* Dreame: live map / wash map of the last job, above the map. */
+  .map-box { display: flex; flex-direction: column; gap: 8px; }
+  .map-views { display: flex; flex-wrap: wrap; gap: 6px; }
+  .map-views .room { font-size: 12px; padding: 4px 10px; }
   .passes { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
   .passes-label { font-size: 13px; color: var(--secondary-text-color); margin-right: 4px; }
   .rooms-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
