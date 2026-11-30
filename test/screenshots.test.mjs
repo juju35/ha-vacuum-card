@@ -43,10 +43,34 @@ test("captures are compared by their pixels, with a rounding tolerance, size and
   // palette shifting), with no visible change.
   assert.equal(samePixels(a, img(1, 2, [46, 20, 30, 255, 40, 14, 60, 255])), true, "CI render noise");
   assert.equal(samePixels(a, img(1, 2, [10, 20, 30, 255, 40, 50, 160, 255])), false, "a visible change");
-  assert.equal(samePixels(a, img(1, 2, [10, 20, 30, 255, 40, 50, 110, 255])), false, "a faint but real change");
+  // Beyond the tolerance, a pixel is a change unless it is one of the few anti-aliasing outliers a frame may have
+  // (next test): a faint real change spans more pixels than that.
+  assert.equal(samePixels(a, img(1, 2, [10, 20, 30, 255, 40, 50, 110, 255]), { outliers: 0 }), false, "a faint but real change");
   assert.equal(samePixels(a, img(2, 1, [10, 20, 30, 255, 40, 50, 60, 255])), false, "another size");
   assert.equal(samePixels(a, img(1, 2, [10, 20, 30, 255, 40, 50, 60, 255, 10, 20, 30, 255, 40, 50, 60, 255])), false, "another frame count");
   assert.equal(samePixels(a, undefined), false);
+});
+
+// The F25's thin rotating handle: its anti-aliasing moved 1 to 3 pixels per frame by 52 to 62 levels between two runs
+// of the same GIF. A few such pixels per frame are noise; many of them, or one beyond the limit, are a change.
+test("captures allow a few anti-aliasing outliers per frame, not a real change", async () => {
+  const { samePixels } = await import("../scripts/pixels.mjs");
+  const W = 10, H = 10, FRAMES = 2;
+  const base = () => ({ width: W, height: H, frames: FRAMES, data: new Uint8Array(W * H * 4 * FRAMES).fill(100) });
+  // `n` pixels of frame `f` moved by `delta` levels on their red channel.
+  const moved = (n, delta, f = 0) => {
+    const img = base();
+    for (let p = 0; p < n; p++) img.data[f * W * H * 4 + p * 4] = 100 + delta;
+    return img;
+  };
+  assert.equal(samePixels(base(), moved(3, 62)), true, "F25 handle: 3 pixels by 62 levels");
+  assert.equal(samePixels(base(), moved(16, 62, 1)), true, "up to 16 outliers in a frame");
+  const both = moved(16, 62, 0);
+  for (let p = 0; p < 16; p++) both.data[W * H * 4 + p * 4] = 162;
+  assert.equal(samePixels(base(), both), true, "the outliers are counted per frame");
+  assert.equal(samePixels(base(), moved(17, 62)), false, "17 outliers in a frame: a change");
+  assert.equal(samePixels(base(), moved(1, 97)), false, "one pixel beyond the limit: a change");
+  assert.equal(samePixels(base(), moved(100, 40)), true, "every pixel within the tolerance");
 });
 
 test("the screenshot script writes a capture only through the pixel comparison", () => {

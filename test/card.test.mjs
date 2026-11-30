@@ -1,9 +1,14 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
-import { devices, entities, states } from "../scripts/mock-states.mjs";
+import { beforeEach, test } from "node:test";
+import { NOW, devices, entities, states } from "../scripts/mock-states.mjs";
 import { load } from "./load.mjs";
 
-const vc = load();
+// A fresh sandbox per test: no custom element, overlay, window.Image or timer left by another test, so each test
+// passes alone and in any order.
+let vc;
+beforeEach(() => {
+  vc = load();
+});
 
 const makeHass = (st = states) => {
   const calls = [];
@@ -146,7 +151,7 @@ test("detaching the card clears the pending timer and closes the zoomed map", ()
 
 test("the relative time formatter is built once per language", () => {
   const hass = makeHass();
-  const iso = new Date(Date.now() - 2 * 3600e3).toISOString();
+  const iso = new Date(NOW - 2 * 3600e3).toISOString();
   vc.ago(hass, {}, iso);
   const fmt = vc.RTF.en;
   assert.ok(fmt);
@@ -222,14 +227,18 @@ test("Escape still closes the popup after a re-render took the focus away", () =
 test("the second click of a double click on OK does not reach the card under the popup", () => {
   const hass = makeHass();
   const card = newCard(hass);
+  const SDate = vc.window.Date;
+  const t0 = SDate.now();
   click(card, { action: "routine", entity: "button.routine", label: "Morning" });
   click(card, { action: "confirm_ok" });
-  // What lies under OK once the popup is gone: the battery (more-info) or an action button.
+  // What lies under OK once the popup is gone: the battery (more-info) or an action button, clicked within the
+  // guard (CONFIRM_GUARD_MS, 400 ms), whatever the machine's speed.
+  SDate.now = () => t0 + 399;
   click(card, { entity: "sensor.aspirateur_batterie" });
   click(card, { action: "stop", entity: "vacuum.aspirateur" });
   assert.equal(hass.calls.length, 1);
   assert.equal((card.events || []).length, 0);
-  card._confirmClosedAt -= 1000;
+  SDate.now = () => t0 + 1000;
   click(card, { entity: "sensor.aspirateur_batterie" });
   assert.equal(card.events.length, 1, "clicks act again afterwards");
 });

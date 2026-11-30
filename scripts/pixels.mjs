@@ -15,14 +15,26 @@ export function decode(path) {
   return { width, height, frames: data.length / (width * height * 4), data };
 }
 
-// True when the two decoded images have the same size and frame count and no channel of any pixel differs by
-// more than `tolerance` levels. Two CI renders of the same GIF differ by up to 36 levels (anti-aliasing of a few
-// pixels, then the per-clip palette shifting): invisible, and not a reason to commit. A real change of the
-// rendering (text, shape, position, state color) moves edge pixels by far more. SCREENSHOTS_FORCE=1 rewrites
-// every capture (for a subtle color change below the tolerance).
-export function samePixels(a, b, tolerance = 48) {
+// True when the two decoded images have the same size and frame count and their pixels match within the render noise:
+// - no channel of any pixel differs by more than `tolerance` levels. Two CI renders of the same GIF differ by up to
+//   36 levels (anti-aliasing of a few pixels, then the per-clip palette shifting): invisible, and not a reason to
+//   commit;
+// - except for at most `outliers` pixels per frame, which may differ by up to `limit` levels: the anti-aliasing of a
+//   thin rotating shape (the F25's dark handle) moved 1 to 3 pixels per frame by 52 to 62 levels between two runs.
+// A real change of the rendering (text, shape, position, state color) moves many edge pixels by far more, and any
+// pixel beyond `limit` counts as a change. SCREENSHOTS_FORCE=1 rewrites every capture (for a subtle color change
+// below the tolerance).
+export function samePixels(a, b, { tolerance = 48, outliers = 16, limit = 96 } = {}) {
   if (!a || !b || a.width !== b.width || a.height !== b.height || a.data.length !== b.data.length) return false;
-  for (let i = 0; i < a.data.length; i++) if (Math.abs(a.data[i] - b.data[i]) > tolerance) return false;
+  const frame = a.width * a.height * 4;
+  let over = 0;
+  for (let i = 0; i < a.data.length; i += 4) {
+    if (i % frame === 0) over = 0;
+    let worst = 0;
+    for (let c = 0; c < 4; c++) worst = Math.max(worst, Math.abs(a.data[i + c] - b.data[i + c]));
+    if (worst > limit) return false;
+    if (worst > tolerance && ++over > outliers) return false;
+  }
   return true;
 }
 

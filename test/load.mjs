@@ -1,6 +1,7 @@
 // Evaluates the card source (src/ bundled into one classic script, see source.mjs) in a sandbox with
 // minimal DOM stand-ins and returns the names the tests need. No dependency, no browser.
 import vm from "node:vm";
+import { NOW } from "../scripts/mock-states.mjs";
 import { source } from "./source.mjs";
 
 // Shadow root stand-in: keeps the HTML it is given and the listeners it gets.
@@ -55,7 +56,8 @@ const fakeNode = (tag) => ({
   },
 });
 
-export const load = () => {
+// `globals` add to or replace the sandbox's globals (e.g. a fake AbortController or setTimeout).
+export const load = (globals = {}) => {
   const registry = new Map();
   class HTMLElement {
     attachShadow() {
@@ -105,8 +107,12 @@ export const load = () => {
   sandbox.fire = (type, ev) => {
     for (const fn of [...(winListeners[type] || [])]) fn(ev);
   };
+  Object.assign(sandbox, globals);
   sandbox.window = sandbox;
   vm.createContext(sandbox);
+  // The card's clock is frozen at the mock "now" (scripts/mock-states.mjs): relative times and time-based guards
+  // read the same whatever the machine's clock or speed. A test moves it by replacing window.Date.now.
+  vm.runInContext("Date", sandbox).now = () => NOW;
   return vm.runInContext(
     `${source}
     ({ fmtHours, hours, statusClass, esc, resolve, ago, lang, intlLocale, RTF, autoSvg, robotSvg, wetdrySvg, dysonSvg, roombaSvg, irobotName, switchbotSvg, switchbotPicture, IMAGES, activityOf, deviceTypeOf, brandOf, modelBrand, brandFor, platformBrand, BRAND_LABELS, MODEL_NAMES, MODEL_PRESETS, STRINGS, WASH_PROBES, VacuumCard: customElements.get("vacuum-card"),
