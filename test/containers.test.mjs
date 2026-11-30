@@ -1,8 +1,8 @@
 // The card in parents outside the native views (layout-card, button-card, a grid or horizontal stack): it neither
 // falls to its borders where it is sized by its content (inline-block, a grid "auto" column) nor refuses to shrink
 // below its natural width in a "1fr 1fr" grid or a flex row, placed directly or wrapped in a <div>.
-// Rendered in Chromium when Playwright and its browser are installed (`npx playwright install chromium`); skipped
-// otherwise (the CI test job has no browser: the CSS rules themselves are checked in narrow.test.mjs).
+// Rendered in Chromium when Playwright and its browser are installed (`npx playwright install chromium`, or CHROMIUM_PATH
+// like the other browser tests); skipped otherwise (the CI test job has no browser: the CSS rules themselves are checked in narrow.test.mjs).
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { devices, entities, maps, states } from "../scripts/mock-states.mjs";
@@ -12,7 +12,7 @@ let chromium;
 try {
   ({ chromium } = await import("playwright"));
 } catch {}
-const browser = await chromium?.launch().catch(() => null);
+const browser = await chromium?.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}).catch(() => null);
 
 const HA_CARD = `customElements.define("ha-card", class extends HTMLElement { constructor() { super();
   this.attachShadow({ mode: "open" }).innerHTML = "<style>:host{display:block;border:1px solid #ddd;overflow:hidden}</style><slot></slot>"; } });`;

@@ -117,8 +117,16 @@ const fetching = (vc, answer) => {
 const json = (data) => ({ ok: true, json: async () => data });
 const withVacuum = (hass, state) => ({ ...hass, states: { ...hass.states, "vacuum.etage": { ...hass.states["vacuum.etage"], state } } });
 
-test("an HTTP error is not kept: asked again after the backoff, then kept", async () => {
+// The card's clock (frozen by load.mjs) moved to `ms` after its start.
+const at = (vc, ms) => {
+  const t0 = at.t0.get(vc) ?? at.t0.set(vc, vc.window.Date.now()).get(vc);
+  vc.window.Date.now = () => t0 + ms;
+};
+at.t0 = new WeakMap();
+
+test("an HTTP error is not kept: asked again after the 60 s backoff, then kept", async () => {
   const vc = load();
+  at(vc, 0);
   const calls = fetching(vc, (n) => (n === 1 ? { ok: false, status: 502, json: async () => ({}) } : json({ cleaning_map_data: { size: [0] } })));
   const card = new vc.VacuumCard();
   card.setConfig({ device: "l10", show_map: "always", collapsed: [] });
@@ -127,7 +135,10 @@ test("an HTTP error is not kept: asked again after the backoff, then kept", asyn
   card.hass = hassWith({ cleaning_history_picture: history("b") });
   assert.equal(calls.length, 1); // not before the backoff
   assert.doesNotMatch(card.shadowRoot.innerHTML, /class="map-views"/);
-  for (const probe of vc.WASH_PROBES.values()) probe.retryAt = 0; // the backoff is over
+  at(vc, 59999);
+  card.hass = hassWith({ cleaning_history_picture: history("b") });
+  assert.equal(calls.length, 1, "still within the backoff");
+  at(vc, 60000); // the backoff is over
   card.hass = hassWith({ cleaning_history_picture: history("c") });
   await settle();
   assert.equal(calls.length, 2);
@@ -138,19 +149,69 @@ test("an HTTP error is not kept: asked again after the backoff, then kept", asyn
 
 test("unreadable map data is asked again too; cleaning_map_data: null is a definitive no", async () => {
   const vc = load();
+  at(vc, 0);
   const calls = fetching(vc, (n) => (n === 1 ? { ok: true, json: async () => JSON.parse("<html>") } : json({ cleaning_map_data: null })));
   const card = new vc.VacuumCard();
   card.setConfig({ device: "l10", show_map: "always", collapsed: [] });
   card.hass = hassWith({ cleaning_history_picture: history() });
   await settle();
-  for (const probe of vc.WASH_PROBES.values()) probe.retryAt = 0;
+  at(vc, 60000);
   card.hass = hassWith({ cleaning_history_picture: history() });
   await settle();
   assert.equal(calls.length, 2);
-  for (const probe of vc.WASH_PROBES.values()) probe.retryAt = 0;
+  at(vc, 120000);
   card.hass = hassWith({ cleaning_history_picture: history() });
   assert.equal(calls.length, 2); // no wash map: known, never asked again
   assert.doesNotMatch(card.shadowRoot.innerHTML, /class="map-views"/);
+});
+
+test("a record that does not answer within 15 s is aborted, then asked again after the backoff", async () => {
+  // Fake AbortController and setTimeout in the card's sandbox: the 15 s timer is fired by hand, no real wait.
+  const timers = [];
+  const cleared = [];
+  class AbortController {
+    constructor() {
+      this.signal = { aborted: false, listeners: [], addEventListener: (_, fn) => this.signal.listeners.push(fn) };
+    }
+    abort() {
+      this.signal.aborted = true;
+      for (const fn of this.signal.listeners) fn();
+    }
+  }
+  const vc = load({
+    AbortController,
+    setTimeout: (fn, ms) => timers.push({ fn, ms }) - 1,
+    clearTimeout: (id) => cleared.push(id),
+  });
+  at(vc, 0);
+  const calls = [];
+  vc.window.fetch = (url, init) => {
+    calls.push({ url, init });
+    // The first request hangs until aborted; the next one answers.
+    if (calls.length > 1) return Promise.resolve(json({ cleaning_map_data: { size: [0] } }));
+    return new Promise((_, reject) => init.signal.addEventListener("abort", () => reject(new Error("aborted"))));
+  };
+  const card = new vc.VacuumCard();
+  card.setConfig({ device: "l10", show_map: "always", collapsed: [] });
+  card.hass = hassWith({ cleaning_history_picture: history() });
+  assert.equal(calls.length, 1);
+  assert.ok(calls[0].init?.signal, "the request can be aborted");
+  const timeout = timers.findIndex((t) => t.ms === 15000);
+  assert.ok(timeout >= 0, "a 15 s timeout is armed");
+  await settle();
+  assert.equal(calls[0].init.signal.aborted, false, "not aborted before the timeout");
+  timers[timeout].fn(); // 15 s later
+  assert.equal(calls[0].init.signal.aborted, true);
+  await settle();
+  assert.ok(cleared.includes(timeout), "the timer is cleared once the request is over");
+  assert.doesNotMatch(card.shadowRoot.innerHTML, /class="map-views"/);
+  card.hass = hassWith({ cleaning_history_picture: history() });
+  assert.equal(calls.length, 1, "not asked again before the backoff");
+  at(vc, 60000);
+  card.hass = hassWith({ cleaning_history_picture: history() });
+  assert.equal(calls.length, 2);
+  await settle();
+  assert.match(card.shadowRoot.innerHTML, /class="map-views"/);
 });
 
 test("the cards of a page share the answer: one fetch per record", async () => {
