@@ -138,6 +138,7 @@ export class VacuumBase extends HTMLElement {
     // back unfolded or with its popup open.
     this._toggled = new Map();
     this._confirm = null;
+    this._mapView = "live";
     window.removeEventListener("keydown", this._onKey);
     document.removeEventListener("visibilitychange", this._onVisibility);
     this._observer?.disconnect();
@@ -338,8 +339,10 @@ export class VacuumBase extends HTMLElement {
 
   // The map <img> outlives the renders, like the inlined pictures: a new node has no height until its picture has
   // loaded, which would collapse the card.
+  // A map taken off the card (the Dreame wash map shown instead of the live one) is set aside with its picture: back on
+  // the card, it shows it again at once, a frozen frame of keep_last_map included.
   _placeMaps() {
-    const kept = this._mapNodes || new Map();
+    const kept = new Map([...(this._mapAside || []), ...(this._mapNodes || [])]);
     this._mapNodes = new Map();
     for (const img of this.shadowRoot.querySelectorAll("img[data-map]")) {
       const id = img.dataset.map;
@@ -358,6 +361,7 @@ export class VacuumBase extends HTMLElement {
         this._mapNodes.set(id, img);
       }
     }
+    this._mapAside = new Map([...kept].filter(([id, node]) => !this._mapNodes.has(id) && node.hasAttribute?.("src")));
   }
 
   // The map URL can change on every frame and is left out of the HTML: the next picture is loaded aside and only given
@@ -398,15 +402,16 @@ export class VacuumBase extends HTMLElement {
   // when the robot docks). Its new frames are shown again as soon as the next job starts. In memory only: a page
   // reload, or a card that never saw the job, shows the integration's current picture.
   _trackJob() {
-    if (!this._config.keep_last_map) {
-      this._mapFrozen = false;
+    const { dev } = findDevice(this._hass, this._config);
+    if (!dev) {
+      if (!this._config.keep_last_map) this._mapFrozen = false;
       return;
     }
-    const { dev } = findDevice(this._hass, this._config);
-    if (!dev) return;
     const st = this._s(dev.vacuum)?.state;
     const inJob = st === "cleaning" || st === "returning" || this._s(dev.entities.in_cleaning)?.state === "on";
-    if (inJob) this._mapFrozen = false;
+    // A new job: the live map is shown again (the wash map shown before was the previous job's).
+    if (inJob && !this._inJob) this._mapView = "live";
+    if (!this._config.keep_last_map || inJob) this._mapFrozen = false;
     else if (this._inJob) this._mapFrozen = true;
     this._inJob = inJob;
   }

@@ -83,6 +83,7 @@ export const BASE_STYLE = `
   .map-box { display: flex; flex-direction: column; gap: 8px; }
   .map-views { display: flex; flex-wrap: wrap; gap: 6px; }
   .map-views .room { font-size: 12px; padding: 4px 10px; }
+  .map-views.pending { visibility: hidden; }
   .passes { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
   .passes-label { font-size: 13px; color: var(--secondary-text-color); margin-right: 4px; }
   .rooms-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }

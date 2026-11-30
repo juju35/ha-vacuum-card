@@ -241,6 +241,8 @@ vector_map_options:
 
 With [Dreame Vacuum](https://github.com/Tasshack/dreame-vacuum), the map camera lists the cleaning history of the robot. When its last job mopped and the Dreame app shows a second map for it (the wash map: mopped areas and the stains it washed again), a **Live / Wash map** switch appears above the map; **Wash map** shows that map, drawn by the integration, and a click enlarges it full screen. Nothing to configure (`wash_map: false` hides the switch). The cleaning history comes from the Dreame cloud: the integration must be set up with the cloud account. The `crop` option is not applied to the wash map.
 
+The switch is shown once the job is over, with the map: with the default `show_map: cleaning`, the map (and so the switch) is hidden as soon as the robot stops. To see the wash map after a job, use `show_map: always` or `always_folded`, or `keep_last_map: true` (the map then stays on screen after the job). While the robot is out on a new job, the switch is hidden and the live map is shown: the last record of the history is still the previous job's.
+
 | Light | Dark |
 |---|---|
 | <img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/screenshots/card-dreame-wash.png" alt="dreame wash map" width="350"> | <img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/screenshots/card-dreame-wash-dark.png" alt="dreame wash map dark" width="350"> |

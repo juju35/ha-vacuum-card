@@ -90,6 +90,48 @@ export const FULL_STYLE = `
   }
 `;
 
+// Dreame wash map: whether a record of the cleaning history has a wash map, per record (historyKey) and shared by
+// every card of the page, so that each record's map data is fetched once. Entry: { found, pending, retryAt, cards }.
+// Only a definitive answer is kept (the record's map data, with or without `cleaning_map_data`); a failure (HTTP
+// error, network, unreadable data, timeout) is asked again after WASH_RETRY_MS. Cards waiting for it are redrawn.
+const WASH_PROBES = new Map();
+const WASH_RETRY_MS = 60000;
+const WASH_TIMEOUT_MS = 15000;
+const washProbe = (key, url, card) => {
+  const known = WASH_PROBES.get(key);
+  if (known && (known.found !== null || known.pending || Date.now() < known.retryAt)) {
+    if (known.pending) known.cards.add(card);
+    return known;
+  }
+  const probe = { found: null, pending: true, retryAt: 0, cards: new Set([card]) };
+  WASH_PROBES.set(key, probe);
+  const ctrl = typeof AbortController === "function" ? new AbortController() : null;
+  const timer = ctrl ? setTimeout(() => ctrl.abort(), WASH_TIMEOUT_MS) : null;
+  let req;
+  try {
+    req = fetch(withQuery(url, "data", "1"), ctrl ? { signal: ctrl.signal } : undefined);
+  } catch (err) {
+    req = Promise.reject(err);
+  }
+  Promise.resolve(req)
+    .then(async (res) => {
+      if (!res?.ok) throw new Error(`HTTP ${res?.status}`);
+      probe.found = !!(await res.json())?.cleaning_map_data;
+    })
+    .catch(() => {
+      probe.found = null;
+      probe.retryAt = Date.now() + WASH_RETRY_MS;
+    })
+    .finally(() => {
+      clearTimeout(timer);
+      probe.pending = false;
+      const cards = [...probe.cards];
+      probe.cards.clear();
+      for (const c of cards) if (c.isConnected !== false) c._update();
+    });
+  return probe;
+};
+
 export class VacuumCard extends VacuumBase {
   static getConfigElement() {
     return document.createElement("vacuum-card-editor");
@@ -485,19 +527,25 @@ export class VacuumCard extends VacuumBase {
     if (!maps.length) return "";
     const selected = this._s(dev.entities.selected_map)?.state;
     const map = (selected && maps.find((s) => (s.attributes.friendly_name || "").endsWith(selected))) || maps[0];
-    // Dreame Vacuum: the live map or the wash map of the last job, when it has one (see _washMap).
-    const wash = this._washMap(map) && this._mapView === "wash";
+    // Dreame Vacuum: the live map or the wash map of the last job, when it has one (see _washInfo). Not while the
+    // robot is out on a job: the latest record of the history is still the previous job's.
+    const info = this._isCleaning(dev) || this._inJob ? null : this._washInfo(map);
+    // While a new record is being looked at, the switch row keeps the room it had: no height jump when the answer comes.
+    const views = info?.found ? "on" : info?.pending && this._washShown ? "pending" : null;
+    this._washShown = !!views;
+    const wash = views === "on" && this._mapView === "wash";
     const key = wash ? `${map.entity_id}${WASH_SUFFIX}` : map.entity_id;
     const label = this._t(wash ? "map_wash" : "map");
     const img = `<img alt="${esc(label)}" data-map="${esc(key)}"`;
     const crop = this._mapCrop(key);
     const attrs = `class="map clickable" role="button" tabindex="0" data-action="zoom_map" data-entity="${esc(key)}" title="${esc(label)}"`;
     const html = crop ? `<div ${attrs}><div class="crop" style="aspect-ratio:${crop.ratio}">${img} style="${crop.img}"></div></div>` : `<div ${attrs}>${img}></div>`;
-    return this._washMap(map) ? `<div class="map-box">${this._mapViews(wash)}${html}</div>` : html;
+    return views ? `<div class="map-box">${this._mapViews(wash, views === "pending")}${html}</div>` : html;
   }
 
-  // Live map / wash map switch, above the map.
-  _mapViews(wash) {
+  // Live map / wash map switch, above the map; `pending`: an invisible stand-in of the same height (see _map).
+  _mapViews(wash, pending) {
+    if (pending) return `<div class="map-views pending" aria-hidden="true"><button class="room" tabindex="-1" disabled>${esc(this._t("map_live"))}</button></div>`;
     return `<div class="map-views" role="group" aria-label="${esc(this._t("map"))}">${[
       ["live", "map_live", !wash],
       ["wash", "map_wash", wash],
@@ -506,39 +554,22 @@ export class VacuumCard extends VacuumBase {
       .join("")}</div>`;
   }
 
-  // Dreame Vacuum: URL of the last job's history map when that job has a wash map (wash_map: false turns it off).
-  // Whether it has one is only in the record's map data: fetched once per job (in the background, the switch shows
-  // up when it is known), as the integration draws the plain history map for `cleaning=1` when there is none.
-  _washMap(state) {
+  // Dreame Vacuum: the last job of the cleaning history and whether it has a wash map ({ url, found, pending }), or
+  // null (no history, wash_map: false). Whether it has one is only in the record's map data, looked up in the
+  // background (see washProbe), as the integration draws the plain history map for `cleaning=1` when there is none.
+  _washInfo(state) {
     if (this._config.wash_map === false) return null;
     const url = lastHistoryUrl(state);
     if (!url) return null;
-    const key = historyKey(url);
-    this._washProbe ??= new Map();
-    if (!this._washProbe.has(key)) {
-      this._washProbe.set(key, null);
-      this._probeWash(key, url);
-    }
-    return this._washProbe.get(key) ? url : null;
-  }
-
-  async _probeWash(key, url) {
-    let found = false;
-    try {
-      const res = await fetch(withQuery(url, "data", "1"));
-      found = !!(res.ok && (await res.json())?.cleaning_map_data);
-    } catch {
-      found = false;
-    }
-    this._washProbe.set(key, found);
-    if (found && this.isConnected !== false) this._update();
+    const probe = washProbe(historyKey(url), url, this);
+    return { url, found: probe.found === true, pending: probe.pending };
   }
 
   // Picture URL of a map key: the entity's picture, or the wash map of its last job (`<entity>#wash`).
   _mapUrl(key) {
     if (!key?.endsWith(WASH_SUFFIX)) return this._s(key)?.attributes?.entity_picture;
-    const url = this._washMap(this._s(key.slice(0, -WASH_SUFFIX.length)));
-    return url ? withQuery(url, "cleaning", "1") : undefined;
+    const info = this._washInfo(this._s(key.slice(0, -WASH_SUFFIX.length)));
+    return info?.found ? withQuery(info.url, "cleaning", "1") : undefined;
   }
 
   // crop: { top, bottom, left, right } in pixels of the map image. The image size is only known once
