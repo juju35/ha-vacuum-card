@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
-import { states, entities, devices, maps, HISTORY_ORIGIN, historyResponse } from "./mock-states.mjs";
+import { states, entities, devices, maps, HISTORY_ORIGIN, NOW, historyResponse } from "./mock-states.mjs";
 import { unchanged } from "./pixels.mjs";
 import { shots, gifs } from "./screenshot-list.mjs";
 
@@ -66,7 +66,10 @@ const page_html = (theme, width) => `<!doctype html><html><head><meta charset="u
 // Opens a card on a fresh page (its script declares top-level names, which cannot be evaluated twice in one page)
 // and mounts it with the mock hass; `overrides` patch the mock states for this shot only.
 async function openCard(browser, { file, type, config, theme, width, overrides }) {
-  const page = await browser.newPage({ deviceScaleFactor: 2, viewport: { width: 1000, height: 2000 } });
+  // Same clock, time zone and locale on every run: the mock timestamps are relative to NOW (mock-states.mjs), so
+  // "20 hours ago" and any formatted time read the same whenever and wherever the captures are rendered.
+  const page = await browser.newPage({ deviceScaleFactor: 2, viewport: { width: 1000, height: 2000 }, timezoneId: "UTC", locale: "en-US" });
+  await page.clock.setFixedTime(NOW);
   page.on("pageerror", (err) => {
     console.error(`pageerror (${file}): ${err.message}`);
     pageErrors.push(`${file}: ${err.message}`);
@@ -96,6 +99,32 @@ async function openCard(browser, { file, type, config, theme, width, overrides }
 }
 
 
+// Waits until the card is drawn for good, instead of a fixed sleep: its pictures decoded, the fonts loaded and two
+// frames painted, repeated until a pass leaves the card's markup as it was (data answered late, e.g. the Dreame
+// history, redraws it).
+async function settle(page) {
+  let before;
+  for (let pass = 0; pass < 20; pass++) {
+    const html = await page.evaluate(async () => {
+      const roots = [document];
+      for (let i = 0; i < roots.length; i++)
+        for (const el of roots[i].querySelectorAll("*")) if (el.shadowRoot) roots.push(el.shadowRoot);
+      const imgs = roots.flatMap((r) => [...r.querySelectorAll("img")]);
+      const deadline = performance.now() + 5000;
+      while (imgs.some((img) => !img.complete || !img.naturalWidth) && performance.now() < deadline)
+        await new Promise((r) => setTimeout(r, 20));
+      const broken = imgs.filter((img) => !img.complete || !img.naturalWidth).map((img) => (img.getAttribute("src") || "").slice(0, 80));
+      if (broken.length) throw new Error(`pictures not loaded: ${broken.join(", ")}`);
+      await document.fonts.ready;
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      return document.querySelector("#root").firstElementChild.shadowRoot.innerHTML;
+    });
+    if (html === before) return;
+    before = html;
+  }
+  throw new Error("the card kept redrawing");
+}
+
 // The robot pictures are SVG <img>: their CSS animations run in a document of their own, out of reach of
 // document.getAnimations() and of Playwright's `animations: "disabled"`. For the capture each one is redrawn inline,
 // in a shadow root of its own (its styles and ids stay apart), at the same size and with the same filter, so that
@@ -123,9 +152,12 @@ function inlinePictures() {
   return [document, card, ...window.pictureRoots].flatMap((r) => r.getAnimations());
 }
 
-const browser = await chromium.launch(
-  process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}
-);
+// --disable-partial-raster: the page is rasterized whole for every capture, not tile by tile, so thin rotating shapes
+// (the F25's handle) get the same anti-aliasing from one run to the next.
+const browser = await chromium.launch({
+  args: ["--disable-partial-raster"],
+  ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}),
+});
 for (const s of shots) {
   const page = await openCard(browser, s);
   for (const sel of s.clicks || []) {
@@ -140,12 +172,13 @@ for (const s of shots) {
           .dispatchEvent(new MouseEvent("click", { bubbles: true, composed: true, detail: 1 })),
       sel
     );
-    await page.waitForTimeout(100);
+    await settle(page);
   }
-  await page.waitForTimeout(800);
+  await settle(page);
   await page.evaluate(() => {
     window.inlinePictures();
   });
+  await settle(page);
   const box = await page.locator("#root").boundingBox();
   await page.screenshot({
     path: join(work, `${s.file}.png`),
@@ -161,7 +194,7 @@ for (const s of shots) {
 // (the robot pictures are inlined first, see inlinePictures: as <img>, getAnimations() did not see them).
 async function makeGif(browser, gif, { fps = 20, seconds = 3 } = {}) {
   const page = await openCard(browser, gif);
-  await page.waitForTimeout(300);
+  await settle(page);
   const box = await page.locator("#root").boundingBox();
   const clip = { x: 0, y: 0, width: gif.width + 32, height: Math.ceil(box.height) + 32 };
   const dir = mkdtempSync(join(tmpdir(), "vc-frames-"));
