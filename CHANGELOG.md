@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.24.0 - 2026-12-02
+
+### Features
+- **Roomba+ support** ([johnnyh1975/ha_roomba_plus](https://github.com/johnnyh1975/ha_roomba_plus), `roomba_plus`): iRobot Roomba and Braava robots of this custom integration are found like the others, with the iRobot logo and pictures (from their SKU). The card reads the battery, current room, mission progress, the current clean from the vacuum's attributes and the last mission (start, area and duration) in the header and statistics, errors and bin full, the cleaning passes, the filter, main brush, side brush and Clean Base bag hours left — each against the full life Roomba+ gives — with their reset buttons (on a Prime robot, its cloud-counted parts, in hours or as a count of routines or evacuations), its favorites as routines, the mission statistics and water tanks, and the robot's phase in the vacuum's attributes, as with the core integration (charging, Clean Base emptying the bin). Its live cleaning map is the map picture (then its room map; not the coverage heatmap or raw map), and with [Vacuum Map](https://github.com/juju35/ha-vacuum-map) 1.8.0 or later its live vector map — an older Vacuum Map leaves the picture in place.
+
 ## 2.23.0 - 2026-11-30
 
 ### Features

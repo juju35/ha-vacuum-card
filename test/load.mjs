@@ -115,7 +115,7 @@ export const load = (globals = {}) => {
   vm.runInContext("Date", sandbox).now = () => NOW;
   return vm.runInContext(
     `${source}
-    ({ fmtHours, hours, statusClass, esc, resolve, ago, lang, intlLocale, RTF, autoSvg, robotSvg, wetdrySvg, dysonSvg, roombaSvg, irobotName, switchbotSvg, switchbotPicture, IMAGES, activityOf, deviceTypeOf, brandOf, modelBrand, brandFor, platformBrand, BRAND_LABELS, MODEL_NAMES, MODEL_PRESETS, STRINGS, WASH_PROBES, VacuumCard: customElements.get("vacuum-card"),
+    ({ fmtHours, hours, statusClass, esc, resolve, ago, lang, intlLocale, RTF, autoSvg, robotSvg, wetdrySvg, dysonSvg, roombaSvg, irobotName, switchbotSvg, switchbotPicture, IMAGES, activityOf, deviceTypeOf, brandOf, modelBrand, brandFor, platformBrand, BRAND_LABELS, MODEL_NAMES, MODEL_PRESETS, STRINGS, WASH_PROBES, roombaPlusKey, vectorMapOn, mapIds, VacuumCard: customElements.get("vacuum-card"),
        VacuumMiniCard: customElements.get("vacuum-mini-card"), window, document })`,
     sandbox,
   );

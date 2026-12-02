@@ -1141,6 +1141,205 @@ test("iRobot Braava 240 (braava_240_ble): found, keys mapped, iRobot logo, squar
   assert.match(card.shadowRoot.innerHTML, /alert-line crit[^>]*data-entity="vacuum\.braava"[\s\S]*?Start refused invalid pad/);
 });
 
+// iRobot Roomba Combo j9+ set up with Roomba+ (roomba_plus 4.6): its entities and translation keys as Roomba+ creates
+// them (entity ids from a real robot), the battery sensor without a translation key, the device model its SKU. Kept out
+// of the mock states so the screenshots stay.
+const ROOMBA_PLUS = (() => {
+  const st = {};
+  const ent = {};
+  const P = "salle_deau_roomba_un";
+  const add = (entity_id, translation_key, state, attributes = {}) => {
+    ent[entity_id] = { entity_id, device_id: "rp1", platform: "roomba_plus", translation_key };
+    st[entity_id] = { entity_id, state: String(state), attributes };
+  };
+  // The room map registered before the live map: the live map still comes first
+  add(`image.${P}_rooms_map`, "rooms_map", "2026-12-02T10:00:00", { entity_picture: `/api/image_proxy/image.${P}_rooms_map?token=a` });
+  add(`vacuum.${P}`, null, "docked", { supported_features: 4 | 8 | 16 | 512 | 8192, status: "Charging", friendly_name: "Roomba" });
+  add(`sensor.${P}_battery`, null, "76", { device_class: "battery", unit_of_measurement: "%" });
+  add(`sensor.${P}_battery_cycles`, "battery_cycles", "152", {});
+  add(`button.${P}_reset_battery`, "reset_battery", "unknown", {});
+  add(`binary_sensor.${P}_bin_full`, "bin_full", "off", { device_class: "problem" });
+  add(`sensor.${P}_current_room`, "current_room", "unknown", {});
+  add(`sensor.${P}_mission_progress`, "mission_progress", "unknown", { unit_of_measurement: "%" });
+  add(`sensor.${P}_mission_start_time`, "mission_start_time", "unknown", { device_class: "timestamp" });
+  add(`sensor.${P}_last_mission`, "last_mission", "2026-12-02T07:15:00+00:00", { device_class: "timestamp" });
+  add(`sensor.${P}_last_mission_area`, "last_mission_area", "42", { unit_of_measurement: "m²" });
+  add(`sensor.${P}_last_mission_duration`, "last_mission_duration", "95", { unit_of_measurement: "min", device_class: "duration" });
+  add(`sensor.${P}_total_missions`, "total_missions", "311", {});
+  add(`sensor.${P}_successful_missions`, "successful_missions", "290", {});
+  add(`sensor.${P}_failed_missions`, "failed_missions", "9", {});
+  add(`sensor.${P}_total_cleaned_area`, "total_cleaned_area", "4210", { unit_of_measurement: "m²" });
+  add(`sensor.${P}_clean_mode`, "clean_mode", "two_passes", {});
+  add(`sensor.${P}_error`, "error", "unknown", {});
+  add(`sensor.${P}_last_error_code`, "last_error_code", "17", {});
+  add(`sensor.${P}_filter_remaining_hours`, "filter_remaining_hours", "51", { unit_of_measurement: "h", device_class: "duration", max_hours: 60 });
+  add(`sensor.${P}_brush_remaining_hours`, "brush_remaining_hours", "120", { unit_of_measurement: "h", device_class: "duration", max_hours: 300 });
+  add(`sensor.${P}_part_edge_brush`, "part_edge_brush", "4", { unit_of_measurement: "h", device_class: "duration", max_hours: 100 });
+  add(`sensor.${P}_part_dirt_bag`, "part_dirt_bag", "300", { unit_of_measurement: "h", device_class: "duration", max_hours: 900 });
+  add(`button.${P}_reset_filter`, "reset_filter", "unknown", {});
+  add(`button.${P}_reset_brush`, "reset_brush", "unknown", {});
+  add(`button.${P}_reset_side_brush`, "reset_side_brush", "unknown", {});
+  add(`button.${P}_reset_clean_base_bag`, "reset_clean_base_bag", "unknown", {});
+  add(`image.${P}_map`, "map", "2026-12-02T10:00:00", { entity_picture: `/api/image_proxy/image.${P}_map?token=b` });
+  add(`image.${P}_coverage_map`, "coverage_map", "2026-12-02T10:00:00", { entity_picture: `/api/image_proxy/image.${P}_coverage_map?token=c` });
+  add(`image.${P}_raw_map`, "raw_map", "2026-12-02T10:00:00", { entity_picture: `/api/image_proxy/image.${P}_raw_map?token=d` });
+  add(`sensor.${P}_phase`, "phase", "charge", {});
+  // A favorite of the iRobot app: no translation key, a routine of the card
+  add(`button.${P}_fav_kitchen_after_dinner`, null, "unknown", { friendly_name: "Roomba Kitchen after dinner" });
+  const devs = { ...devices, rp1: { id: "rp1", name: "Roomba", model: "c955020", manufacturer: "iRobot", identifiers: [["roomba_plus", "blid"]], name_by_user: null } };
+  const hass = (over = {}) => {
+    const s = { ...states, ...st };
+    for (const [id, o] of Object.entries(over)) s[id] = { ...s[id], ...o, attributes: { ...s[id].attributes, ...o.attributes } };
+    return { calls: [], entities: { ...entities, ...ent }, devices: devs, states: s, language: "en", themes: { darkMode: false }, config: { unit_system: { length: "km" } }, callService() {} };
+  };
+  return { hass, P, ent, st, devs };
+})();
+
+test("Roomba+ (roomba_plus): found, keys mapped, iRobot logo and picture, consumables, statistics", () => {
+  const { P } = ROOMBA_PLUS;
+  const hass = ROOMBA_PLUS.hass();
+  const dev = vc.resolve(hass).devices.find((d) => d.id === "rp1");
+  const e = dev.entities;
+  assert.equal(dev.vacuum, `vacuum.${P}`, "the vacuum, without a translation key");
+  assert.equal(e.battery, `sensor.${P}_battery`, "the battery, by the end of its entity id");
+  assert.equal(e.clean_percent, `sensor.${P}_mission_progress`);
+  assert.equal(e.last_clean_start, `sensor.${P}_last_mission`, "the last mission, set outside a mission");
+  assert.equal(e.cleaning_area, undefined, "the last mission's area is not the current clean");
+  assert.equal(e.total_cleaning_count, `sensor.${P}_total_missions`);
+  assert.equal(e.total_cleaning_area, `sensor.${P}_total_cleaned_area`);
+  assert.equal(e.cleaning_mode, `sensor.${P}_clean_mode`);
+  assert.equal(e.vacuum_error, `sensor.${P}_error`);
+  assert.equal(e.side_brush_time_left, `sensor.${P}_part_edge_brush`);
+  assert.equal(e.dust_bag_time_left, `sensor.${P}_part_dirt_bag`);
+  assert.equal(e.reset_main_brush_consumable, `button.${P}_reset_brush`);
+  assert.equal(e.reset_dust_bag_consumable, `button.${P}_reset_clean_base_bag`);
+  // Live map first, then the room map; the coverage heatmap and the raw map are left out
+  assert.deepEqual([...vc.mapIds(dev, {})], [`image.${P}_map`, `image.${P}_rooms_map`]);
+  const card = new vc.VacuumCard();
+  card.setConfig({ device: "Roomba", collapsed: [] });
+  card.hass = hass;
+  const html = card.shadowRoot.innerHTML;
+  assert.match(html, /title="iRobot"/);
+  assert.match(html, />76<small>/);
+  assert.match(html, /Last clean/, "the last clean, docked");
+  assert.match(html, new RegExp(`data-entity="sensor\\.${P}_clean_mode"`));
+  assert.match(html, /Two passes/);
+  for (const id of ["filter_remaining_hours", "brush_remaining_hours", "part_edge_brush", "part_dirt_bag"])
+    assert.match(html, new RegExp(`data-entity="sensor\\.${P}_${id}"`), id);
+  assert.match(html, /Cleanings[\s\S]*?>311</);
+  assert.match(html, /42 m²/, "the last mission in the statistics");
+  assert.doesNotMatch(html, /alert-line crit/, "no error while it reports none");
+  // The side brush worn by its own full life (4 h of 100 h: under 10 %)
+  const side = card._consumableLevels(dev).find((c) => c.s.entity_id === `sensor.${P}_part_edge_brush`);
+  assert.equal(side.cls, "warn");
+  assert.equal(Math.round(side.pct), 4);
+  assert.equal(card._status(dev).state, "charging");
+  // c955020: Roomba Combo j9+ (camera, Clean Base, mop)
+  assert.equal(decodeURIComponent(card._picture(dev, card._status(dev))).includes(vc.roombaSvg({ camera: true, base: true, combo: true })), true);
+  // No cleaning passes to show when Roomba+ has none
+  card.hass = ROOMBA_PLUS.hass({ [`sensor.${P}_clean_mode`]: { state: "not_available" } });
+  assert.doesNotMatch(card.shadowRoot.innerHTML, /Not available/);
+  // An error, and the bin full
+  card.hass = ROOMBA_PLUS.hass({ [`sensor.${P}_error`]: { state: "Stuck" } });
+  assert.match(card.shadowRoot.innerHTML, new RegExp(`alert-line crit[^>]*data-entity="sensor\\.${P}_error"`));
+  card.hass = ROOMBA_PLUS.hass({ [`binary_sensor.${P}_bin_full`]: { state: "on" } });
+  assert.match(card.shadowRoot.innerHTML, new RegExp(`alert-line crit[^>]*data-entity="binary_sensor\\.${P}_bin_full"`));
+  // Keys: translated, the battery by its entity id, nothing else guessed from an entity id
+  assert.equal(vc.roombaPlusKey("sensor.roomba_x", "mission_progress"), "clean_percent");
+  assert.equal(vc.roombaPlusKey("sensor.roomba_x", "phase"), "phase");
+  assert.equal(vc.roombaPlusKey("sensor.roomba_battery", null), "battery");
+  assert.equal(vc.roombaPlusKey("button.roomba_reset_battery", null), undefined);
+  assert.equal(vc.roombaPlusKey("sensor.roomba_mission_progress", null), undefined);
+});
+
+test("Roomba+: its favorites are routines, the mini card, a renamed battery, a part without full life, imperial area", () => {
+  const { P } = ROOMBA_PLUS;
+  const card = new vc.VacuumCard();
+  card.setConfig({ device: "Roomba", collapsed: [] });
+  card.hass = ROOMBA_PLUS.hass();
+  assert.match(card.shadowRoot.innerHTML, new RegExp(`Routines[\\s\\S]*?data-entity="button\\.${P}_fav_kitchen_after_dinner"[\\s\\S]*?Kitchen after dinner`));
+  // The mini card: status, battery, last clean
+  const mini = new vc.VacuumMiniCard();
+  mini.setConfig({ device: "Roomba" });
+  mini.hass = ROOMBA_PLUS.hass();
+  const mh = mini.shadowRoot.innerHTML.replace(/<style>[\s\S]*?<\/style>/g, "");
+  assert.match(mh, /76 %/);
+  assert.match(mh, /title="Charging"/);
+  // The battery sensor renamed (no translation key, another entity id): found by its device class
+  const renamed = ROOMBA_PLUS.hass();
+  const old = `sensor.${P}_battery`;
+  renamed.entities["sensor.roomba_akku"] = { ...renamed.entities[old], entity_id: "sensor.roomba_akku" };
+  renamed.states["sensor.roomba_akku"] = { ...renamed.states[old], entity_id: "sensor.roomba_akku", state: "64" };
+  delete renamed.entities[old];
+  delete renamed.states[old];
+  card.hass = renamed;
+  assert.match(card.shadowRoot.innerHTML, />64<small>/);
+  // A part without max_hours: against the card's own life of that part (side brush: 200 h)
+  card.hass = ROOMBA_PLUS.hass({ [`sensor.${P}_part_edge_brush`]: { attributes: { max_hours: undefined } } });
+  const dev = vc.resolve(card._hass).devices.find((d) => d.id === "rp1");
+  const side = card._consumableLevels(dev).find((c) => c.s.entity_id === `sensor.${P}_part_edge_brush`);
+  assert.equal(side.pct, 2);
+  assert.equal(side.cls, "warn");
+  // The room map renamed: still after the live map (ranked by its translation key, not its entity id)
+  const plan = ROOMBA_PLUS.hass();
+  const rid = `image.${P}_rooms_map`;
+  plan.entities = { "image.plan": { ...plan.entities[rid], entity_id: "image.plan" }, ...plan.entities };
+  delete plan.entities[rid];
+  plan.states["image.plan"] = { ...plan.states[rid], entity_id: "image.plan" };
+  assert.deepEqual([...vc.mapIds(vc.resolve(plan).devices.find((d) => d.id === "rp1"), {})], [`image.${P}_map`, "image.plan"]);
+  // Imperial: the last mission in ft² as Home Assistant converts it
+  card.hass = ROOMBA_PLUS.hass({ [`sensor.${P}_last_mission_area`]: { state: "452", attributes: { unit_of_measurement: "ft²" } } });
+  assert.match(card.shadowRoot.innerHTML, /452 ft²/);
+});
+
+test("Roomba+ Prime robot: parts in hours and in other units, no reset button, its cleaning map", () => {
+  const st = {};
+  const ent = {};
+  const add = (entity_id, translation_key, state, attributes = {}) => {
+    ent[entity_id] = { entity_id, device_id: "rp2", platform: "roomba_plus", translation_key };
+    st[entity_id] = { entity_id, state: String(state), attributes };
+  };
+  add("vacuum.roomba_combo", null, "docked", { supported_features: 4 | 8 | 16 | 8192, status: "docked", friendly_name: "Roomba Combo" });
+  add("sensor.roomba_combo_battery", null, "91", { device_class: "battery", unit_of_measurement: "%" });
+  add("sensor.roomba_combo_prime_part_67", "prime_part_edge_brush", "112", { unit_of_measurement: "h" });
+  add("sensor.roomba_combo_prime_part_72", "prime_part_filter", "0", { unit_of_measurement: "h" });
+  add("sensor.roomba_combo_prime_part_147", "prime_part_dirt_bag", "24", { unit_of_measurement: "evacuations" });
+  add("sensor.roomba_combo_prime_part_148", "prime_part_mop_pads", "8", { unit_of_measurement: "routines" });
+  add("image.roomba_combo_prime_cleaning_map", "cleaning_map", "2026-12-02T10:00:00", { entity_picture: "/api/image_proxy/image.roomba_combo_prime_cleaning_map?token=a" });
+  add("image.roomba_combo_raw_map", "raw_map", "2026-12-02T10:00:00", { entity_picture: "/api/image_proxy/image.roomba_combo_raw_map?token=b" });
+  const devs = { ...devices, rp2: { id: "rp2", name: "Roomba Combo", model: "x085020", manufacturer: "iRobot", identifiers: [["roomba_plus", "blid2"]], name_by_user: null } };
+  const hass = { calls: [], entities: { ...entities, ...ent }, devices: devs, states: { ...states, ...st }, language: "en", themes: { darkMode: false }, callService() {} };
+  const dev = vc.resolve(hass).devices.find((d) => d.id === "rp2");
+  assert.equal(dev.entities.side_brush_time_left, "sensor.roomba_combo_prime_part_67");
+  assert.equal(dev.entities.dust_bag_time_left, "sensor.roomba_combo_prime_part_147");
+  assert.deepEqual([...vc.mapIds(dev, {})], ["image.roomba_combo_prime_cleaning_map"]);
+  const card = new vc.VacuumCard();
+  card.setConfig({ device: "Roomba Combo", collapsed: [] });
+  card.hass = hass;
+  const levels = card._consumableLevels(dev);
+  const by = (id) => levels.find((c) => c.s.entity_id === id);
+  assert.equal(by("sensor.roomba_combo_prime_part_67").cls, "ok");
+  assert.equal(by("sensor.roomba_combo_prime_part_72").cls, "crit");
+  assert.equal(by("sensor.roomba_combo_prime_part_147").text, "24 evacuations");
+  assert.equal(by("sensor.roomba_combo_prime_part_148").text, "8 routines");
+  assert.doesNotMatch(card.shadowRoot.innerHTML, /data-action="reset/, "no reset button for Prime parts");
+});
+
+test("Roomba+ cleaning: the current clean from the vacuum's attributes, not the last mission", () => {
+  const { P } = ROOMBA_PLUS;
+  const card = new vc.VacuumCard();
+  card.setConfig({ device: "Roomba", collapsed: [] });
+  card.hass = ROOMBA_PLUS.hass({
+    [`vacuum.${P}`]: { state: "cleaning", attributes: { status: "Running", cleaning_time: 12, cleaned_area: 7 } },
+    [`sensor.${P}_mission_progress`]: { state: "30" },
+    [`sensor.${P}_current_room`]: { state: "Kitchen" },
+  });
+  const html = card.shadowRoot.innerHTML;
+  assert.match(html, /Progress 30 % · 7 m² · 12 min/);
+  assert.doesNotMatch(html, /Progress 30 % · 42 m²/);
+  assert.match(html, /Kitchen/);
+});
+
 test("iRobot Braava 240 (braava_240_ble 0.4): translated mission status, pad and wetness, mission counts, runtime", () => {
   const render = (hass) => {
     const card = new vc.VacuumCard();
