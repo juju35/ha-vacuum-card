@@ -184,7 +184,8 @@ export class VacuumCard extends VacuumBase {
     if (statusClass(status?.state) === "active") {
       const pct = num(this._s(e.clean_percent));
       // iRobot: the current clean is in the vacuum's attributes (minutes, and m² with the metric unit system, ft²
-      // with the US customary one); the Braava 240 has runtime_minutes.
+      // with the US customary one); the Braava 240 has runtime_minutes. Roomba+'s area and duration sensors are the
+      // last mission's (statistics), not the current one.
       const va = this._s(dev.vacuum)?.attributes || {};
       const areaSensor = this._s(e.cleaning_area);
       const sensorArea = num(areaSensor);
@@ -209,7 +210,7 @@ export class VacuumCard extends VacuumBase {
       const tags = [];
       const tag = (id, icon, text) => (text ? `<span class="tag clickable" role="button" tabindex="0" data-entity="${esc(id)}">${svgIcon(icon)}<span>${esc(text)}</span></span>` : "");
       const mode = this._s(e.cleaning_mode);
-      if (valid(mode)) tags.push(tag(mode.entity_id, ICONS.mode, this._fmt(mode)));
+      if (valid(mode) && mode.state !== "not_available") tags.push(tag(mode.entity_id, ICONS.mode, this._fmt(mode)));
       const vac = this._s(dev.vacuum);
       const fan = vac?.attributes?.fan_speed;
       if (fan) tags.push(tag(vac.entity_id, ICONS.fan, this._fmt(vac, "v_", fan)));
@@ -410,7 +411,9 @@ export class VacuumCard extends VacuumBase {
         cls = pct === null ? "" : pct <= 0 ? "crit" : pct < 10 ? "warn" : "ok";
       } else {
         const h = hours(s);
-        const lifetime = dev.kind === "robot" ? life : null;
+        // Roomba+ gives each part's full life (max_hours), from the robot
+        const maxHours = num({ state: s.attributes?.max_hours });
+        const lifetime = dev.kind === "robot" ? (maxHours > 0 ? maxHours : life) : null;
         if (lifetime && h !== null) pct = (100 * h) / lifetime;
         text = fmtHours(h, this._locale());
         cls = h === null ? "" : h <= 0 ? "crit" : (pct !== null ? pct < 10 : h < 10) ? "warn" : "ok";
@@ -455,8 +458,8 @@ export class VacuumCard extends VacuumBase {
     const tiles = [];
     // Counters still at 0 (device never used, or not reporting them) are left out, and the whole
     // section when nothing is left.
-    const area = this._s(e.cleaning_area);
-    const time = this._s(e.cleaning_time);
+    const area = this._s(e.cleaning_area) || this._s(e.last_mission_area);
+    const time = this._s(e.cleaning_time) || this._s(e.last_mission_duration);
     if ((valid(area) && num(area)) || (valid(time) && num(time))) {
       const bits = [valid(area) ? `${fmtNum(num(area), 1, this._locale())} ${areaUnitOf(area)}` : null, valid(time) ? fmtHours(hours(time), this._locale()) : null].filter(Boolean);
       tiles.push(this._tile((area || time).entity_id, ICONS.clock, this._t("last_clean"), bits.join(" · ")));

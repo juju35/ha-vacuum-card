@@ -1,6 +1,6 @@
 // Consumables: [translation_key, label, icon, lifetime in hours for the robot ("pct" when the sensor is a percentage),
 //               translation_key of the integration's reset button]
-import { DREAME_DOCK_KEYS, KEY_MAPS, PLATFORMS, roombaPlusKey } from "./integrations.js";
+import { DREAME_DOCK_KEYS, KEY_MAPS, PLATFORMS, roombaPlusKey, roombaPlusMapRank } from "./integrations.js";
 import { ICONS } from "./icons.js";
 import { STRINGS } from "./i18n/strings.js";
 
@@ -18,6 +18,8 @@ export const CONSUMABLES = [
   ["mop_life", "mop", ICONS.water, "pct", "reset_mop_consumable"],
   ["strainer_time_left", "strainer", ICONS.filter, null, "reset_dock_strainer_consumable"],
   ["cleaning_brush_time_left", "cleaning_brush", ICONS.brush, null, "reset_dock_cleaning_brush_consumable"],
+  // Roomba+: the Clean Base bag, hours left
+  ["dust_bag_time_left", "dust_bag", ICONS.bin, null, "reset_dust_bag_consumable"],
 ];
 
 // ---------------------------------------------------------------------------
@@ -189,6 +191,7 @@ export const resolve = (hass) => {
     const d = hass.devices[id];
     if (!d) continue;
     const vacuum = item.entities.roborock || item.entities._vacuum;
+    if (item.platform === "roomba_plus" && item.extra.image) item.extra.image.sort((a, b) => roombaPlusMapRank(a) - roombaPlusMapRank(b));
     // The Xiaomi integrations cover every Xiaomi device (purifiers, lamps…): only their vacuums are kept.
     // Neither are Dreame devices without a vacuum (lawn mowers…), nor the other Matter devices (lights, plugs…).
     if (item.platform !== "roborock" && !vacuum) continue;
@@ -251,9 +254,12 @@ export const mapIds = (dev, config) => (config?.map_entity ? [config.map_entity]
 // dashboard. A Roborock or Roomba+ robot then gets that live vector map (rooms, path, robot) instead of the map
 // picture, unless map_entity is set or vector_map is false. Its own options go in vector_map_options (view, rotation…).
 export const VECTOR_MAP = "vacuum-map-card";
-export const VECTOR_MAP_PLATFORMS = ["roborock", "roomba_plus"];
+// Roborock always; another integration once Vacuum Map lists it in its element's `platforms` (1.8.0: Roomba+), so an
+// older Vacuum Map does not take the place of a map it cannot draw.
+export const vectorMapPlatform = (platform) =>
+  platform === "roborock" || !!customElements.get?.(VECTOR_MAP)?.platforms?.includes?.(platform);
 export const vectorMapOn = (dev, config) =>
-  VECTOR_MAP_PLATFORMS.includes(dev.platform) && !config.map_entity && config.vector_map !== false && !!customElements.get?.(VECTOR_MAP);
+  vectorMapPlatform(dev.platform) && !config.map_entity && config.vector_map !== false && !!customElements.get?.(VECTOR_MAP);
 
 export const listDevices = (hass) => {
   const m = hass && resolve(hass);

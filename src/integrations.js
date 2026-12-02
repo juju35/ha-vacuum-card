@@ -138,50 +138,39 @@ export const DREAME_DOCK_KEYS = [
 // Matter robot vacuum cleaners (RVC clusters) translation_key → the card's. Their battery sensor, when there is one, has
 // no key (found by its device class).
 export const MATTER_KEYS = { vacuum: "_vacuum", operational_state: "status", operational_error: "vacuum_error", clean_mode: "cleaning_mode" };
-// Roomba+ (johnnyh1975/ha_roomba_plus, iRobot Roomba and Braava): its keys → the card's. Its entities are named after
-// what they hold (sensor.<robot>_battery, _bin_full, _mission_progress…): an entity without a translation key is read
-// by the end of its entity id, the longest key that ends it. The other keys (successful_missions, phase…) stay as they
-// are; its room map images go to the map pictures.
+// Roomba+ (johnnyh1975/ha_roomba_plus, iRobot Roomba and Braava): its translation keys → the card's. Its battery
+// sensor has no translation key: found by the end of its entity id (`…_battery`). The other keys (successful_missions,
+// phase, tank_level…) stay as they are. Its last-mission sensors keep their own keys (the current clean is in the
+// vacuum's attributes, the last one in the statistics). Its map images: the live cleaning map first, then the room
+// map; the raw map, floor plans and coverage heatmap are left out.
 export const ROOMBA_PLUS_KEYS = {
-  battery: "battery",
-  bin_full: "bin_full",
-  current_room: "current_room",
   mission_progress: "clean_percent",
-  last_mission_area: "cleaning_area",
-  last_mission_duration: "cleaning_time",
-  mission_start_time: "last_clean_start",
+  last_mission: "last_clean_start",
   total_missions: "total_cleaning_count",
   total_cleaned_area: "total_cleaning_area",
-  total_cleaning_time: "total_cleaning_time",
-  successful_missions: "successful_missions",
-  failed_missions: "failed_missions",
-  average_mission_time: "average_mission_time",
   clean_mode: "cleaning_mode",
   error: "vacuum_error",
   filter_remaining_hours: "filter_time_left",
   brush_remaining_hours: "main_brush_time_left",
+  part_edge_brush: "side_brush_time_left",
+  part_dirt_bag: "dust_bag_time_left",
   reset_filter: "reset_air_filter_consumable",
   reset_brush: "reset_main_brush_consumable",
   reset_side_brush: "reset_side_brush_consumable",
-  rooms_map: "map",
-  rooms_cleaning_map: "map",
+  reset_clean_base_bag: "reset_dust_bag_consumable",
   map: "map",
-  // A heatmap of where it cleaned, not a map: kept out of the map pictures
-  coverage_map: "coverage_map",
+  cleaning_map: "map",
+  rooms_map: "map",
 };
 // The iRobot integrations that report the robot's phase in the vacuum's attributes (status, error).
 export const isRoomba = (dev) => dev.platform === "roomba" || dev.platform === "roomba_plus";
 export const roombaPlusKey = (entityId, translationKey) => {
   if (entityId.startsWith("vacuum.")) return "_vacuum";
-  let key = translationKey;
-  if (!key) {
-    const object = entityId.split(".")[1] || "";
-    key = Object.keys(ROOMBA_PLUS_KEYS)
-      .filter((k) => object === k || object.endsWith(`_${k}`))
-      .sort((a, b) => b.length - a.length)[0];
-  }
-  return key ? ROOMBA_PLUS_KEYS[key] || key : key;
+  if (translationKey) return ROOMBA_PLUS_KEYS[translationKey] || translationKey;
+  return entityId.startsWith("sensor.") && entityId.endsWith("_battery") ? "battery" : undefined;
 };
+// Roomba+ map images, the live map first: the room map is a still plan.
+export const roombaPlusMapRank = (entityId) => (entityId.endsWith("_rooms_map") ? 1 : 0);
 export const KEY_MAPS = { xiaomi_miio: MIIO_KEYS, dreame_vacuum: DREAME_KEYS, ecovacs: ECOVACS_KEYS, roomba: ROOMBA_KEYS, braava_240_ble: BRAAVA_240_KEYS, switchbot: SWITCHBOT_KEYS, matter: MATTER_KEYS };
 export const PENDING_MS = 45000;
 export const DEFAULT_COLLAPSED = ["stats", "dock"];

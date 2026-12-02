@@ -173,9 +173,7 @@ export const presetDevice = (model) => ({ kind: /\.(wdv|wetdryvac)\./.test(model
 // Name the picture is drawn from: the device name and the commercial name of its model.
 export const modelName = (dev) => {
   const m = String(dev.model || "").toLowerCase();
-  // iRobot integrations may give the commercial name as the model (Roomba+: "Roomba Combo j9+") rather than the SKU.
-  const irobotModel = (dev.platform === "roomba" || dev.platform === "roomba_plus") && !/\./.test(m) ? dev.model : null;
-  return [dev.rawName || dev.name, MODEL_NAMES[m] || irobotName(m) || irobotModel].filter(Boolean).join(" ");
+  return [dev.rawName || dev.name, MODEL_NAMES[m] || irobotName(m)].filter(Boolean).join(" ");
 };
 // Automatic picture: Saros robots, the E / C1 series and the Mi Essential / 1C have no LiDAR turret, the Q series
 // (Q5…Q10, Qrevo), the Mi / Xiaomi and the Dreame robots are white, the dock is drawn when the integration reports one (or the
