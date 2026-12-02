@@ -3,7 +3,7 @@
 // ---------------------------------------------------------------------------
 import { DEFAULT_COLLAPSED, accentStyle } from "./integrations.js";
 import { ICONS } from "./icons.js";
-import { CONSUMABLES, DREAME_DOCK_TILES, WASH_SUFFIX, areaUnitOf, dreameDockClass, esc, findDevice, fmtHours, fmtNum, historyKey, hours, lastHistoryUrl, mapIds, num, resolve, statusClass, svgIcon, tankClass, valid, vectorMapOn, withQuery } from "./helpers.js";
+import { CONSUMABLES, DREAME_DOCK_TILES, TIME_UNITS, WASH_SUFFIX, areaUnitOf, dreameDockClass, esc, findDevice, fmtHours, fmtNum, historyKey, hours, lastHistoryUrl, mapIds, num, resolve, statusClass, svgIcon, tankClass, valid, vectorMapOn, withQuery } from "./helpers.js";
 import { BANNER_STYLE } from "./banner.js";
 import { BASE_STYLE } from "./styles.js";
 import { ZOOM_KEY } from "./actions.js";
@@ -409,6 +409,11 @@ export class VacuumCard extends VacuumBase {
         pct = num(s);
         text = pct === null ? "—" : `${Math.round(pct)} %`;
         cls = pct === null ? "" : pct <= 0 ? "crit" : pct < 10 ? "warn" : "ok";
+      } else if (!TIME_UNITS.has(s.attributes?.unit_of_measurement ?? "h")) {
+        // Counted in another unit (Roomba+ Prime: routines, evacuations, missions): the count left as it is
+        const left = num(s);
+        text = left === null ? "—" : `${fmtNum(left, 0, this._locale())} ${s.attributes.unit_of_measurement}`;
+        cls = left === null ? "" : left <= 0 ? "crit" : "ok";
       } else {
         const h = hours(s);
         // Roomba+ gives each part's full life (max_hours), from the robot

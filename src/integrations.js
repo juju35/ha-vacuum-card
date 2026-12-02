@@ -140,7 +140,7 @@ export const DREAME_DOCK_KEYS = [
 export const MATTER_KEYS = { vacuum: "_vacuum", operational_state: "status", operational_error: "vacuum_error", clean_mode: "cleaning_mode" };
 // Roomba+ (johnnyh1975/ha_roomba_plus, iRobot Roomba and Braava): its translation keys → the card's. Its battery
 // sensor has no translation key: found by the end of its entity id (`…_battery`). The other keys (successful_missions,
-// phase, tank_level…) stay as they are. Its last-mission sensors keep their own keys (the current clean is in the
+// phase, tank_level…) stay as they are; its favorite buttons, without a translation key, are its routines. Its last-mission sensors keep their own keys (the current clean is in the
 // vacuum's attributes, the last one in the statistics). Its map images: the live cleaning map first, then the room
 // map; the raw map, floor plans and coverage heatmap are left out.
 export const ROOMBA_PLUS_KEYS = {
@@ -158,6 +158,12 @@ export const ROOMBA_PLUS_KEYS = {
   reset_brush: "reset_main_brush_consumable",
   reset_side_brush: "reset_side_brush_consumable",
   reset_clean_base_bag: "reset_dust_bag_consumable",
+  // Prime robots (V4): parts counted by the cloud, in hours or in routines / evacuations, without a reset button
+  prime_part_multi_surface_brush: "main_brush_time_left",
+  prime_part_edge_brush: "side_brush_time_left",
+  prime_part_filter: "filter_time_left",
+  prime_part_dirt_bag: "dust_bag_time_left",
+  prime_part_mop_pads: "mop_life_time_left",
   map: "map",
   cleaning_map: "map",
   rooms_map: "map",
@@ -169,8 +175,8 @@ export const roombaPlusKey = (entityId, translationKey) => {
   if (translationKey) return ROOMBA_PLUS_KEYS[translationKey] || translationKey;
   return entityId.startsWith("sensor.") && entityId.endsWith("_battery") ? "battery" : undefined;
 };
-// Roomba+ map images, the live map first: the room map is a still plan.
-export const roombaPlusMapRank = (entityId) => (entityId.endsWith("_rooms_map") ? 1 : 0);
+// Roomba+ map images by translation key, the live map first: the room map is a still plan.
+export const roombaPlusMapRank = (translationKey) => (translationKey === "rooms_map" ? 1 : 0);
 export const KEY_MAPS = { xiaomi_miio: MIIO_KEYS, dreame_vacuum: DREAME_KEYS, ecovacs: ECOVACS_KEYS, roomba: ROOMBA_KEYS, braava_240_ble: BRAAVA_240_KEYS, switchbot: SWITCHBOT_KEYS, matter: MATTER_KEYS };
 export const PENDING_MS = 45000;
 export const DEFAULT_COLLAPSED = ["stats", "dock"];

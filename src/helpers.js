@@ -4,6 +4,8 @@ import { DREAME_DOCK_KEYS, KEY_MAPS, PLATFORMS, roombaPlusKey, roombaPlusMapRank
 import { ICONS } from "./icons.js";
 import { STRINGS } from "./i18n/strings.js";
 
+// Time units a consumable can be counted in (time left); any other unit is a count shown as it is.
+export const TIME_UNITS = new Set(["h", "min", "s", "d"]);
 export const CONSUMABLES = [
   ["main_brush_time_left", "main_brush", ICONS.brush, 300, "reset_main_brush_consumable"],
   ["side_brush_time_left", "side_brush", ICONS.brush, 200, "reset_side_brush_consumable"],
@@ -179,6 +181,7 @@ export const resolve = (hass) => {
     } else {
       (item.extra[domain] = item.extra[domain] || []).push(e.entity_id);
       if (!(`_${domain}` in item.entities)) item.entities[`_${domain}`] = e.entity_id;
+      if (e.platform === "roomba_plus" && domain === "image") (item.mapRanks ||= {})[e.entity_id] = roombaPlusMapRank(e.translation_key);
     }
     byDevice.set(e.device_id, item);
   }
@@ -191,7 +194,7 @@ export const resolve = (hass) => {
     const d = hass.devices[id];
     if (!d) continue;
     const vacuum = item.entities.roborock || item.entities._vacuum;
-    if (item.platform === "roomba_plus" && item.extra.image) item.extra.image.sort((a, b) => roombaPlusMapRank(a) - roombaPlusMapRank(b));
+    if (item.mapRanks && item.extra.image) item.extra.image.sort((a, b) => item.mapRanks[a] - item.mapRanks[b]);
     // The Xiaomi integrations cover every Xiaomi device (purifiers, lamps…): only their vacuums are kept.
     // Neither are Dreame devices without a vacuum (lawn mowers…), nor the other Matter devices (lights, plugs…).
     if (item.platform !== "roborock" && !vacuum) continue;
