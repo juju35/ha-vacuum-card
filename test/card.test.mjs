@@ -1141,6 +1141,88 @@ test("iRobot Braava 240 (braava_240_ble): found, keys mapped, iRobot logo, squar
   assert.match(card.shadowRoot.innerHTML, /alert-line crit[^>]*data-entity="vacuum\.braava"[\s\S]*?Start refused invalid pad/);
 });
 
+// iRobot Roomba Combo j9+ set up with Roomba+ (roomba_plus): its entities named after what they hold, read by the end of
+// their entity id when they have no translation key. Kept out of the mock states so the screenshots stay.
+const ROOMBA_PLUS = (() => {
+  const st = {};
+  const ent = {};
+  const add = (entity_id, state, attributes = {}, translation_key = null) => {
+    ent[entity_id] = { entity_id, device_id: "rp1", platform: "roomba_plus", translation_key };
+    st[entity_id] = { entity_id, state: String(state), attributes };
+  };
+  add("vacuum.salle_deau_roomba_un", "docked", { supported_features: 4 | 8 | 16 | 512 | 8192, status: "Charging", friendly_name: "Roomba" }, "roomba");
+  add("sensor.salle_deau_roomba_un_battery", "76", { device_class: "battery", unit_of_measurement: "%" });
+  add("binary_sensor.salle_deau_roomba_un_bin_full", "off", { device_class: "problem" });
+  add("sensor.salle_deau_roomba_un_current_room", "Kitchen", {});
+  add("sensor.salle_deau_roomba_un_mission_progress", "40", { unit_of_measurement: "%" });
+  add("sensor.salle_deau_roomba_un_last_mission_area", "18.5", { unit_of_measurement: "m²" });
+  add("sensor.salle_deau_roomba_un_last_mission_duration", "42", { unit_of_measurement: "min", device_class: "duration" });
+  add("sensor.salle_deau_roomba_un_total_missions", "311", {});
+  add("sensor.salle_deau_roomba_un_successful_missions", "290", {});
+  add("sensor.salle_deau_roomba_un_failed_missions", "9", {});
+  add("sensor.salle_deau_roomba_un_clean_mode", "vacuum_and_mop", {});
+  add("sensor.salle_deau_roomba_un_error", "none", {});
+  add("sensor.salle_deau_roomba_un_filter_remaining_hours", "51", { unit_of_measurement: "h", device_class: "duration" });
+  add("sensor.salle_deau_roomba_un_brush_remaining_hours", "120", { unit_of_measurement: "h", device_class: "duration" });
+  add("button.salle_deau_roomba_un_reset_filter", "unknown", {});
+  add("button.salle_deau_roomba_un_reset_side_brush", "unknown", {});
+  add("image.salle_deau_roomba_un_rooms_map", "2026-12-02T10:00:00", { entity_picture: "/api/image_proxy/image.salle_deau_roomba_un_rooms_map?token=x" });
+  add("image.salle_deau_roomba_un_coverage_map", "2026-12-02T10:00:00", { entity_picture: "/api/image_proxy/image.salle_deau_roomba_un_coverage_map?token=y" });
+  add("sensor.salle_deau_roomba_un_phase", "charge", {});
+  const devs = { ...devices, rp1: { id: "rp1", name: "Roomba", model: "Roomba Combo j9+", manufacturer: "iRobot", identifiers: [["roomba_plus", "blid"]], name_by_user: null } };
+  const hass = (over = {}) => {
+    const s = { ...states, ...st };
+    for (const [id, o] of Object.entries(over)) s[id] = { ...s[id], ...o, attributes: { ...s[id].attributes, ...o.attributes } };
+    return { calls: [], entities: { ...entities, ...ent }, devices: devs, states: s, language: "en", themes: { darkMode: false }, callService() {} };
+  };
+  return { hass };
+})();
+
+test("Roomba+ (roomba_plus): found, keys read from the entity ids, iRobot logo and picture, consumables, statistics", () => {
+  const hass = ROOMBA_PLUS.hass();
+  const dev = vc.resolve(hass).devices.find((d) => d.id === "rp1");
+  assert.equal(dev.vacuum, "vacuum.salle_deau_roomba_un", "the vacuum, whatever its translation key");
+  assert.equal(dev.entities.battery, "sensor.salle_deau_roomba_un_battery");
+  assert.equal(dev.entities.bin_full, "binary_sensor.salle_deau_roomba_un_bin_full");
+  assert.equal(dev.entities.clean_percent, "sensor.salle_deau_roomba_un_mission_progress");
+  assert.equal(dev.entities.cleaning_area, "sensor.salle_deau_roomba_un_last_mission_area");
+  assert.equal(dev.entities.total_cleaning_count, "sensor.salle_deau_roomba_un_total_missions");
+  assert.equal(dev.entities.cleaning_mode, "sensor.salle_deau_roomba_un_clean_mode");
+  assert.equal(dev.entities.vacuum_error, "sensor.salle_deau_roomba_un_error");
+  assert.equal(dev.entities.filter_time_left, "sensor.salle_deau_roomba_un_filter_remaining_hours");
+  // reset_side_brush is not taken for reset_brush: the longest key that ends the entity id
+  assert.equal(dev.entities.reset_side_brush_consumable, "button.salle_deau_roomba_un_reset_side_brush");
+  assert.equal(dev.entities.reset_main_brush_consumable, undefined);
+  // Its room map is a map picture; the coverage heatmap is not
+  assert.deepEqual([...vc.mapIds(dev, {})], ["image.salle_deau_roomba_un_rooms_map"]);
+  const card = new vc.VacuumCard();
+  card.setConfig({ device: "Roomba", collapsed: [] });
+  card.hass = hass;
+  const html = card.shadowRoot.innerHTML;
+  assert.match(html, /title="iRobot"/);
+  assert.match(html, />76<small>/);
+  assert.match(html, /data-entity="sensor\.salle_deau_roomba_un_current_room"/);
+  assert.match(html, /data-entity="sensor\.salle_deau_roomba_un_clean_mode"/);
+  assert.match(html, /data-entity="sensor\.salle_deau_roomba_un_filter_remaining_hours"/);
+  assert.match(html, /Cleanings[\s\S]*?>311</);
+  assert.doesNotMatch(html, /alert-line crit/, "no error while it reports none");
+  // The robot's phase in the vacuum's attributes, as with the core integration: charging on its base
+  assert.equal(card._status(dev).state, "charging");
+  // Combo j9+: camera, Clean Base, mop
+  assert.equal(decodeURIComponent(card._picture(dev, card._status(dev))).includes(vc.roombaSvg({ camera: true, base: true, combo: true })), true);
+  // An error, and the bin full
+  card.hass = ROOMBA_PLUS.hass({ "sensor.salle_deau_roomba_un_error": { state: "stuck" } });
+  assert.match(card.shadowRoot.innerHTML, /alert-line crit[^>]*data-entity="sensor\.salle_deau_roomba_un_error"/);
+  card.hass = ROOMBA_PLUS.hass({ "binary_sensor.salle_deau_roomba_un_bin_full": { state: "on" } });
+  assert.match(card.shadowRoot.innerHTML, /alert-line crit[^>]*data-entity="binary_sensor\.salle_deau_roomba_un_bin_full"/);
+  // With translation keys (a later Roomba+), the same keys
+  const keyed = ROOMBA_PLUS.hass();
+  keyed.entities["sensor.salle_deau_roomba_un_battery"] = { ...keyed.entities["sensor.salle_deau_roomba_un_battery"], entity_id: "sensor.roomba_akku", translation_key: "battery" };
+  assert.equal(vc.roombaPlusKey("sensor.roomba_akku", "mission_progress"), "clean_percent");
+  assert.equal(vc.roombaPlusKey("sensor.roomba_akku", "phase"), "phase");
+  assert.equal(vc.roombaPlusKey("sensor.roomba_unknown_thing", null), undefined);
+});
+
 test("iRobot Braava 240 (braava_240_ble 0.4): translated mission status, pad and wetness, mission counts, runtime", () => {
   const render = (hass) => {
     const card = new vc.VacuumCard();

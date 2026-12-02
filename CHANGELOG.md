@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.24.0 - 2026-12-02
+
+### Features
+- **Roomba+ support** ([johnnyh1975/ha_roomba_plus](https://github.com/johnnyh1975/ha_roomba_plus), `roomba_plus`): iRobot Roomba and Braava robots of this custom integration are found like the others, with the iRobot logo and pictures (the model given as a commercial name, « Roomba Combo j9+ », draws the right robot too). The card reads the battery, current room, mission progress, last mission area and duration, mission start, errors and bin full, cleaning mode, filter and brush hours left with their reset buttons, and the mission statistics (total, successful, failed, average time, total area and time); the robot's phase in the vacuum's attributes, as with the core integration (charging, Clean Base emptying the bin). Entities without a translation key are read by the end of their entity id. Its room map is the map picture (not the coverage heatmap), and with [Vacuum Map](https://github.com/juju35/ha-vacuum-map) 1.8.0 or later its live vector map.
+
 ## 2.23.0 - 2026-11-30
 
 ### Features

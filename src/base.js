@@ -1,6 +1,6 @@
 import { IMAGES, colorOf } from "./illustrations.js";
 import { MODEL_NAMES, activityOf, autoSvg, deviceTypeOf, presetDevice, svgUri } from "./models.js";
-import { PENDING_MS, brandFor } from "./integrations.js";
+import { PENDING_MS, brandFor, isRoomba } from "./integrations.js";
 import { ICONS } from "./icons.js";
 import { STRINGS } from "./i18n/strings.js";
 import { VECTOR_MAP, WASH_SUFFIX, ago, esc, findDevice, hours, intlLocale, lang, num, pretty, statusClass, svgIcon, t, tankClass, valid } from "./helpers.js";
@@ -585,7 +585,7 @@ export class VacuumBase extends HTMLElement {
     // iRobot: the vacuum's status attribute tells the Clean Base emptying the bin (the vacuum is then "returning")
     // and the robot charging on its base. roombapy reports the evac phase as "Emptying Bin" ("Emptying" kept as well).
     const irobot =
-      dev.platform === "roomba" && vac && { "Emptying Bin": "emptying_the_bin", Emptying: "emptying_the_bin", Charging: "charging", Recharging: "charging" }[vac.attributes?.status];
+      isRoomba(dev) && vac && { "Emptying Bin": "emptying_the_bin", Emptying: "emptying_the_bin", Charging: "charging", Recharging: "charging" }[vac.attributes?.status];
     if (irobot && vac.state !== "unavailable") return { state: irobot, text: this._fmt(null, "s_", irobot), entity: vac.entity_id };
     if (vac && (vac.state === "unavailable" || !valid(s))) return { state: vac.state, text: this._fmt(vac, "s_"), entity: vac.entity_id };
     if (s) return { state: s.state, text: this._fmt(s, "s_"), entity: s.entity_id };
@@ -618,7 +618,7 @@ export class VacuumBase extends HTMLElement {
     // Xiaomi Miio, iRobot: no error sensor, the vacuum carries it in its "error" attribute (iRobot: only while there
     // is one, whatever the state — a missing bin does not stop the robot).
     const vac = this._s(dev.vacuum);
-    if (dev.platform !== "roborock" && vac?.attributes?.error && (vac.state === "error" || dev.platform === "roomba"))
+    if (dev.platform !== "roborock" && vac?.attributes?.error && (vac.state === "error" || isRoomba(dev)))
       return { entity: vac.entity_id, text: String(vac.attributes.error) };
     // Braava 240: the vacuum is "error" when the job ended with an error, the reason in its mission_status attribute
     // ("stuck", "low_battery", "start_refused_invalid_pad"…), translated by the integration since its 0.4.0.
@@ -674,7 +674,7 @@ export class VacuumBase extends HTMLElement {
     const base = { washing: "washing", clean_add_water: "washing", drying: "drying" }[this._s(d.self_wash_base_status)?.state];
     if (base && !activity) activity = base;
     // iRobot: the Clean Base emptying the bin (only drawn by the iRobot picture).
-    if (status?.state === "emptying_the_bin" && dev.platform === "roomba") activity = "emptying";
+    if (status?.state === "emptying_the_bin" && isRoomba(dev)) activity = "emptying";
     const white = colorOf(this._config.color);
     return svgUri(preset ? IMAGES[img](activity, white) : autoSvg(model ? presetDevice(img) : dev, activity, white));
   }
@@ -789,7 +789,7 @@ export class VacuumBase extends HTMLElement {
     if (!vac || vac.state === "unavailable") return true;
     if (vac.state !== "unknown") return false;
     const e = dev.entities;
-    if (dev.platform === "roomba" && typeof vac.attributes?.status === "string" && valid({ state: vac.attributes.status.trim() })) return false;
+    if (isRoomba(dev) && typeof vac.attributes?.status === "string" && valid({ state: vac.attributes.status.trim() })) return false;
     return !valid(this._s(e.status) || this._s(e.a01_status) || this._s(e.q7_status));
   }
 

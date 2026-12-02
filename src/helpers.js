@@ -1,6 +1,6 @@
 // Consumables: [translation_key, label, icon, lifetime in hours for the robot ("pct" when the sensor is a percentage),
 //               translation_key of the integration's reset button]
-import { DREAME_DOCK_KEYS, KEY_MAPS, PLATFORMS } from "./integrations.js";
+import { DREAME_DOCK_KEYS, KEY_MAPS, PLATFORMS, roombaPlusKey } from "./integrations.js";
 import { ICONS } from "./icons.js";
 import { STRINGS } from "./i18n/strings.js";
 
@@ -170,7 +170,7 @@ export const resolve = (hass) => {
     if (!(e.platform in PLATFORMS) || !e.device_id || e.hidden) continue;
     const domain = e.entity_id.split(".")[0];
     const item = byDevice.get(e.device_id) || { platform: e.platform, entities: {}, extra: {} };
-    let key = KEY_MAPS[e.platform]?.[e.translation_key] || e.translation_key;
+    let key = e.platform === "roomba_plus" ? roombaPlusKey(e.entity_id, e.translation_key) : KEY_MAPS[e.platform]?.[e.translation_key] || e.translation_key;
     if (e.platform === "dreame_vacuum" && domain === "button" && DREAME_DOCK_KEYS.includes(`${key}_button`)) key = `${key}_button`;
     if (key && key !== "map") {
       if (!(key in item.entities)) item.entities[key] = e.entity_id;
@@ -248,11 +248,12 @@ export const historyKey = (url) => url.replace(/([?&])token=[^&]*&?/, "$1");
 export const mapIds = (dev, config) => (config?.map_entity ? [config.map_entity] : [...(dev.extra.image || []), ...(dev.extra.camera || [])]);
 
 // Vacuum Map (https://github.com/juju35/ha-vacuum-map): its integration loads the vacuum-map-card element on every
-// dashboard. A Roborock robot then gets that live vector map (rooms, path, robot) instead of the map picture, unless
-// map_entity is set or vector_map is false. Its own options go in vector_map_options (view, rotation, rooms…).
+// dashboard. A Roborock or Roomba+ robot then gets that live vector map (rooms, path, robot) instead of the map
+// picture, unless map_entity is set or vector_map is false. Its own options go in vector_map_options (view, rotation…).
 export const VECTOR_MAP = "vacuum-map-card";
+export const VECTOR_MAP_PLATFORMS = ["roborock", "roomba_plus"];
 export const vectorMapOn = (dev, config) =>
-  dev.platform === "roborock" && !config.map_entity && config.vector_map !== false && !!customElements.get?.(VECTOR_MAP);
+  VECTOR_MAP_PLATFORMS.includes(dev.platform) && !config.map_entity && config.vector_map !== false && !!customElements.get?.(VECTOR_MAP);
 
 export const listDevices = (hass) => {
   const m = hass && resolve(hass);

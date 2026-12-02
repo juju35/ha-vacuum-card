@@ -81,3 +81,10 @@ test("the mini card shows the map under the robot as the full card does (show_ma
   assert.match(mini({ show_map: "always" }), /<div class="map-wrap"><div class="map vector/);
   assert.doesNotMatch(mini({ show_map: "never" }), /<div class="map-wrap">/);
 });
+
+test("a Roomba+ robot gets the Vacuum Map too; the core iRobot integration does not (Vacuum Map has no map of it)", () => {
+  defineVectorMap();
+  assert.equal(vc.vectorMapOn({ platform: "roomba_plus" }, {}), true);
+  assert.equal(vc.vectorMapOn({ platform: "roomba" }, {}), false);
+  assert.equal(vc.vectorMapOn({ platform: "roomba_plus" }, { vector_map: false }), false);
+});
