@@ -2,7 +2,7 @@
 // header and the accent color of the buttons, from the logo: [light theme, dark theme]. The light-theme shades are
 // darker so that the tinted buttons keep at least the contrast of the Roborock red (≈ 3.5:1) on a white card;
 // the dark-theme ones are the logo colors.
-import { IMG_LOGO, IMG_LOGO_DREAME, IMG_LOGO_DYSON, IMG_LOGO_ECOVACS, IMG_LOGO_IROBOT, IMG_LOGO_MATTER, IMG_LOGO_MIHOME, IMG_LOGO_SWITCHBOT, IMG_LOGO_XIAOMI } from "./constants.js";
+import { IMG_LOGO, IMG_LOGO_DREAME, IMG_LOGO_DYSON, IMG_LOGO_ECOVACS, IMG_LOGO_IROBOT, IMG_LOGO_MATTER, IMG_LOGO_MIHOME, IMG_LOGO_NARWAL, IMG_LOGO_SWITCHBOT, IMG_LOGO_XIAOMI } from "./constants.js";
 import { brandOf } from "./models.js";
 
 export const BRANDS = {
@@ -14,6 +14,8 @@ export const BRANDS = {
   dyson: { logo: IMG_LOGO_DYSON, name: "Dyson", site: "https://www.dyson.com", accent: ["#4a4a4a", "#b8b8b8"] },
   irobot: { logo: IMG_LOGO_IROBOT, name: "iRobot", site: "https://www.irobot.com", accent: ["#4a8209", "#64a70b"] },
   switchbot: { logo: IMG_LOGO_SWITCHBOT, name: "SwitchBot", site: "https://www.switch-bot.com", accent: ["#b8292b", "#e5484d"] },
+  // Narwal (sjmotew/NarwalIntegration): the integration's icon, its teal for the accent.
+  narwal: { logo: IMG_LOGO_NARWAL, name: "Narwal", site: "https://www.narwal.com", accent: ["#04788a", "#06a8bf"] },
   // A Matter robot of a manufacturer the cards do not know: the Matter mark and a neutral slate accent.
   matter: { logo: IMG_LOGO_MATTER, name: "Matter", site: "https://csa-iot.org/all-solutions/matter/", accent: ["#475569", "#94a3b8"] },
 };
@@ -33,6 +35,7 @@ export const PLATFORMS = {
   braava_240_ble: "irobot",
   switchbot: "switchbot",
   switchbot_cloud: "switchbot",
+  narwal: "narwal",
   // Matter is a protocol, not a brand: the brand comes from the device's manufacturer (platformBrand).
   matter: null,
 };
@@ -45,6 +48,7 @@ export const MATTER_MANUFACTURERS = [
   [/irobot/i, "irobot"],
   [/dyson/i, "dyson"],
   [/xiaomi|mijia/i, "xiaomi"],
+  [/narwal/i, "narwal"],
 ];
 // Brand of the integration of a device: the one of PLATFORMS, the manufacturer's over Matter ("matter" when unknown).
 export const platformBrand = (dev) =>
@@ -177,6 +181,23 @@ export const roombaPlusKey = (entityId, translationKey) => {
 };
 // Roomba+ map images by translation key, the live map first: the room map is a still plan.
 export const roombaPlusMapRank = (translationKey) => (translationKey === "rooms_map" ? 1 : 0);
-export const KEY_MAPS = { xiaomi_miio: MIIO_KEYS, dreame_vacuum: DREAME_KEYS, ecovacs: ECOVACS_KEYS, roomba: ROOMBA_KEYS, braava_240_ble: BRAAVA_240_KEYS, switchbot: SWITCHBOT_KEYS, matter: MATTER_KEYS };
+// Narwal (sjmotew/NarwalIntegration) translation_key → the card's. Its battery sensor has no key (found by its device
+// class); its cleaning_area / cleaning_time keys are already the card's, the progress and the current room are in the
+// vacuum's attributes. The station is a separate "<model> Dock" device (via_device of the robot): its task switches,
+// its tank / bag problem binary sensors, the dust bag health and the detergent left.
+export const NARWAL_KEYS = {
+  vacuum: "_vacuum",
+  work_mode: "cleaning_mode",
+  water: "mop_intensity",
+  error: "narwal_error",
+  empty_dustbin: "dust_emptying",
+  wash_mop: "mop_washing",
+  dry_mop: "mop_drying",
+  clean_water_tank: "clean_box_empty",
+  sewage_tank: "dirty_box_full",
+  dust_bag_health: "dust_bag_life",
+  detergent_remaining: "detergent_level",
+};
+export const KEY_MAPS = { xiaomi_miio: MIIO_KEYS, dreame_vacuum: DREAME_KEYS, ecovacs: ECOVACS_KEYS, roomba: ROOMBA_KEYS, braava_240_ble: BRAAVA_240_KEYS, switchbot: SWITCHBOT_KEYS, matter: MATTER_KEYS, narwal: NARWAL_KEYS };
 export const PENDING_MS = 45000;
 export const DEFAULT_COLLAPSED = ["stats", "dock"];

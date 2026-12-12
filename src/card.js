@@ -3,7 +3,7 @@
 // ---------------------------------------------------------------------------
 import { DEFAULT_COLLAPSED, accentStyle } from "./integrations.js";
 import { ICONS } from "./icons.js";
-import { CONSUMABLES, DREAME_DOCK_TILES, TIME_UNITS, WASH_SUFFIX, areaUnitOf, dreameDockClass, esc, findDevice, fmtHours, fmtNum, historyKey, hours, lastHistoryUrl, mapIds, num, resolve, statusClass, svgIcon, tankClass, valid, vectorMapOn, withQuery } from "./helpers.js";
+import { CONSUMABLES, DREAME_DOCK_TILES, NARWAL_DOCK_FLAGS, TIME_UNITS, WASH_SUFFIX, areaUnitOf, dreameDockClass, esc, findDevice, fmtHours, fmtNum, historyKey, hours, lastHistoryUrl, mapIds, num, resolve, statusClass, svgIcon, tankClass, valid, vectorMapOn, withQuery } from "./helpers.js";
 import { BANNER_STYLE } from "./banner.js";
 import { BASE_STYLE } from "./styles.js";
 import { ZOOM_KEY } from "./actions.js";
@@ -181,7 +181,9 @@ export class VacuumCard extends VacuumBase {
     const lines = [this._roomLine(dev)];
 
     if (statusClass(status?.state) === "active") {
-      const pct = num(this._s(e.clean_percent));
+      // Narwal: the progress in the vacuum's attributes.
+      const pctAttr = dev.platform === "narwal" ? this._s(dev.vacuum)?.attributes?.progress : null;
+      const pct = num(this._s(e.clean_percent)) ?? (Number.isFinite(pctAttr) ? pctAttr : null);
       // iRobot: the current clean is in the vacuum's attributes (minutes, and m² with the metric unit system, ft²
       // with the US customary one); the Braava 240 has runtime_minutes. Roomba+'s area and duration sensors are the
       // last mission's (statistics), not the current one.
@@ -315,6 +317,18 @@ export class VacuumCard extends VacuumBase {
     flag("clean_box_empty", ICONS.water, "clean_water", "empty");
     flag("dirty_box_full", ICONS.water_off, "dirty_water", "full");
     flag("clean_fluid_empty", ICONS.fluid, "cleaning_fluid", "empty");
+    // Narwal: problem sensors of the robot's dust box and of the station's bags (on: empty, abnormal, missing or to
+    // replace), in Home Assistant's words.
+    for (const [key, label] of NARWAL_DOCK_FLAGS) {
+      const s = this._s(d[key]);
+      if (!valid(s)) continue;
+      const on = s.state === "on";
+      tiles.push(this._tile(s.entity_id, ICONS.bin, this._t(label), on ? this._fmt(s, "n_") : this._t("ok"), on ? "crit" : "ok"));
+    }
+    // Narwal: detergent left in the station, in percent.
+    const detergent = this._s(d.detergent_level);
+    const detPct = valid(detergent) ? num(detergent) : null;
+    if (detPct !== null) tiles.push(this._tile(detergent.entity_id, ICONS.fluid, this._t("cleaning_fluid"), `${Math.round(detPct)} %`, tankClass(detPct)));
     // Dreame Vacuum: enum status sensors of the station, shown with the integration's own wording.
     const station = this._s(d.self_wash_base_status);
     if (valid(station)) {
@@ -358,7 +372,7 @@ export class VacuumCard extends VacuumBase {
     const d = dev.dock;
     const err = this._s(d.dock_error);
     if (valid(err) && err.state !== "ok") return true;
-    if (["clean_box_empty", "dirty_box_full", "clean_fluid_empty"].some((k) => this._s(d[k])?.state === "on")) return true;
+    if (["clean_box_empty", "dirty_box_full", "clean_fluid_empty", ...NARWAL_DOCK_FLAGS.map(([k]) => k)].some((k) => this._s(d[k])?.state === "on")) return true;
     if (DREAME_DOCK_TILES.some(([k]) => dreameDockClass(k, this._s(d[k])?.state) === "crit")) return true;
     const low = this._s(d.low_water_warning)?.state;
     return valid(this._s(d.low_water_warning)) && low !== "no_warning";

@@ -1757,3 +1757,55 @@ test("the editor sets its schema and labels again once the language's translatio
   assert.notEqual(form.computeLabel, label);
   assert.equal(form.computeLabel({ name: "title" }), fr.title);
 });
+
+test("Narwal: robot and its station device merged, keys mapped, Narwal logo, attributes and station problems shown (#137)", () => {
+  const ent = { ...entities };
+  const st = { ...states };
+  const add = (device_id, entity_id, translation_key, state, attributes = {}) => {
+    ent[entity_id] = { entity_id, device_id, platform: "narwal", translation_key };
+    st[entity_id] = { entity_id, state, attributes };
+  };
+  add("nw", "vacuum.flow", "vacuum", "cleaning", { fan_speed: "normal", progress: 42, current_room: "Kitchen" });
+  add("nw", "sensor.flow_battery", undefined, "76", { device_class: "battery", unit_of_measurement: "%" });
+  add("nw", "sensor.flow_cleaning_area", "cleaning_area", "12", { unit_of_measurement: "m²" });
+  add("nw", "select.flow_clean_mode", "work_mode", "vacuum_and_mop");
+  add("nw", "binary_sensor.flow_error", "error", "on", { codes: [1203] });
+  add("nwd", "switch.flow_dock_wash_mop", "wash_mop", "off");
+  add("nwd", "switch.flow_dock_empty_dustbin", "empty_dustbin", "off");
+  add("nwd", "binary_sensor.flow_dock_clean_water_tank", "clean_water_tank", "on");
+  add("nwd", "binary_sensor.flow_dock_station_bag", "station_bag", "off");
+  add("nwd", "sensor.flow_dock_detergent_remaining", "detergent_remaining", "35", { unit_of_measurement: "%" });
+  add("nwd", "sensor.flow_dock_dust_bag_health", "dust_bag_health", "80", { unit_of_measurement: "%" });
+  const devs = {
+    ...devices,
+    nw: { id: "nw", name: "Narwal Flow", manufacturer: "Narwal", model: "Flow (AX12)", identifiers: [["narwal", "abc"]] },
+    nwd: { id: "nwd", name: "Narwal Flow Dock", manufacturer: "Narwal", model: "Flow (AX12) Dock", identifiers: [["narwal", "abc_dock"]] },
+  };
+  const hass = { ...makeHass(st), entities: ent, devices: devs };
+  const found = vc.resolve(hass).devices;
+  // The station is not a device of its own, it is the robot's dock.
+  assert.equal(found.some((d) => d.id === "nwd"), false);
+  const dev = found.find((d) => d.id === "nw");
+  assert.equal(dev.vacuum, "vacuum.flow");
+  assert.equal(dev.entities.cleaning_mode, "select.flow_clean_mode");
+  assert.equal(dev.entities.narwal_error, "binary_sensor.flow_error");
+  assert.equal(dev.dock.mop_washing, "switch.flow_dock_wash_mop");
+  assert.equal(dev.dock.dust_emptying, "switch.flow_dock_empty_dustbin");
+  assert.equal(dev.dock.clean_box_empty, "binary_sensor.flow_dock_clean_water_tank");
+  assert.equal(dev.dock.dust_bag_life, "sensor.flow_dock_dust_bag_health");
+  const card = new vc.VacuumCard();
+  card.setConfig({ device: "nw", show_map: "never", collapsed: [] });
+  card.hass = hass;
+  const html = card.shadowRoot.innerHTML;
+  assert.match(html, /title="Narwal"/);
+  assert.match(html, /Kitchen/);
+  assert.match(html, /Progress 42 %/);
+  assert.match(html, /Robot error \(1203\)/);
+  assert.match(html, /data-entity="sensor\.flow_dock_detergent_remaining"/);
+  assert.match(html, /data-action="dock_toggle" data-entity="switch\.flow_dock_wash_mop"/);
+  assert.equal(card._dockProblem(dev), true);
+  assert.equal(vc.platformBrand({ platform: "matter", manufacturer: "Narwal" }), "narwal");
+  // The current_room / progress attributes are read on Narwal robots only, not on another integration's vacuum.
+  const other = { ...dev, platform: "roborock", entities: { ...dev.entities, current_room: undefined } };
+  assert.equal(card._roomLine(other), "");
+});

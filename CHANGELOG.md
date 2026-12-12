@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.25.0 - 2026-12-12
+
+### Features
+- **Narwal** (#137): robots of the [Narwal](https://github.com/sjmotew/NarwalIntegration) integration (`narwal`) are found and read — status, battery, current room and progress (attributes of the vacuum), current clean, cleaning mode and mopping humidity, error with its code — with the Narwal logo (the integration's icon) and a teal accent. Their station, a separate "… Dock" device, is attached to its robot: **Empty bin**, **Wash mop** and **Dry mop** buttons, clean and dirty water tanks, dust bin and bags, detergent left, and the dust bag health as a maintenance line.
+- **Narwal pictures**: a drawing per model — the Flow / Flow 2 with their FlowWash track mop, the Freo robots and the JX with two round mop pads (the Freo 20 Edge's swung out), each in front of its own station (Flow, Flow 2 with its light strip, Freo Z10 Ultra, Freo Z Ultra in graphite, Freo Z10 Pro / Turbo, Freo 20, Freo X10 Pro, JX) — animated while it cleans, returns, or while its station washes, dries or empties the bin. The models are in the `image` presets and the README model list.
+
 ## 2.24.2 - 2026-12-12
 
 ### Fixes

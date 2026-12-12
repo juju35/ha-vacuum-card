@@ -174,7 +174,7 @@ test("every language has exactly the English keys and placeholders, and no empty
 
 test("Serbian: the Cyrillic and Latin blocks keep to their script", () => {
   // Brand names, Home Assistant, units and placeholders stay in Latin letters in the Cyrillic block.
-  const latin = (s) => String(s).replace(/\{\w+\}|Home Assistant|Roborock|Xiaomi Cloud Map Extractor|Vacuum Map|Xiaomi|Dreame|Ecovacs|Dyson|iRobot|SwitchBot|SmartPlan|px/g, "");
+  const latin = (s) => String(s).replace(/\{\w+\}|Home Assistant|Roborock|Xiaomi Cloud Map Extractor|Vacuum Map|Xiaomi|Dreame|Ecovacs|Dyson|iRobot|SwitchBot|Narwal|SmartPlan|px/g, "");
   for (const [k, v] of Object.entries(vc.STRINGS.sr)) assert.doesNotMatch(latin(v), /[A-Za-z]/, `Latin letter in sr.${k}`);
   for (const [k, v] of Object.entries(vc.STRINGS["sr-Latn"])) assert.doesNotMatch(v, /[\u0400-\u04FF]/, `Cyrillic letter in sr-Latn.${k}`);
 });
@@ -403,4 +403,37 @@ test("Matter: operational states give the color and the animation", () => {
   assert.equal(vc.activityOf("running", "Deep Clean"), "vacuum");
   assert.equal(vc.activityOf("seeking_charger"), "returning");
   assert.equal(vc.activityOf("stopped"), null);
+});
+
+test("Narwal: every model of the integration gets its own drawing, robot and station (#137)", () => {
+  const { autoSvg, narwalSvg, narwalPicture, modelBrand, NARWAL_MODELS, MODEL_PRESETS } = vc;
+  const byModel = (model, activity = null) => autoSvg({ kind: "robot", model, platform: "narwal", dock: {} }, activity);
+  assert.equal(byModel("Flow (AX12)"), narwalSvg({ mop: "track", base: "flow" }));
+  assert.equal(byModel("Flow 2"), narwalSvg({ mop: "track", base: "flow2" }));
+  assert.equal(byModel("Freo Z10 Ultra"), narwalSvg({ base: "tall" }));
+  assert.equal(byModel("Freo Z Ultra (CX7)"), narwalSvg({ base: "tall_dark" }));
+  assert.equal(byModel("Freo Z10 Pro / Turbo"), narwalSvg({ base: "mid" }));
+  assert.equal(byModel("Freo X10 Pro"), narwalSvg({ base: "low" }));
+  assert.equal(byModel("JX"), narwalSvg({ base: "compact" }));
+  assert.equal(byModel("Freo 20"), narwalSvg({ base: "round" }));
+  assert.equal(byModel("Freo 20 Edge"), narwalSvg({ base: "round", edge: true }));
+  // Nine distinct pictures, one per model of the integration.
+  assert.equal(new Set(Object.keys(NARWAL_MODELS).map((m) => byModel(m))).size, 9);
+  // An unknown model (« Unknown (key) ») is drawn from the device name, else as a Freo.
+  assert.equal(autoSvg({ kind: "robot", rawName: "Flow upstairs", model: "Unknown (abc)", platform: "narwal", dock: {} }), narwalSvg({ mop: "track", base: "flow" }));
+  assert.equal(autoSvg({ kind: "robot", rawName: "Robot", model: "Unknown", platform: "narwal", dock: {} }), narwalSvg({ base: "mid" }));
+  // Mopping: the track rolls, the pads spin; vacuuming: the side brush spins, the mops stay still.
+  assert.match(narwalPicture("Flow", "mop"), /class="roll"/);
+  assert.match(narwalPicture("Freo 20", "mop"), /<g class="spin"><ellipse/);
+  assert.doesNotMatch(narwalPicture("Flow", "vacuum"), /class="roll"/);
+  // The station washes, dries or empties the bin; returning, the robot slides in.
+  assert.match(narwalPicture("Flow 2", "washing"), /class="bub/);
+  assert.match(narwalPicture("Freo Z Ultra", "drying"), /class="heat/);
+  assert.match(narwalPicture("Freo Z10 Ultra", "emptying"), /class="evac/);
+  assert.match(narwalPicture("JX", "returning"), /class="home"/);
+  assert.doesNotMatch(narwalPicture("JX"), /<style>/);
+  // The short model ids name Narwal only in the model list, never on another integration's robot.
+  assert.equal(modelBrand("flow 2"), "narwal");
+  assert.equal(vc.brandOf("Flow 2"), null);
+  assert.ok(MODEL_PRESETS.some((p) => p.label === "Narwal Freo 20 Edge"));
 });

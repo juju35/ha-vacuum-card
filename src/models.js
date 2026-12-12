@@ -2,7 +2,7 @@
 // and Xiaomi Home alike): the picture and the logo then follow the model even when the device was renamed
 // (« DustBusters »). Sources: python-roborock (const.py, device_info.yaml), python-miio, the tested vacuums of
 // python-roborock's local server and the Mijia list of Tasshack/dreame-vacuum (Xiaomi Home).
-import { IROBOT_SKUS, SWITCHBOT_MODELS, dysonSvg, isSwitchbotModel, irobotName, robotSvg, roombaSvg, switchbotPicture, wetdrySvg } from "./illustrations.js";
+import { IROBOT_SKUS, NARWAL_MODELS, SWITCHBOT_MODELS, narwalPicture, dysonSvg, isSwitchbotModel, irobotName, robotSvg, roombaSvg, switchbotPicture, wetdrySvg } from "./illustrations.js";
 import { platformBrand } from "./integrations.js";
 
 export const MODEL_NAMES = {
@@ -137,6 +137,8 @@ export const MODEL_NAMES = {
   ...Object.fromEntries(IROBOT_SKUS.map((sku) => [sku, irobotName(sku)])),
   // SwitchBot: the Bluetooth model name or the Cloud device type, in lower case.
   ...SWITCHBOT_MODELS,
+  // Narwal: the model the integration reports, in lower case.
+  ...NARWAL_MODELS,
 };
 // Brand of a model id, for the logo: Xiaomi for the Mi / Xiaomi robots (built by Roborock for the first ones),
 // Roborock for the other Roborock models, null when unknown (the logo of the integration is shown).
@@ -161,8 +163,11 @@ export const switchbotName = (dev) => {
 };
 // Brand of a model id of the tables (model list, presets): brandOf, plus the short SwitchBot Cloud types it leaves to
 // the platform (« K10+ », « S20 »…).
-export const modelBrand = (id) => brandOf(id) || (Object.hasOwn(SWITCHBOT_MODELS, String(id).toLowerCase()) ? "switchbot" : null);
-export const BRAND_LABELS = { roborock: "Roborock", xiaomi: "Xiaomi", dreame: "Dreame", ecovacs: "Ecovacs", dyson: "Dyson", irobot: "iRobot", switchbot: "SwitchBot" };
+export const modelBrand = (id) => {
+  const m = String(id).toLowerCase();
+  return brandOf(id) || (Object.hasOwn(SWITCHBOT_MODELS, m) ? "switchbot" : Object.hasOwn(NARWAL_MODELS, m) ? "narwal" : null);
+};
+export const BRAND_LABELS = { roborock: "Roborock", xiaomi: "Xiaomi", dreame: "Dreame", ecovacs: "Ecovacs", dyson: "Dyson", irobot: "iRobot", switchbot: "SwitchBot", narwal: "Narwal" };
 // Model presets of the `image` option (the model id as value), one per commercial name, by brand then name.
 export const MODEL_PRESETS = Object.entries(MODEL_NAMES)
   .filter(([, name], i, all) => all.findIndex(([, n]) => n === name) === i)
@@ -199,6 +204,10 @@ export const autoSvg = (dev, activity = null, white = undefined) => {
     });
   }
   if (brandOf(dev.model) === "switchbot" || platformBrand(dev) === "switchbot") return switchbotPicture(switchbotName(dev) || name, activity, white);
+  // Narwal: the integration's robots, or a model of the table (model list, presets).
+  const nm = String(dev.model || "").toLowerCase();
+  if (platformBrand(dev) === "narwal" || (!dev.platform && Object.hasOwn(NARWAL_MODELS, nm)))
+    return narwalPicture(Object.hasOwn(NARWAL_MODELS, nm) ? NARWAL_MODELS[nm] : name, activity);
   return robotSvg({
     turret: !/saros|essential|\b(e\d|c1|1c)\b/i.test(name),
     // Over Matter, the brand of an unknown model comes from the manufacturer.
