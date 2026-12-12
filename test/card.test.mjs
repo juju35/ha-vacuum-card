@@ -1805,4 +1805,7 @@ test("Narwal: robot and its station device merged, keys mapped, Narwal logo, att
   assert.match(html, /data-action="dock_toggle" data-entity="switch\.flow_dock_wash_mop"/);
   assert.equal(card._dockProblem(dev), true);
   assert.equal(vc.platformBrand({ platform: "matter", manufacturer: "Narwal" }), "narwal");
+  // The current_room / progress attributes are read on Narwal robots only, not on another integration's vacuum.
+  const other = { ...dev, platform: "roborock", entities: { ...dev.entities, current_room: undefined } };
+  assert.equal(card._roomLine(other), "");
 });

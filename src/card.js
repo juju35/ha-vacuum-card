@@ -182,7 +182,7 @@ export class VacuumCard extends VacuumBase {
 
     if (statusClass(status?.state) === "active") {
       // Narwal: the progress in the vacuum's attributes.
-      const pctAttr = this._s(dev.vacuum)?.attributes?.progress;
+      const pctAttr = dev.platform === "narwal" ? this._s(dev.vacuum)?.attributes?.progress : null;
       const pct = num(this._s(e.clean_percent)) ?? (Number.isFinite(pctAttr) ? pctAttr : null);
       // iRobot: the current clean is in the vacuum's attributes (minutes, and m² with the metric unit system, ft²
       // with the US customary one); the Braava 240 has runtime_minutes. Roomba+'s area and duration sensors are the

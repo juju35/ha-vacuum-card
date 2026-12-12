@@ -644,7 +644,8 @@ export class VacuumBase extends HTMLElement {
     const room = this._s(dev.entities.current_room);
     if (valid(room))
       return `<div class="line clickable" role="button" tabindex="0" data-entity="${esc(room.entity_id)}">${svgIcon(ICONS.room)}<span>${esc(room.state)}</span></div>`;
-    // Narwal: the room being cleaned in the vacuum's attributes.
+    // Narwal: the room being cleaned in the vacuum's attributes (other integrations' attributes are left alone).
+    if (dev.platform !== "narwal") return "";
     const vac = this._s(dev.vacuum);
     const name = vac?.attributes?.current_room;
     return typeof name === "string" && name
