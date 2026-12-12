@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.24.2 - 2026-12-12
+
+### Fixes
+- Translations: a card drawn while its language file was loading is redrawn in that language once it is in, even when it is not on the page then (masonry view, a view kept in cache, a cold start of the Home Assistant app), as is its visual editor. A language file that fails to load is fetched again a few times, and the language picked in Home Assistant is fetched at once, before the cards are drawn.
+- Buttons and room choices: outlined on a see-through face, as on the other ha-* cards (no filled button); the main action, the chosen rooms and a running dock action keep an accent outline.
+
 ## 2.24.1 - 2026-12-10
 
 ### Fixes
