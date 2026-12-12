@@ -22,6 +22,8 @@ export const CONSUMABLES = [
   ["cleaning_brush_time_left", "cleaning_brush", ICONS.brush, null, "reset_dock_cleaning_brush_consumable"],
   // Roomba+: the Clean Base bag, hours left
   ["dust_bag_time_left", "dust_bag", ICONS.bin, null, "reset_dust_bag_consumable"],
+  // Narwal: health of the station's dust bag, in percent
+  ["dust_bag_life", "dust_bag", ICONS.bin, "pct"],
 ];
 
 // ---------------------------------------------------------------------------
@@ -145,6 +147,12 @@ export const DREAME_DOCK_TILES = [
   ["dust_bag_status", ICONS.bin, "dust_bag"],
   ["detergent_status", ICONS.fluid, "cleaning_fluid"],
 ];
+// Narwal station problem sensors (binary, "on": needs a look): [key, label].
+export const NARWAL_DOCK_FLAGS = [
+  ["dust_box", "dust_bin"],
+  ["dust_bag", "dust_bag"],
+  ["station_bag", "station_bag"],
+];
 export const dreameDockClass = (key, state) => {
   if (state === undefined || state === "unknown" || state === "unavailable" || state === "not_available") return null;
   if (key === "auto_empty_status") return { idle: "ok", not_performed: "warn" }[state] ?? "active";
@@ -197,8 +205,10 @@ export const resolve = (hass) => {
     if (item.mapRanks && item.extra.image) item.extra.image.sort((a, b) => item.mapRanks[a] - item.mapRanks[b]);
     // The Xiaomi integrations cover every Xiaomi device (purifiers, lamps…): only their vacuums are kept.
     // Neither are Dreame devices without a vacuum (lawn mowers…), nor the other Matter devices (lights, plugs…).
-    if (item.platform !== "roborock" && !vacuum) continue;
-    if (item.platform === "roborock" && isDock(d)) docks.push({ d, item });
+    // Roborock and Narwal: the station is a device of its own ("<model> Dock"), merged into its robot below.
+    const ownDock = (item.platform === "roborock" || item.platform === "narwal") && isDock(d);
+    if (item.platform !== "roborock" && !vacuum && !ownDock) continue;
+    if (ownDock) docks.push({ d, item });
     else {
       const kind = vacuum?.startsWith("vacuum.") ? "robot" : /\.(wdv|wetdryvac)\./.test(d.model || "") ? "wetdry" : "other";
       // Vacuums only: no washing machine (Roborock Zeo), fan, purifier or air conditioner.

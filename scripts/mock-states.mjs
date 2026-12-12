@@ -241,6 +241,36 @@ entity("vacuum.salon_s10", "s10", null, "docked", {
   friendly_name: "Sitting room robot",
 }, "switchbot_cloud");
 
+// Narwal Flow renamed « Second floor robot », set up with the Narwal integration (sjmotew/NarwalIntegration): the robot (vacuum
+// with progress and current room in its attributes, a battery sensor without translation_key, clean mode, mopping
+// humidity, error) and its station, a separate « <model> Dock » device: task switches, tank / bag problem sensors, dust
+// bag health and detergent left. Its name sorts after « Roborock Saros 20 ».
+device("nw1", "Second floor robot", "Flow (AX12)", "nw1", "narwal");
+devices.nw1.manufacturer = "Narwal";
+device("nw1d", "Second floor robot Dock", "Flow (AX12) Dock", "nw1_dock", "narwal");
+devices.nw1d.manufacturer = "Narwal";
+entity("vacuum.grenier", "nw1", "vacuum", "docked", {
+  fan_speed: "normal",
+  fan_speed_list: ["quiet", "normal", "strong", "max"],
+  supported_features: 12348,
+  task_status: "docked",
+  friendly_name: "Second floor robot",
+}, "narwal");
+entity("sensor.grenier_batterie", "nw1", null, "100", { device_class: "battery", unit_of_measurement: "%" }, "narwal");
+entity("sensor.grenier_surface", "nw1", "cleaning_area", "38", { unit_of_measurement: "m²" }, "narwal");
+entity("sensor.grenier_duree", "nw1", "cleaning_time", "2460", { device_class: "duration", unit_of_measurement: "s" }, "narwal");
+entity("select.grenier_mode", "nw1", "work_mode", "vacuum_and_mop", { options: ["vacuum", "mop", "vacuum_then_mop", "vacuum_and_mop"] }, "narwal");
+entity("select.grenier_humidite", "nw1", "water", "normal", { options: ["dry", "normal", "wet"] }, "narwal");
+entity("binary_sensor.grenier_erreur", "nw1", "error", "off", { device_class: "problem" }, "narwal");
+entity("switch.grenier_vider", "nw1d", "empty_dustbin", "off", {}, "narwal");
+entity("switch.grenier_laver", "nw1d", "wash_mop", "off", {}, "narwal");
+entity("switch.grenier_secher", "nw1d", "dry_mop", "off", {}, "narwal");
+entity("binary_sensor.grenier_eau_propre", "nw1d", "clean_water_tank", "off", { device_class: "problem" }, "narwal");
+entity("binary_sensor.grenier_eau_sale", "nw1d", "sewage_tank", "off", { device_class: "problem" }, "narwal");
+entity("binary_sensor.grenier_sac", "nw1d", "station_bag", "off", { device_class: "problem" }, "narwal");
+entity("sensor.grenier_sac_sante", "nw1d", "dust_bag_health", "82", { unit_of_measurement: "%" }, "narwal");
+entity("sensor.grenier_detergent", "nw1d", "detergent_remaining", "64", { unit_of_measurement: "%" }, "narwal");
+
 // Same robot while it is cleaning (vacuum + mop), with the mop drying in the dock and the dirty water tank
 // full. Picture activity: "vacmop" — the robot sways, its side brushes spin and dust and water trail behind.
 export const cleaning = {
@@ -349,6 +379,16 @@ export const switchbotReturning = { "vacuum.bureau": { state: "returning" }, "se
 
 // The SwitchBot S10 vacuuming (SwitchBot Cloud starts a vacuum-only clean). Picture activity: "vacuum" — side brush and
 // dust, its roller mop still.
+// Narwal Flow cleaning the kitchen, 42 % done (progress and room in the vacuum's attributes).
+export const narwalCleaning = {
+  "vacuum.grenier": {
+    state: "cleaning",
+    attributes: { ...states["vacuum.grenier"].attributes, progress: 42, current_room: "Kitchen", task_status: "cleaning" },
+  },
+  "sensor.grenier_batterie": { state: "71" },
+  "sensor.grenier_surface": { state: "16" },
+  "sensor.grenier_duree": { state: "960" },
+};
 export const switchbotS10Cleaning = { "vacuum.salon_s10": { state: "cleaning" } };
 
 // Response of the roborock.get_maps service, used by the room selector.

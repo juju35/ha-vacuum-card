@@ -7,4 +7,5 @@ export const IMG_LOGO_ECOVACS = "__IMG_LOGO_ECOVACS__";
 export const IMG_LOGO_DYSON = "__IMG_LOGO_DYSON__";
 export const IMG_LOGO_IROBOT = "__IMG_LOGO_IROBOT__";
 export const IMG_LOGO_SWITCHBOT = "__IMG_LOGO_SWITCHBOT__";
+export const IMG_LOGO_NARWAL = "__IMG_LOGO_NARWAL__";
 export const IMG_LOGO_MATTER = "__IMG_LOGO_MATTER__";

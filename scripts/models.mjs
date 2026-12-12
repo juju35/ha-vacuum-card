@@ -69,6 +69,17 @@ const GALLERIES = {
     ["s20 vacuum", "S20"],
     ["robot vacuum cleaner s30", "S30"],
   ],
+  narwal: [
+    ["flow (ax12)", "Flow"],
+    ["flow 2", "Flow 2"],
+    ["freo z10 ultra", "Freo Z10 Ultra"],
+    ["freo z ultra (cx7)", "Freo Z Ultra"],
+    ["freo z10 pro / turbo", "Z10 Pro / Turbo"],
+    ["freo 20", "Freo 20"],
+    ["freo 20 edge", "Freo 20 Edge"],
+    ["freo x10 pro", "Freo X10 Pro"],
+    ["jx", "JX"],
+  ],
 };
 
 const CELL = 140;

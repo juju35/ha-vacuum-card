@@ -9,6 +9,7 @@
  * (https://www.home-assistant.io/integrations/roomba/, Roomba+ https://github.com/johnnyh1975/ha_roomba_plus, and the Braava 240
  * through https://github.com/mtheli/braava_240_ble) or
  * SwitchBot (https://www.home-assistant.io/integrations/switchbot/, https://www.home-assistant.io/integrations/switchbot_cloud/).
+ * Narwal (https://github.com/sjmotew/NarwalIntegration).
  * Entities are resolved through the entity and device registries (platform, translation_key and
  * device), so they work whatever the Home Assistant language or entity ids.
  */
@@ -45,12 +46,12 @@ for (const card of [
   {
     type: "vacuum-card",
     name: "Vacuum Card",
-    description: "Monitor and control a Roborock, Xiaomi, Dreame, Ecovacs, Dyson, iRobot, SwitchBot or Matter robot vacuum or wet-dry vacuum: status, battery, routines, dock, maintenance and statistics.",
+    description: "Monitor and control a Roborock, Xiaomi, Dreame, Ecovacs, Dyson, iRobot, SwitchBot, Narwal or Matter robot vacuum or wet-dry vacuum: status, battery, routines, dock, maintenance and statistics.",
   },
   {
     type: "vacuum-mini-card",
     name: "Vacuum Mini Card",
-    description: "Compact Roborock, Xiaomi, Dreame, Ecovacs, Dyson, iRobot, SwitchBot or Matter robot vacuum overview: status, battery, current room and quick controls.",
+    description: "Compact Roborock, Xiaomi, Dreame, Ecovacs, Dyson, iRobot, SwitchBot, Narwal or Matter robot vacuum overview: status, battery, current room and quick controls.",
   },
 ]) {
   if (!window.customCards.some((c) => c.type === card.type))

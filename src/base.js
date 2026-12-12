@@ -614,6 +614,12 @@ export class VacuumBase extends HTMLElement {
     }
     const dock = this._s(dev.dock.dock_error);
     if (valid(dock) && dock.state !== "ok") return { entity: dock.entity_id, text: `${this._t("dock_state")} · ${this._fmt(dock, "e_")}` };
+    // Narwal: a fault, with its error code(s) from the attributes (the detail there is a debug string).
+    const nerr = this._s(dev.entities.narwal_error);
+    if (nerr?.state === "on") {
+      const codes = Array.isArray(nerr.attributes?.codes) ? nerr.attributes.codes : [];
+      return { entity: nerr.entity_id, text: codes.length ? `${this._t("e_narwal")} (${codes.join(", ")})` : this._t("e_narwal") };
+    }
     const water = this._s(dev.entities.water_shortage);
     if (water?.state === "on") return { entity: water.entity_id, text: this._t("water_shortage") };
     // Xiaomi Miio, iRobot: no error sensor, the vacuum carries it in its "error" attribute (iRobot: only while there
@@ -636,8 +642,13 @@ export class VacuumBase extends HTMLElement {
   // Current room (opens its entity), or "" when unknown.
   _roomLine(dev) {
     const room = this._s(dev.entities.current_room);
-    return valid(room)
-      ? `<div class="line clickable" role="button" tabindex="0" data-entity="${esc(room.entity_id)}">${svgIcon(ICONS.room)}<span>${esc(room.state)}</span></div>`
+    if (valid(room))
+      return `<div class="line clickable" role="button" tabindex="0" data-entity="${esc(room.entity_id)}">${svgIcon(ICONS.room)}<span>${esc(room.state)}</span></div>`;
+    // Narwal: the room being cleaned in the vacuum's attributes.
+    const vac = this._s(dev.vacuum);
+    const name = vac?.attributes?.current_room;
+    return typeof name === "string" && name
+      ? `<div class="line clickable" role="button" tabindex="0" data-entity="${esc(vac.entity_id)}">${svgIcon(ICONS.room)}<span>${esc(name)}</span></div>`
       : "";
   }
 
@@ -674,6 +685,8 @@ export class VacuumBase extends HTMLElement {
     // Dreame Vacuum: the self-wash base washing or drying the mops (the robot is then docked).
     const base = { washing: "washing", clean_add_water: "washing", drying: "drying" }[this._s(d.self_wash_base_status)?.state];
     if (base && !activity) activity = base;
+    // Narwal: the station's task switches, on while it washes or dries the mops or empties the bin.
+    if (dev.platform === "narwal" && !activity) activity = this._isOn(d.mop_washing) ? "washing" : this._isOn(d.mop_drying) ? "drying" : this._isOn(d.dust_emptying) ? "emptying" : activity;
     // iRobot: the Clean Base emptying the bin (only drawn by the iRobot picture).
     if (status?.state === "emptying_the_bin" && isRoomba(dev)) activity = "emptying";
     const white = colorOf(this._config.color);

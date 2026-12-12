@@ -69,6 +69,7 @@ const main = async () => {
     .replace("__IMG_LOGO_DYSON__", dataUri("dyson.png"))
     .replace("__IMG_LOGO_IROBOT__", dataUri("irobot.png"))
     .replace("__IMG_LOGO_SWITCHBOT__", dataUri("switchbot.png"))
+    .replace("__IMG_LOGO_NARWAL__", dataUri("narwal.png"))
     .replace("__IMG_LOGO_MATTER__", dataUri("matter.svg"));
 
   const target = `${root}dist/vacuum-card.js`;

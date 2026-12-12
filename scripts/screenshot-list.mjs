@@ -1,7 +1,7 @@
 // The README screenshots (PNG) and animations (GIF) rendered by scripts/screenshots.mjs.
 // Every capture has a twin in the other theme ("-dark" for a light capture, "-light" for a dark one)
 // that shows exactly the same state: only the theme differs (checked by test/screenshots.test.mjs).
-import { cleaning, returning, washing, drying, f25Cleaning, ecovacsCleaning, ecovacsReturning, ecovacsWashing, ecovacsDrying, dysonCleaning, dysonReturning, irobotCleaning, irobotReturning, irobotEmptying, braavaMopping, switchbotCleaning, switchbotReturning, switchbotS10Cleaning, dreameHistory } from "./mock-states.mjs";
+import { cleaning, returning, washing, drying, f25Cleaning, ecovacsCleaning, ecovacsReturning, ecovacsWashing, ecovacsDrying, dysonCleaning, dysonReturning, irobotCleaning, irobotReturning, irobotEmptying, braavaMopping, switchbotCleaning, switchbotReturning, switchbotS10Cleaning, narwalCleaning, dreameHistory } from "./mock-states.mjs";
 
 export const shots = [
   { file: "card", type: "vacuum-card", theme: "light", width: 460, config: {} },
@@ -47,6 +47,10 @@ export const shots = [
   { file: "card-switchbot-dark", type: "vacuum-card", theme: "dark", width: 460, config: { device: "Study robot", collapsed: [] } },
   { file: "mini-card-switchbot", type: "vacuum-mini-card", theme: "dark", width: 380, config: { device: "Sitting room robot" } },
   { file: "mini-card-switchbot-light", type: "vacuum-mini-card", theme: "light", width: 380, config: { device: "Sitting room robot" } },
+  { file: "card-narwal", type: "vacuum-card", theme: "light", width: 460, config: { device: "Second floor robot", collapsed: [] } },
+  { file: "card-narwal-dark", type: "vacuum-card", theme: "dark", width: 460, config: { device: "Second floor robot", collapsed: [] } },
+  { file: "mini-card-narwal", type: "vacuum-mini-card", theme: "dark", width: 380, config: { device: "Second floor robot" }, overrides: narwalCleaning },
+  { file: "mini-card-narwal-light", type: "vacuum-mini-card", theme: "light", width: 380, config: { device: "Second floor robot" }, overrides: narwalCleaning },
   { file: "mini-card-braava", type: "vacuum-mini-card", theme: "dark", width: 380, config: { device: "Washroom robot" } },
   { file: "mini-card-braava-light", type: "vacuum-mini-card", theme: "light", width: 380, config: { device: "Washroom robot" } },
   { file: "mini-card-zoom", type: "vacuum-mini-card", theme: "light", width: 460, config: {}, clicks: [".zoom"] },
