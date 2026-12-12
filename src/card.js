@@ -37,7 +37,7 @@ export const FULL_STYLE = `
   .section-title .chevron { margin-left: auto; width: 16px; height: 16px; transition: transform .2s ease; }
   .section-title.toggle[aria-expanded="false"] .chevron { transform: rotate(-90deg); }
   .routines { display: flex; flex-wrap: wrap; gap: 6px; }
-  .routines .btn { font-weight: 400; padding: 6px 12px 6px 8px; }
+  .routines .btn { font-weight: 400; padding: 5px 11px 5px 7px; }
   .routines .btn .icon { color: var(--vc-accent); }
   .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 6px; }
   .tiles.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -57,7 +57,7 @@ export const FULL_STYLE = `
   .cons.with-reset { grid-template-columns: 18px minmax(0, 1fr) 90px 56px 28px; }
   .reset { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border: none; border-radius: 50%;
            background: transparent; color: var(--secondary-text-color); cursor: pointer; padding: 0; }
-  .reset:hover { background: var(--secondary-background-color, rgba(127,127,127,.12)); color: var(--vc-accent-text); }
+  .reset:hover { background: color-mix(in srgb, var(--vc-accent) 8%, transparent); color: var(--vc-accent-text); }
   .reset .icon { width: 18px; height: 18px; }
   .map img { width: 100%; border-radius: 10px; display: block; background: var(--secondary-background-color, rgba(127,127,127,.08)); }
   .map .crop { overflow: hidden; border-radius: 10px; }
@@ -65,8 +65,7 @@ export const FULL_STYLE = `
   .map.vector { border-radius: 10px; padding: 6px; background: var(--secondary-background-color, rgba(127,127,127,.08)); }
   .dock-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
   .dock-actions .btn { flex: 1 1 auto; }
-  .dock-actions .btn .icon { color: var(--vc-accent); }
-  .dock-actions .btn.running { background: color-mix(in srgb, var(--vc-active) 16%, transparent); color: color-mix(in srgb, var(--vc-active) 50%, var(--primary-text-color)); }
+  .dock-actions .btn.running { border-color: color-mix(in srgb, var(--vc-active) 60%, transparent); color: color-mix(in srgb, var(--vc-active) 40%, var(--primary-text-color)); }
   .dock-actions .btn.running .icon { color: var(--vc-active); }
   .map .crop img { max-width: none; border-radius: 0; background: none; }
   /* Narrow card (9 of 12 columns in a narrow Sections view, ~240 px): the consumable bars give way to the labels

@@ -1737,3 +1737,23 @@ test("Matter: an operational error is an alert", () => {
   const html = matterCard({ "sensor.k11_error": { entity_id: "sensor.k11_error", state: "stuck", attributes: {} } });
   assert.match(html, /data-entity="sensor\.k11_error"/);
 });
+
+test("the editor sets its schema and labels again once the language's translations are in", () => {
+  vc.window.Image = class {};
+  // Until its file has loaded, a language reads the English texts (scripts/i18n-split.mjs).
+  const fr = { ...vc.STRINGS.fr };
+  for (const k of Object.keys(fr)) vc.STRINGS.fr[k] = vc.STRINGS.en[k];
+  const editor = new (vc.window.customElements.get("vacuum-card-editor"))();
+  const config = { device: "saros", language: "fr" };
+  editor.setConfig(config);
+  editor.hass = makeHass();
+  const form = editor._form;
+  const [schema, label] = [form.schema, form.computeLabel];
+  assert.equal(label({ name: "title" }), vc.STRINGS.en.title);
+  Object.assign(vc.STRINGS.fr, fr);
+  // The redraw the translations loader asks for once the file is in.
+  editor.setConfig(config);
+  assert.notEqual(form.schema, schema);
+  assert.notEqual(form.computeLabel, label);
+  assert.equal(form.computeLabel({ name: "title" }), fr.title);
+});

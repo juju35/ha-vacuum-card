@@ -108,11 +108,6 @@ export class VacuumEditorBase extends HTMLElement {
     const toggles = [["show_logo", true], ["illustration", true], ...this.constructor.toggles];
     if (!this._form) {
       this._form = document.createElement("ha-form");
-      this._form.computeLabel = (s) => t(this._hass, this._config, s.name);
-      this._form.computeHelper = (s) => {
-        if (s.name === "zoom") return t(this._hass, this._config, "zoom_helper");
-        return s.name === "crop" && this._mapSize ? t(this._hass, this._config, "map_size", { w: this._mapSize.w, h: this._mapSize.h }) : undefined;
-      };
       this._form.addEventListener("value-changed", (ev) => {
         ev.stopPropagation();
         const config = { ...ev.detail.value };
@@ -155,9 +150,16 @@ export class VacuumEditorBase extends HTMLElement {
   _syncSchema() {
     if (!this._form) return;
     const h = this._hass;
-    const deps = [lang(h, this._config), h.entities, h.devices, this._mapSize];
+    // The translated texts count too: once the language's translations have loaded after a first render in English,
+    // the schema (its option labels) and the label functions are set again.
+    const deps = [lang(h, this._config), t(h, this._config, "title"), h.entities, h.devices, this._mapSize];
     if (sameDeps(this._schemaDeps, deps)) return;
     this._schemaDeps = deps;
+    this._form.computeLabel = (s) => t(this._hass, this._config, s.name);
+    this._form.computeHelper = (s) => {
+      if (s.name === "zoom") return t(this._hass, this._config, "zoom_helper");
+      return s.name === "crop" && this._mapSize ? t(this._hass, this._config, "map_size", { w: this._mapSize.w, h: this._mapSize.h }) : undefined;
+    };
     this._form.schema = this._schema();
   }
 
