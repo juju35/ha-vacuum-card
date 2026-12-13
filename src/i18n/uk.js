@@ -62,7 +62,7 @@ export default {
   ok: "OK",
   empty: "Порожньо",
   full: "Заповнений",
-  no_device: "Робот-пилосос не знайдено. Чи встановлено підтримувану інтеграцію (Roborock, Xiaomi, Dreame, Ecovacs, Dyson, iRobot, SwitchBot, Narwal)?",
+  no_device: "Робот-пилосос не знайдено. Чи встановлено підтримувану інтеграцію (Roborock, Xiaomi, Dreame, Ecovacs, Dyson, iRobot, SwitchBot, Narwal, Valetudo)?",
   unknown_device: "Робот-пилосос не знайдено",
   no_registry: "Для цієї картки потрібен Home Assistant 2024.8 або новіший.",
   // Editor

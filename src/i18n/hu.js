@@ -62,7 +62,7 @@ export default {
   ok: "OK",
   empty: "Üres",
   full: "Tele",
-  no_device: "Nem található robotporszívó. Telepítve van egy támogatott integráció (Roborock, Xiaomi, Dreame, Ecovacs, Dyson, iRobot, SwitchBot, Narwal)?",
+  no_device: "Nem található robotporszívó. Telepítve van egy támogatott integráció (Roborock, Xiaomi, Dreame, Ecovacs, Dyson, iRobot, SwitchBot, Narwal, Valetudo)?",
   unknown_device: "A robotporszívó nem található",
   no_registry: "Ehhez a kártyához Home Assistant 2024.8 vagy újabb szükséges.",
   // Editor
