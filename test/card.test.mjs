@@ -1863,3 +1863,23 @@ test("Valetudo: an MQTT robot made by Valetudo is found, its model and brand rea
   assert.equal(vc.platformBrand({ platform: "valetudo", model: "Dreame X99 Hyper" }), "dreame");
   assert.equal(vc.platformBrand({ platform: "valetudo", model: "Mystery M1" }), null);
 });
+
+test("Valetudo: its error sensor, told by its attributes, shows the robot's message only while there is an error", () => {
+  const error = "sensor.valetudo_robot_error";
+  const render = (st) => {
+    const card = new vc.VacuumCard();
+    card.setConfig({ device: "vt", show_map: "never" });
+    card.hass = valetudoHass(st);
+    return card;
+  };
+  // « No error »: nothing shown.
+  const quiet = render();
+  assert.equal(quiet._error(quiet._dev), null);
+  // An error, under any entity id: the message as Valetudo writes it.
+  const attributes = { severity: { kind: "transient", level: "error" }, subsystem: "motors", message: "Main brush jammed" };
+  const card = render({ [error]: { state: "Main brush jammed", attributes } });
+  assert.equal(JSON.stringify(card._error(card._dev)), JSON.stringify({ entity: error, text: "Main brush jammed" }));
+  assert.match(card.shadowRoot.innerHTML, /Main brush jammed/);
+  // Another integration's sensor with the same attributes is not read.
+  assert.equal(card._error({ ...card._dev, platform: "roborock" }), null);
+});

@@ -3,7 +3,7 @@ import { MODEL_NAMES, activityOf, autoSvg, deviceTypeOf, presetDevice, svgUri } 
 import { PENDING_MS, brandFor, isRoomba } from "./integrations.js";
 import { ICONS } from "./icons.js";
 import { STRINGS } from "./i18n/strings.js";
-import { VECTOR_MAP, WASH_SUFFIX, ago, esc, findDevice, hours, intlLocale, lang, num, pretty, statusClass, svgIcon, t, tankClass, valid } from "./helpers.js";
+import { VECTOR_MAP, WASH_SUFFIX, ago, esc, findDevice, hours, intlLocale, isValetudoError, lang, num, pretty, statusClass, svgIcon, t, tankClass, valetudoSensor, valid } from "./helpers.js";
 import { vcIsNight, vcPlace, vcSceneSvg } from "./banner.js";
 import { BASE_STYLE, DIALOG_STYLE } from "./styles.js";
 import { CONFIRM_GUARD_MS, DATA_IMGS, imgTag, isOutside, morph, watchOutside } from "./dom.js";
@@ -620,6 +620,9 @@ export class VacuumBase extends HTMLElement {
       const codes = Array.isArray(nerr.attributes?.codes) ? nerr.attributes.codes : [];
       return { entity: nerr.entity_id, text: codes.length ? `${this._t("e_narwal")} (${codes.join(", ")})` : this._t("e_narwal") };
     }
+    // Valetudo: an error of any kind but "none", with the robot's own message (in English).
+    const verr = dev.platform === "valetudo" ? valetudoSensor(dev, this._hass?.states, isValetudoError) : null;
+    if (valid(verr) && verr.attributes.severity.kind !== "none") return { entity: verr.entity_id, text: verr.state };
     const water = this._s(dev.entities.water_shortage);
     if (water?.state === "on") return { entity: water.entity_id, text: this._t("water_shortage") };
     // Xiaomi Miio, iRobot: no error sensor, the vacuum carries it in its "error" attribute (iRobot: only while there

@@ -154,6 +154,11 @@ export const NARWAL_DOCK_FLAGS = [
   ["dust_bag", "dust_bag"],
   ["station_bag", "station_bag"],
 ];
+// Valetudo entities have no translation key: its sensors are told by their attributes, whatever their name or entity id.
+// The error sensor carries the robot's error (severity, subsystem) as attributes and its message as state.
+export const isValetudoError = (s) => !!s?.attributes?.severity && typeof s.attributes.severity === "object" && "subsystem" in s.attributes;
+// First sensor of a Valetudo robot that passes `test`, read from hass.states.
+export const valetudoSensor = (dev, states, test) => (dev.extra.sensor || []).map((id) => states?.[id]).find((s) => s && test(s));
 export const dreameDockClass = (key, state) => {
   if (state === undefined || state === "unknown" || state === "unavailable" || state === "not_available") return null;
   if (key === "auto_empty_status") return { idle: "ok", not_performed: "warn" }[state] ?? "active";
