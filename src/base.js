@@ -855,7 +855,17 @@ export class VacuumBase extends HTMLElement {
   _canSelectRooms(dev, vac) {
     const adapter = ROOM_ADAPTERS[dev.platform];
     if (this._config.room_selection === false || !adapter) return false;
-    return !!(this._configRooms().length || adapter.service || adapter.attribute?.(vac).length);
+    return !!(this._configRooms().length || adapter.service || adapter.attribute?.(vac, this._roomContext(dev)).length);
+  }
+
+  // What a room adapter may need besides the vacuum: the device, hass and the card options.
+  _roomContext(dev = this._dev) {
+    return { dev, hass: this._hass, config: this._config };
+  }
+
+  // Selected room ids as the adapter sends them: numbers, or the strings of the list (stringIds).
+  _roomIds(adapter, ids) {
+    return adapter.stringIds ? ids.map(String) : ids.map(Number);
   }
 
   _roomAction(action, entity, room) {
@@ -865,7 +875,7 @@ export class VacuumBase extends HTMLElement {
         const vac = this._s(entity);
         const adapter = ROOM_ADAPTERS[this._dev?.platform];
         const list = this._configRooms();
-        if (!list.length && adapter?.attribute) list.push(...sortRooms(adapter.attribute(vac)));
+        if (!list.length && adapter?.attribute) list.push(...sortRooms(adapter.attribute(vac, this._roomContext())));
         if (list.length || !adapter?.service) {
           this._rooms = { entity, selected: [], passes: 1, loading: false, list, error: !list.length };
           this._update();
@@ -897,18 +907,20 @@ export class VacuumBase extends HTMLElement {
         r.selected = r.selected.length === r.list.length ? [] : r.list.map((x) => x.id);
         this._update();
         return true;
-      case "clean_rooms":
-        if (!r?.selected.length || !ROOM_ADAPTERS[this._dev?.platform]) return true;
-        this._call(...ROOM_ADAPTERS[this._dev.platform].clean(entity, r.selected.map(Number), r.passes));
+      case "clean_rooms": {
+        const adapter = ROOM_ADAPTERS[this._dev?.platform];
+        if (!r?.selected.length || !adapter) return true;
+        this._call(...adapter.clean(entity, this._roomIds(adapter, r.selected), r.passes, this._roomContext()));
         this._rooms = null;
         this._update();
         return true;
+      }
       case "clean_all": {
         // More than one pass: every room of the list is cleaned with that number of passes (a full cleaning has no
         // number of passes); otherwise the robot's own full cleaning.
         const adapter = ROOM_ADAPTERS[this._dev?.platform];
         if (adapter?.passes && r?.passes > 1 && r.list?.length)
-          this._call(...adapter.clean(entity, r.list.map((x) => Number(x.id)), r.passes));
+          this._call(...adapter.clean(entity, this._roomIds(adapter, r.list.map((x) => x.id)), r.passes, this._roomContext()));
         else this._call("vacuum", "start", { entity_id: entity });
         this._rooms = null;
         this._update();

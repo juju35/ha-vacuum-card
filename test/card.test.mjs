@@ -1883,3 +1883,42 @@ test("Valetudo: its error sensor, told by its attributes, shows the robot's mess
   // Another integration's sensor with the same attributes is not read.
   assert.equal(card._error({ ...card._dev, platform: "roborock" }), null);
 });
+
+test("Valetudo: the rooms are the map segments, cleaned through its MQTT command with the device's identifier", () => {
+  const vacuum = "vacuum.valetudo_robot";
+  const topic = "valetudo/QuietHappyOtter/MapSegmentationCapability/clean/set";
+  const open = (config = {}) => {
+    const hass = { ...valetudoHass(), callWS: () => assert.fail("no service lists Valetudo rooms") };
+    const card = new vc.VacuumCard();
+    card.setConfig({ device: "vt", show_map: "never", ...config });
+    card.hass = hass;
+    click(card, { action: "open_rooms", entity: vacuum });
+    return { card, hass };
+  };
+  const { card, hass } = open();
+  // The segments, by name; the sensor's own attributes (icon) are no room.
+  const html = card.shadowRoot.innerHTML;
+  assert.deepEqual([...html.matchAll(/data-action="toggle_room"[^>]*data-room="([^"]+)"/g)].map((m) => m[1]), ["18", "17", "16"]);
+  assert.match(html, /Bedroom[\s\S]*Hallway[\s\S]*Kitchen/);
+  assert.doesNotMatch(html, /vector-selection/);
+  // Rooms in the order picked, as strings; one pass: Valetudo's default, no iterations.
+  click(card, { action: "toggle_room", entity: vacuum, room: "17" });
+  click(card, { action: "toggle_room", entity: vacuum, room: "16" });
+  click(card, { action: "clean_rooms", entity: vacuum });
+  assert.equal(JSON.stringify(hass.calls), JSON.stringify([["mqtt", "publish", { topic, payload: '{"segment_ids":["17","16"],"customOrder":true}' }]]));
+  // Two passes, and another topic prefix (set in Valetudo).
+  const other = open({ valetudo_topic_prefix: "home/robots" });
+  click(other.card, { action: "toggle_room", entity: vacuum, room: "18" });
+  click(other.card, { action: "set_passes", entity: vacuum, passes: "2" });
+  click(other.card, { action: "clean_rooms", entity: vacuum });
+  assert.equal(
+    JSON.stringify(other.hass.calls),
+    JSON.stringify([["mqtt", "publish", { topic: "home/robots/QuietHappyOtter/MapSegmentationCapability/clean/set", payload: '{"segment_ids":["18"],"customOrder":true,"iterations":2}' }]])
+  );
+  // Only the map segments sensor is read: not the error sensor, nor a sensor whose state is not its number of segments.
+  const { isValetudoSegments } = vc;
+  assert.equal(isValetudoSegments({ state: "1", attributes: { severity: { kind: "none" }, subsystem: "none", message: "" } }), false);
+  assert.equal(isValetudoSegments({ state: "0", attributes: { icon: "mdi:bell" } }), false);
+  assert.equal(isValetudoSegments({ state: "-47", attributes: { ssid: "Home", signal: -47 } }), false);
+  assert.equal(isValetudoSegments({ state: "2", attributes: { 1: "Kitchen", 2: "Hallway", friendly_name: "Robot Map segments" } }), true);
+});

@@ -1,3 +1,5 @@
+import { isValetudoSegments, valetudoSegments, valetudoSensor } from "./helpers.js";
+
 // Rooms as { id, name }, with a string id (the one of data-room) and a name ("#id" when it has none).
 export const roomItems = (rooms) =>
   (Array.isArray(rooms) ? rooms : [])
@@ -9,6 +11,8 @@ export const sortRooms = (rooms) => roomItems(rooms).sort((a, b) => a.name.local
 // room ids; the rooms are listed by a service (`service`, Roborock), read from the vacuum (`attribute`) or, for an
 // integration that cannot list them (Xiaomi Miio), given by the `rooms` option. `passes` marks the integrations whose
 // room cleaning takes a number of passes (sent only above 1, so a single pass stays the integration's default call).
+// `attribute` and `clean` also get the context of the card ({ dev, hass, config }) as their last argument. The room ids
+// are sent as numbers, or as strings when `stringIds` is set.
 export const ROOM_ADAPTERS = {
   roborock: {
     service: "get_maps",
@@ -18,6 +22,21 @@ export const ROOM_ADAPTERS = {
       "send_command",
       { entity_id, command: "app_segment_clean", params: [passes > 1 ? { segments, repeat: passes } : { segments }] },
     ],
+  },
+  // Valetudo: the rooms are the segments of its map segments sensor (id → name), cleaned by its MQTT command
+  // <prefix>/<identifier>/MapSegmentationCapability/clean/set, the identifier being the one of the device in Home
+  // Assistant. The topic prefix is "valetudo" unless it was changed in Valetudo (valetudo_topic_prefix option).
+  valetudo: {
+    attribute: (vac, { dev, hass } = {}) => (dev ? valetudoSegments(valetudoSensor(dev, hass?.states, isValetudoSegments)) : []),
+    passes: true,
+    stringIds: true,
+    clean: (entity_id, segments, passes = 1, { dev, hass, config } = {}) => {
+      const identifier = (hass?.devices?.[dev?.id]?.identifiers || []).find(([domain]) => domain === "mqtt")?.[1];
+      const prefix = config?.valetudo_topic_prefix || "valetudo";
+      const payload = { segment_ids: segments.map(String), customOrder: true };
+      if (passes > 1) payload.iterations = passes;
+      return ["mqtt", "publish", { topic: `${prefix}/${identifier}/MapSegmentationCapability/clean/set`, payload: JSON.stringify(payload) }];
+    },
   },
   xiaomi_miio: { clean: (entity_id, segments) => ["xiaomi_miio", "vacuum_clean_segment", { entity_id, segments }] },
   // Dreame Vacuum: `rooms` is { map name: [{ id, name, … }] }, the current map being `selected_map`.

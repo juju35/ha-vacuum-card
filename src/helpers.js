@@ -157,6 +157,16 @@ export const NARWAL_DOCK_FLAGS = [
 // Valetudo entities have no translation key: its sensors are told by their attributes, whatever their name or entity id.
 // The error sensor carries the robot's error (severity, subsystem) as attributes and its message as state.
 export const isValetudoError = (s) => !!s?.attributes?.severity && typeof s.attributes.severity === "object" && "subsystem" in s.attributes;
+// The map segments sensor maps each segment id to its name in its attributes, and its state is their number.
+export const HA_ATTRIBUTES = ["friendly_name", "icon", "unit_of_measurement", "device_class", "state_class", "entity_picture", "attribution", "assumed_state"];
+export const valetudoSegments = (s) =>
+  Object.entries(s?.attributes || {})
+    .filter(([k, v]) => !HA_ATTRIBUTES.includes(k) && typeof v === "string")
+    .map(([id, name]) => ({ id, name }));
+export const isValetudoSegments = (s) => {
+  const list = valetudoSegments(s);
+  return list.length > 0 && list.length === Object.keys(s.attributes).filter((k) => !HA_ATTRIBUTES.includes(k)).length && Number(s.state) === list.length;
+};
 // First sensor of a Valetudo robot that passes `test`, read from hass.states.
 export const valetudoSensor = (dev, states, test) => (dev.extra.sensor || []).map((id) => states?.[id]).find((s) => s && test(s));
 export const dreameDockClass = (key, state) => {
