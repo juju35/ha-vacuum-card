@@ -3,7 +3,7 @@
 // (« DustBusters »). Sources: python-roborock (const.py, device_info.yaml), python-miio, the tested vacuums of
 // python-roborock's local server and the Mijia list of Tasshack/dreame-vacuum (Xiaomi Home).
 import { IROBOT_SKUS, NARWAL_MODELS, SWITCHBOT_MODELS, narwalPicture, dysonSvg, isSwitchbotModel, irobotName, robotSvg, roombaSvg, switchbotPicture, wetdrySvg } from "./illustrations.js";
-import { platformBrand } from "./integrations.js";
+import { MATTER_MANUFACTURERS, platformBrand } from "./integrations.js";
 
 export const MODEL_NAMES = {
   "rockrobo.vacuum.v1": "Mi Robot Vacuum",
@@ -154,6 +154,16 @@ export const brandOf = (model) => {
   if (irobotName(m)) return "irobot";
   if (isSwitchbotModel(m)) return "switchbot";
   return /^dreame\./.test(m) ? "dreame" : null;
+};
+// Valetudo names a model by its brand and its short name (« Roborock S5 », « Dreame L10S Ultra »): the model id of the
+// table with that name and that brand, so that the picture, the logo and the presets follow it. An unknown model keeps
+// its name (its brand then comes from its first word, see platformBrand).
+export const valetudoModel = (model) => {
+  const m = String(model || "").trim();
+  const brand = MATTER_MANUFACTURERS.find(([re]) => re.test(m))?.[1];
+  const short = m.replace(/^\S+\s+/, "").toLowerCase();
+  const id = brand && Object.keys(MODEL_NAMES).find((k) => MODEL_NAMES[k].toLowerCase() === short && brandOf(k) === brand);
+  return id || m;
 };
 // Label of the brand of a model, for the editor presets.
 // Commercial name of a SwitchBot model, or "" when the model is not one of the table.

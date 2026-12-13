@@ -1,6 +1,7 @@
 // Consumables: [translation_key, label, icon, lifetime in hours for the robot ("pct" when the sensor is a percentage),
 //               translation_key of the integration's reset button]
-import { DREAME_DOCK_KEYS, KEY_MAPS, PLATFORMS, roombaPlusKey, roombaPlusMapRank } from "./integrations.js";
+import { DREAME_DOCK_KEYS, KEY_MAPS, PLATFORMS, VALETUDO_SKIPPED, roombaPlusKey, roombaPlusMapRank, valetudoPlatform } from "./integrations.js";
+import { valetudoModel } from "./models.js";
 import { ICONS } from "./icons.js";
 import { STRINGS } from "./i18n/strings.js";
 
@@ -179,9 +180,12 @@ export const resolve = (hass) => {
 
   const byDevice = new Map();
   for (const e of Object.values(hass.entities)) {
-    if (!(e.platform in PLATFORMS) || !e.device_id || e.hidden) continue;
+    if (!e.device_id || e.hidden) continue;
+    const platform = valetudoPlatform(e, hass.devices);
+    if (!(platform in PLATFORMS)) continue;
     const domain = e.entity_id.split(".")[0];
-    const item = byDevice.get(e.device_id) || { platform: e.platform, entities: {}, extra: {} };
+    if (platform === "valetudo" && VALETUDO_SKIPPED.includes(domain)) continue;
+    const item = byDevice.get(e.device_id) || { platform, entities: {}, extra: {} };
     let key = e.platform === "roomba_plus" ? roombaPlusKey(e.entity_id, e.translation_key) : KEY_MAPS[e.platform]?.[e.translation_key] || e.translation_key;
     if (e.platform === "dreame_vacuum" && domain === "button" && DREAME_DOCK_KEYS.includes(`${key}_button`)) key = `${key}_button`;
     if (key && key !== "map") {
@@ -217,7 +221,7 @@ export const resolve = (hass) => {
         id,
         name: devName(d),
         rawName: d.name,
-        model: d.model,
+        model: item.platform === "valetudo" ? valetudoModel(d.model) : d.model,
         manufacturer: d.manufacturer,
         platform: item.platform,
         kind,

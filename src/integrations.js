@@ -38,8 +38,20 @@ export const PLATFORMS = {
   narwal: "narwal",
   // Matter is a protocol, not a brand: the brand comes from the device's manufacturer (platformBrand).
   matter: null,
+  // Valetudo (https://valetudo.cloud), over MQTT: a firmware, not a brand. The brand comes from its model name
+  // (« Roborock S5 »). Its entities are MQTT entities of a device made by « Valetudo » (see valetudoPlatform).
+  valetudo: null,
 };
-// Matter: manufacturer of the device → brand.
+// Valetudo: the manufacturer it gives to its device in Home Assistant.
+export const VALETUDO = "Valetudo";
+// Platform the cards give to an entity: "valetudo" for the MQTT entities of a Valetudo robot, else its own. Other MQTT
+// devices (Zigbee2MQTT…) keep "mqtt", which the cards do not read.
+export const valetudoPlatform = (e, devices) =>
+  e.platform === "mqtt" && devices?.[e.device_id]?.manufacturer === VALETUDO ? "valetudo" : e.platform;
+// Valetudo entities the cards leave out: its map camera is a placeholder picture that carries the map data for map
+// cards (a map is set with map_entity), and its buttons (locate sound, consumable resets…) are no routines.
+export const VALETUDO_SKIPPED = ["camera", "button"];
+// Matter, Valetudo: manufacturer of the device (Matter) or first word of the model name (Valetudo) → brand.
 export const MATTER_MANUFACTURERS = [
   [/switchbot|woan/i, "switchbot"], // SwitchBot is made by Woan Technology
   [/roborock/i, "roborock"],
@@ -51,8 +63,11 @@ export const MATTER_MANUFACTURERS = [
   [/narwal/i, "narwal"],
 ];
 // Brand of the integration of a device: the one of PLATFORMS, the manufacturer's over Matter ("matter" when unknown).
-export const platformBrand = (dev) =>
-  dev.platform === "matter" ? (MATTER_MANUFACTURERS.find(([re]) => re.test(dev.manufacturer || ""))?.[1] ?? "matter") : PLATFORMS[dev.platform];
+export const platformBrand = (dev) => {
+  if (dev.platform === "matter") return MATTER_MANUFACTURERS.find(([re]) => re.test(dev.manufacturer || ""))?.[1] ?? "matter";
+  if (dev.platform === "valetudo") return MATTER_MANUFACTURERS.find(([re]) => re.test(dev.model || ""))?.[1] ?? null;
+  return PLATFORMS[dev.platform];
+};
 // Xiaomi Miio translation_key → the Roborock integration's, so the cards read both the same way.
 // Their last clean "duration" / "area" are left aside: "clean_time" / "clean_area" hold the current
 // clean while the robot works and the last one afterwards, like the Roborock cleaning_time / cleaning_area.

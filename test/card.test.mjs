@@ -1809,3 +1809,57 @@ test("Narwal: robot and its station device merged, keys mapped, Narwal logo, att
   const other = { ...dev, platform: "roborock", entities: { ...dev.entities, current_room: undefined } };
   assert.equal(card._roomLine(other), "");
 });
+
+// A Valetudo robot (a Roborock S5 over MQTT), shaped like the entities Valetudo 2026.10 sets up: no translation key, a
+// device made by « Valetudo », its model as « <brand> <name> ». Another MQTT device (a Zigbee2MQTT vacuum) is not one.
+const valetudoHass = (st = {}) => {
+  const ent = { ...entities };
+  const sts = { ...states };
+  const add = (device_id, entity_id, state, attributes = {}) => {
+    ent[entity_id] = { entity_id, device_id, platform: "mqtt", translation_key: null };
+    sts[entity_id] = { entity_id, state, attributes, ...st[entity_id] };
+  };
+  add("vt", "vacuum.valetudo_robot", "docked", { fan_speed: "medium", fan_speed_list: ["low", "medium", "high", "max"], supported_features: 29372 });
+  add("vt", "sensor.valetudo_robot_battery_level", "87", { device_class: "battery", unit_of_measurement: "%" });
+  add("vt", "select.valetudo_robot_fan", "medium", { options: ["low", "medium", "high", "max"] });
+  add("vt", "camera.valetudo_robot_map_data", "idle", {});
+  add("vt", "button.valetudo_robot_play_locate_sound", "unknown", {});
+  add("vt", "sensor.valetudo_robot_error", "No error", { severity: { kind: "none", level: "none" }, subsystem: "none", message: "" });
+  add("vt", "sensor.valetudo_robot_map_segments", "3", { 16: "Kitchen", 17: "Hallway", 18: "Bedroom", icon: "mdi:vector-selection" });
+  add("z2m", "vacuum.zigbee_robot", "docked", {});
+  const devs = {
+    ...devices,
+    vt: { id: "vt", name: "Valetudo S5 QuietHappyOtter", manufacturer: "Valetudo", model: "Roborock S5", identifiers: [["mqtt", "QuietHappyOtter"]] },
+    z2m: { id: "z2m", name: "Zigbee robot", manufacturer: "Acme", model: "Z1", identifiers: [["mqtt", "zigbee2mqtt_0x01"]] },
+  };
+  return { ...makeHass(sts), entities: ent, devices: devs };
+};
+
+test("Valetudo: an MQTT robot made by Valetudo is found, its model and brand read from its model name", () => {
+  const hass = valetudoHass();
+  const found = vc.resolve(hass).devices;
+  // Only the Valetudo robot: another MQTT vacuum is not one of the cards' integrations.
+  assert.equal(found.some((d) => d.id === "z2m"), false);
+  const dev = found.find((d) => d.id === "vt");
+  assert.equal(dev.platform, "valetudo");
+  assert.equal(dev.vacuum, "vacuum.valetudo_robot");
+  // « Roborock S5 » is the Roborock S5 of the model table: its picture, logo and accent.
+  assert.equal(dev.model, "roborock.vacuum.s5");
+  assert.equal(vc.brandFor(dev).name, "Roborock");
+  // The map camera (a placeholder picture) and the buttons are left out.
+  assert.equal(vc.mapIds(dev, {}).length, 0);
+  assert.equal(dev.extra.button, undefined);
+  const card = new vc.VacuumCard();
+  card.setConfig({ device: "vt", show_map: "never", collapsed: [] });
+  card.hass = hass;
+  const html = card.shadowRoot.innerHTML;
+  assert.match(html, /title="Roborock"/);
+  assert.match(html, /data-entity="sensor\.valetudo_robot_battery_level">[\s\S]*?87<small>%/);
+  assert.match(html, /data-action="locate"/);
+  assert.equal(card._picture(dev, card._status(dev)), card._picture({ ...dev, platform: "roborock" }, card._status(dev)));
+  // A model the table does not know keeps its name; its brand comes from its first word.
+  assert.equal(vc.valetudoModel("Dreame L10S Ultra"), "dreame.vacuum.r2228o");
+  assert.equal(vc.valetudoModel("Dreame X99 Hyper"), "Dreame X99 Hyper");
+  assert.equal(vc.platformBrand({ platform: "valetudo", model: "Dreame X99 Hyper" }), "dreame");
+  assert.equal(vc.platformBrand({ platform: "valetudo", model: "Mystery M1" }), null);
+});
