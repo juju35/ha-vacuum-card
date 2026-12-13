@@ -855,6 +855,8 @@ export class VacuumBase extends HTMLElement {
   _canSelectRooms(dev, vac) {
     const adapter = ROOM_ADAPTERS[dev.platform];
     if (this._config.room_selection === false || !adapter) return false;
+    // A cleaning only an admin can run: the other users' Start button cleans the whole home.
+    if (adapter.admin && this._hass?.user?.is_admin === false) return false;
     return !!(this._configRooms().length || adapter.service || adapter.attribute?.(vac, this._roomContext(dev)).length);
   }
 

@@ -7,12 +7,15 @@ export const roomItems = (rooms) =>
     .map((r) => ({ id: String(r.id), name: r.name ? String(r.name) : `#${r.id}` }));
 export const sortRooms = (rooms) => roomItems(rooms).sort((a, b) => a.name.localeCompare(b.name));
 
+// Valetudo's MQTT identifier: the one of its device in Home Assistant.
+const valetudoIdentifier = (dev, hass) => (hass?.devices?.[dev?.id]?.identifiers || []).find(([domain]) => domain === "mqtt")?.[1];
+
 // Room (segment) cleaning per integration: `clean` gives the service call [domain, service, data] for the selected
 // room ids; the rooms are listed by a service (`service`, Roborock), read from the vacuum (`attribute`) or, for an
 // integration that cannot list them (Xiaomi Miio), given by the `rooms` option. `passes` marks the integrations whose
 // room cleaning takes a number of passes (sent only above 1, so a single pass stays the integration's default call).
 // `attribute` and `clean` also get the context of the card ({ dev, hass, config }) as their last argument. The room ids
-// are sent as numbers, or as strings when `stringIds` is set.
+// are sent as numbers, or as strings when `stringIds` is set. `admin` marks a cleaning only an admin user can run.
 export const ROOM_ADAPTERS = {
   roborock: {
     service: "get_maps",
@@ -26,12 +29,15 @@ export const ROOM_ADAPTERS = {
   // Valetudo: the rooms are the segments of its map segments sensor (id → name), cleaned by its MQTT command
   // <prefix>/<identifier>/MapSegmentationCapability/clean/set, the identifier being the one of the device in Home
   // Assistant. The topic prefix is "valetudo" unless it was changed in Valetudo (valetudo_topic_prefix option).
+  // mqtt.publish is an admin action: `admin` keeps the room selector away from the other users. No identifier, no room.
   valetudo: {
-    attribute: (vac, { dev, hass } = {}) => (dev ? valetudoSegments(valetudoSensor(dev, hass?.states, isValetudoSegments)) : []),
+    attribute: (vac, { dev, hass } = {}) =>
+      dev && valetudoIdentifier(dev, hass) ? valetudoSegments(valetudoSensor(dev, hass?.states, isValetudoSegments)) : [],
+    admin: true,
     passes: true,
     stringIds: true,
     clean: (entity_id, segments, passes = 1, { dev, hass, config } = {}) => {
-      const identifier = (hass?.devices?.[dev?.id]?.identifiers || []).find(([domain]) => domain === "mqtt")?.[1];
+      const identifier = valetudoIdentifier(dev, hass);
       const prefix = config?.valetudo_topic_prefix || "valetudo";
       const payload = { segment_ids: segments.map(String), customOrder: true };
       if (passes > 1) payload.iterations = passes;

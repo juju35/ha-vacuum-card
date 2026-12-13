@@ -1915,6 +1915,21 @@ test("Valetudo: the rooms are the map segments, cleaned through its MQTT command
     JSON.stringify(other.hass.calls),
     JSON.stringify([["mqtt", "publish", { topic: "home/robots/QuietHappyOtter/MapSegmentationCapability/clean/set", payload: '{"segment_ids":["18"],"customOrder":true,"iterations":2}' }]])
   );
+  // mqtt.publish is an admin action: no room selector for another user, nor for a device without an MQTT identifier.
+  const user = new vc.VacuumCard();
+  user.setConfig({ device: "vt", show_map: "never" });
+  user.hass = { ...valetudoHass(), user: { is_admin: false } };
+  assert.doesNotMatch(user.shadowRoot.innerHTML, /data-action="open_rooms"/);
+  const admin = new vc.VacuumCard();
+  admin.setConfig({ device: "vt", show_map: "never" });
+  admin.hass = { ...valetudoHass(), user: { is_admin: true } };
+  assert.match(admin.shadowRoot.innerHTML, /data-action="open_rooms"/);
+  const noId = valetudoHass();
+  noId.devices = { ...noId.devices, vt: { ...noId.devices.vt, identifiers: [] } };
+  const bare = new vc.VacuumCard();
+  bare.setConfig({ device: "vt", show_map: "never" });
+  bare.hass = noId;
+  assert.doesNotMatch(bare.shadowRoot.innerHTML, /data-action="open_rooms"/);
   // Only the map segments sensor is read: not the error sensor, nor a sensor whose state is not its number of segments.
   const { isValetudoSegments } = vc;
   assert.equal(isValetudoSegments({ state: "1", attributes: { severity: { kind: "none" }, subsystem: "none", message: "" } }), false);
