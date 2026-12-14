@@ -1,6 +1,7 @@
 // Consumables: [translation_key, label, icon, lifetime in hours for the robot ("pct" when the sensor is a percentage),
 //               translation_key of the integration's reset button]
-import { DREAME_DOCK_KEYS, KEY_MAPS, PLATFORMS, roombaPlusKey, roombaPlusMapRank } from "./integrations.js";
+import { DREAME_DOCK_KEYS, KEY_MAPS, PLATFORMS, VALETUDO_SKIPPED, roombaPlusKey, roombaPlusMapRank, valetudoPlatform } from "./integrations.js";
+import { valetudoModel } from "./models.js";
 import { ICONS } from "./icons.js";
 import { STRINGS } from "./i18n/strings.js";
 
@@ -153,6 +154,21 @@ export const NARWAL_DOCK_FLAGS = [
   ["dust_bag", "dust_bag"],
   ["station_bag", "station_bag"],
 ];
+// Valetudo entities have no translation key: its sensors are told by their attributes, whatever their name or entity id.
+// The error sensor carries the robot's error (severity, subsystem) as attributes and its message as state.
+export const isValetudoError = (s) => !!s?.attributes?.severity && typeof s.attributes.severity === "object" && "subsystem" in s.attributes;
+// The map segments sensor maps each segment id to its name in its attributes, and its state is their number.
+export const HA_ATTRIBUTES = ["friendly_name", "icon", "unit_of_measurement", "device_class", "state_class", "entity_picture", "attribution", "assumed_state"];
+export const valetudoSegments = (s) =>
+  Object.entries(s?.attributes || {})
+    .filter(([k, v]) => !HA_ATTRIBUTES.includes(k) && typeof v === "string")
+    .map(([id, name]) => ({ id, name }));
+export const isValetudoSegments = (s) => {
+  const list = valetudoSegments(s);
+  return list.length > 0 && list.length === Object.keys(s.attributes).filter((k) => !HA_ATTRIBUTES.includes(k)).length && Number(s.state) === list.length;
+};
+// First sensor of a Valetudo robot that passes `test`, read from hass.states.
+export const valetudoSensor = (dev, states, test) => (dev.extra.sensor || []).map((id) => states?.[id]).find((s) => s && test(s));
 export const dreameDockClass = (key, state) => {
   if (state === undefined || state === "unknown" || state === "unavailable" || state === "not_available") return null;
   if (key === "auto_empty_status") return { idle: "ok", not_performed: "warn" }[state] ?? "active";
@@ -179,9 +195,12 @@ export const resolve = (hass) => {
 
   const byDevice = new Map();
   for (const e of Object.values(hass.entities)) {
-    if (!(e.platform in PLATFORMS) || !e.device_id || e.hidden) continue;
+    if (!e.device_id || e.hidden) continue;
+    const platform = valetudoPlatform(e, hass.devices);
+    if (!(platform in PLATFORMS)) continue;
     const domain = e.entity_id.split(".")[0];
-    const item = byDevice.get(e.device_id) || { platform: e.platform, entities: {}, extra: {} };
+    if (platform === "valetudo" && VALETUDO_SKIPPED.includes(domain)) continue;
+    const item = byDevice.get(e.device_id) || { platform, entities: {}, extra: {} };
     let key = e.platform === "roomba_plus" ? roombaPlusKey(e.entity_id, e.translation_key) : KEY_MAPS[e.platform]?.[e.translation_key] || e.translation_key;
     if (e.platform === "dreame_vacuum" && domain === "button" && DREAME_DOCK_KEYS.includes(`${key}_button`)) key = `${key}_button`;
     if (key && key !== "map") {
@@ -217,7 +236,7 @@ export const resolve = (hass) => {
         id,
         name: devName(d),
         rawName: d.name,
-        model: d.model,
+        model: item.platform === "valetudo" ? valetudoModel(d.model) : d.model,
         manufacturer: d.manufacturer,
         platform: item.platform,
         kind,
@@ -273,6 +292,17 @@ export const vectorMapPlatform = (platform) =>
   platform === "roborock" || !!customElements.get?.(VECTOR_MAP)?.platforms?.includes?.(platform);
 export const vectorMapOn = (dev, config) =>
   vectorMapPlatform(dev.platform) && !config.map_entity && config.vector_map !== false && !!customElements.get?.(VECTOR_MAP);
+// valetudo-map-card (https://github.com/Hypfer/lovelace-valetudo-map-card) draws the map that Valetudo sends in its
+// MapData camera. It finds that camera by name only: camera.<object id of the vacuum>_map_data.
+export const VALETUDO_MAP = "valetudo-map-card";
+export const valetudoMapCamera = (vacuum) => `camera.${String(vacuum).split(".")[1]}_map_data`;
+// The map card shown in the map section: Vacuum Map, valetudo-map-card for a Valetudo robot (when its camera exists,
+// unless map_entity is set or valetudo_map is false), or null for the map picture.
+export const embeddedMap = (dev, config, states) => {
+  if (dev.platform !== "valetudo") return vectorMapOn(dev, config) ? VECTOR_MAP : null;
+  const on = !config.map_entity && config.valetudo_map !== false && !!customElements.get?.(VALETUDO_MAP);
+  return on && states?.[valetudoMapCamera(dev.vacuum)] ? VALETUDO_MAP : null;
+};
 
 export const listDevices = (hass) => {
   const m = hass && resolve(hass);

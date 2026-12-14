@@ -62,7 +62,7 @@ export default {
   ok: "OK",
   empty: "Tom",
   full: "Full",
-  no_device: "Ingen robotdammsugare hittades. Är en integration som stöds (Roborock, Xiaomi, Dreame, Ecovacs, Dyson, iRobot, SwitchBot, Narwal) installerad?",
+  no_device: "Ingen robotdammsugare hittades. Är en integration som stöds (Roborock, Xiaomi, Dreame, Ecovacs, Dyson, iRobot, SwitchBot, Narwal, Valetudo) installerad?",
   unknown_device: "Robotdammsugaren hittades inte",
   no_registry: "Det här kortet kräver Home Assistant 2024.8 eller senare.",
   // Editor
@@ -95,6 +95,7 @@ export default {
   collapsed: "Avsnitt som är hopfällda som standard",
   map_entity: "Kartentitet (valfri, t.ex. kamera från Xiaomi Cloud Map Extractor)",
   vector_map: "Vacuum Map-karta i stället för bilden (om installerad)",
+  valetudo_map: "valetudo-map-card-karta i stället för bilden (om installerad)",
   crop: "Beskärning av kartan (pixlar)",
   map_size: "Kartbildens storlek: {w} × {h} px. Värdena anges i pixlar i den här bilden.",
   top: "Överkant",

@@ -62,7 +62,7 @@ export default {
   ok: "OK",
   empty: "Üres",
   full: "Tele",
-  no_device: "Nem található robotporszívó. Telepítve van egy támogatott integráció (Roborock, Xiaomi, Dreame, Ecovacs, Dyson, iRobot, SwitchBot, Narwal)?",
+  no_device: "Nem található robotporszívó. Telepítve van egy támogatott integráció (Roborock, Xiaomi, Dreame, Ecovacs, Dyson, iRobot, SwitchBot, Narwal, Valetudo)?",
   unknown_device: "A robotporszívó nem található",
   no_registry: "Ehhez a kártyához Home Assistant 2024.8 vagy újabb szükséges.",
   // Editor
@@ -95,6 +95,7 @@ export default {
   collapsed: "Alapértelmezés szerint összecsukott szakaszok",
   map_entity: "Térkép entitás (opcionális, pl. a Xiaomi Cloud Map Extractor kamerája)",
   vector_map: "Vacuum Map térkép a kép helyett (ha telepítve van)",
+  valetudo_map: "valetudo-map-card térkép a kép helyett (ha telepítve van)",
   crop: "Térkép körülvágása (képpont)",
   map_size: "A térképkép mérete: {w} × {h} px. Az értékek ennek a képnek a képpontjaiban értendők.",
   top: "Fent",

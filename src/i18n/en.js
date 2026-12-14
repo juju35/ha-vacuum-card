@@ -62,7 +62,7 @@ export default {
   ok: "OK",
   empty: "Empty",
   full: "Full",
-  no_device: "No robot vacuum found. Is a supported integration (Roborock, Xiaomi, Dreame, Ecovacs, Dyson, iRobot, SwitchBot, Narwal) installed?",
+  no_device: "No robot vacuum found. Is a supported integration (Roborock, Xiaomi, Dreame, Ecovacs, Dyson, iRobot, SwitchBot, Narwal, Valetudo) installed?",
   unknown_device: "Robot vacuum not found",
   no_registry: "This card needs Home Assistant 2024.8 or later.",
   // Editor
@@ -95,6 +95,7 @@ export default {
   collapsed: "Sections folded by default",
   map_entity: "Map entity (optional, e.g. Xiaomi Cloud Map Extractor camera)",
   vector_map: "Vacuum Map map instead of the picture (when installed)",
+  valetudo_map: "valetudo-map-card map instead of the picture (when installed)",
   crop: "Map crop (pixels)",
   map_size: "Map image size: {w} × {h} px. Values are in pixels of this image.",
   top: "Top",

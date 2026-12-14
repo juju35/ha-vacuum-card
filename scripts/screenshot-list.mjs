@@ -51,6 +51,8 @@ export const shots = [
   { file: "card-narwal-dark", type: "vacuum-card", theme: "dark", width: 460, config: { device: "Second floor robot", collapsed: [] } },
   { file: "mini-card-narwal", type: "vacuum-mini-card", theme: "dark", width: 380, config: { device: "Second floor robot" }, overrides: narwalCleaning },
   { file: "mini-card-narwal-light", type: "vacuum-mini-card", theme: "light", width: 380, config: { device: "Second floor robot" }, overrides: narwalCleaning },
+  { file: "card-valetudo", type: "vacuum-card", theme: "light", width: 460, config: { device: "Utility room robot", collapsed: [] } },
+  { file: "card-valetudo-dark", type: "vacuum-card", theme: "dark", width: 460, config: { device: "Utility room robot", collapsed: [] } },
   { file: "mini-card-braava", type: "vacuum-mini-card", theme: "dark", width: 380, config: { device: "Washroom robot" } },
   { file: "mini-card-braava-light", type: "vacuum-mini-card", theme: "light", width: 380, config: { device: "Washroom robot" } },
   { file: "mini-card-zoom", type: "vacuum-mini-card", theme: "light", width: 460, config: {}, clicks: [".zoom"] },

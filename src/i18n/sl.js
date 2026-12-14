@@ -62,7 +62,7 @@ export default {
   ok: "OK",
   empty: "Prazen",
   full: "Poln",
-  no_device: "Ni najdenega robotskega sesalnika. Ali je nameščena podprta integracija (Roborock, Xiaomi, Dreame, Ecovacs, Dyson, iRobot, SwitchBot, Narwal)?",
+  no_device: "Ni najdenega robotskega sesalnika. Ali je nameščena podprta integracija (Roborock, Xiaomi, Dreame, Ecovacs, Dyson, iRobot, SwitchBot, Narwal, Valetudo)?",
   unknown_device: "Robotskega sesalnika ni mogoče najti",
   no_registry: "Ta kartica zahteva Home Assistant 2024.8 ali novejši.",
   // Editor
@@ -95,6 +95,7 @@ export default {
   collapsed: "Privzeto strnjeni razdelki",
   map_entity: "Entiteta zemljevida (neobvezno, npr. kamera Xiaomi Cloud Map Extractor)",
   vector_map: "Zemljevid Vacuum Map namesto slike (če je nameščen)",
+  valetudo_map: "Zemljevid valetudo-map-card namesto slike (če je nameščen)",
   crop: "Obrezovanje zemljevida (slikovne pike)",
   map_size: "Velikost slike zemljevida: {w} × {h} px. Vrednosti so v slikovnih pikah te slike.",
   top: "Zgoraj",

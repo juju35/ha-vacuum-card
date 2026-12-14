@@ -1,5 +1,5 @@
 // Element names of Home Assistant dialogs (more-info opened from the card, among others).
-import { VECTOR_MAP, esc } from "./helpers.js";
+import { esc } from "./helpers.js";
 
 export const DIALOG_TAGS = new Set(["HA-MORE-INFO-DIALOG", "HA-DIALOG", "DIALOG"]);
 
@@ -97,8 +97,9 @@ export const sameNode = (a, b) =>
   a.nodeType === b.nodeType &&
   a.nodeName === b.nodeName &&
   (a.nodeType !== 1 || (a.getAttribute("data-img") === b.getAttribute("data-img") && a.getAttribute("data-map") === b.getAttribute("data-map")));
-// The vacuum-map-card element stands where the render writes its slot (see _placeVectorMap): left as it is.
-export const isVectorSlot = (o, n) => n.nodeType === 1 && n.hasAttribute("data-vector-map") && o?.localName === VECTOR_MAP;
+// The embedded map card (vacuum-map-card or valetudo-map-card) stands where the render writes its slot, with the same
+// element name (see _placeVectorMap): left as it is.
+export const isVectorSlot = (o, n) => n.nodeType === 1 && n.hasAttribute("data-vector-map") && !!o?.localName && o.localName === n.getAttribute("data-map-card");
 export const patchChildren = (cur, next) => {
   const old = [...cur.childNodes];
   const fresh = [...next.childNodes];

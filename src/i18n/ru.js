@@ -62,7 +62,7 @@ export default {
   ok: "OK",
   empty: "Пусто",
   full: "Заполнен",
-  no_device: "Робот-пылесос не найден. Установлена ли поддерживаемая интеграция (Roborock, Xiaomi, Dreame, Ecovacs, Dyson, iRobot, SwitchBot, Narwal)?",
+  no_device: "Робот-пылесос не найден. Установлена ли поддерживаемая интеграция (Roborock, Xiaomi, Dreame, Ecovacs, Dyson, iRobot, SwitchBot, Narwal, Valetudo)?",
   unknown_device: "Робот-пылесос не найден",
   no_registry: "Для этой карточки требуется Home Assistant 2024.8 или новее.",
   // Editor
@@ -95,6 +95,7 @@ export default {
   collapsed: "Разделы, свёрнутые по умолчанию",
   map_entity: "Объект карты (необязательно, например камера Xiaomi Cloud Map Extractor)",
   vector_map: "Карта Vacuum Map вместо изображения (если установлена)",
+  valetudo_map: "Карта valetudo-map-card вместо изображения (если установлена)",
   crop: "Обрезка карты (пиксели)",
   map_size: "Размер изображения карты: {w} × {h} px. Значения указываются в пикселях этого изображения.",
   top: "Сверху",

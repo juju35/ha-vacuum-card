@@ -62,7 +62,7 @@ export default {
   ok: "U redu",
   empty: "Prazno",
   full: "Puno",
-  no_device: "Nije pronađen nijedan robotski usisivač. Da li je instalirana podržana integracija (Roborock, Xiaomi, Dreame, Ecovacs, Dyson, iRobot, SwitchBot, Narwal)?",
+  no_device: "Nije pronađen nijedan robotski usisivač. Da li je instalirana podržana integracija (Roborock, Xiaomi, Dreame, Ecovacs, Dyson, iRobot, SwitchBot, Narwal, Valetudo)?",
   unknown_device: "Robotski usisivač nije pronađen",
   no_registry: "Ova kartica zahteva Home Assistant 2024.8 ili noviji.",
   // Editor
@@ -95,6 +95,7 @@ export default {
   collapsed: "Odeljci su podrazumevano skupljeni",
   map_entity: "Entitet mape (opciono, npr. Xiaomi Cloud Map Extractor kamera)",
   vector_map: "Vacuum Map mapa umesto slike (ako je instalirana)",
+  valetudo_map: "valetudo-map-card mapa umesto slike (ako je instalirana)",
   crop: "Isecanje mape (pikseli)",
   map_size: "Veličina slike mape: {w} × {h} px. Vrednosti su u pikselima ove slike.",
   top: "Gore",

@@ -92,3 +92,56 @@ test("a Roomba+ robot gets the Vacuum Map only when Vacuum Map lists Roomba+ (1.
   assert.equal(vc.vectorMapOn({ platform: "roomba" }, {}), false);
   assert.equal(vc.vectorMapOn({ platform: "roomba_plus" }, { vector_map: false }), false);
 });
+
+// valetudo-map-card: the map section of a Valetudo robot. It reads the map of camera.<object id>_map_data.
+const valetudoHass = {
+  ...hass,
+  states: { ...states, "camera.buanderie_map_data": { entity_id: "camera.buanderie_map_data", state: "idle", attributes: {} } },
+};
+const renderValetudo = (config, h = valetudoHass) => {
+  const card = new vc.VacuumCard();
+  card.setConfig({ device: "vt1", show_map: "always", collapsed: [], ...config });
+  card.hass = h;
+  return card.shadowRoot.innerHTML;
+};
+const defineValetudoMap = () => vc.window.customElements.define("valetudo-map-card", class {});
+
+test("a Valetudo robot gets valetudo-map-card when it is installed and its map camera exists", () => {
+  assert.doesNotMatch(renderValetudo({}), /data-map-card/);
+  defineValetudoMap();
+  const html = renderValetudo({});
+  assert.match(html, /data-vector-map="vacuum\.buanderie" data-map-card="valetudo-map-card"/);
+  // No full screen: valetudo-map-card has none.
+  assert.doesNotMatch(html, /zoom_vector/);
+  assert.doesNotMatch(renderValetudo({}, hass), /data-map-card/, "no camera with the name it reads");
+  assert.doesNotMatch(renderValetudo({ valetudo_map: false }), /data-map-card/);
+  assert.doesNotMatch(renderValetudo({ map_entity: "camera.buanderie_carte" }), /data-map-card/);
+  // Vacuum Map does not take a Valetudo robot.
+  vc.window.customElements.define("vacuum-map-card", class {});
+  assert.doesNotMatch(renderValetudo({}), /data-map-card="vacuum-map-card"/);
+});
+
+test("valetudo-map-card shows only its map, with the object id of the vacuum and valetudo_map_options", () => {
+  const card = new vc.VacuumCard();
+  card.setConfig({ device: "vt1", valetudo_map_options: { map_scale: 0.8, show_path: false } });
+  const config = card._vectorMapConfig("vacuum.buanderie", "valetudo-map-card");
+  assert.equal(config.vacuum, "buanderie");
+  assert.equal(config.title, "");
+  assert.equal(config.map_scale, 0.8);
+  assert.equal(config.show_path, false);
+  for (const key of ["show_status", "show_battery_level", "show_start_button", "show_pause_button", "show_stop_button", "show_home_button", "show_locate_button"])
+    assert.equal(config[key], false, key);
+  // Vacuum Map keeps its own configuration.
+  assert.equal(card._vectorMapConfig("vacuum.saros", "vacuum-map-card").entity, "vacuum.saros");
+});
+
+test("valetudo-map-card gets every hass update, to load its new map frames", () => {
+  const card = new vc.VacuumCard();
+  card.setConfig({ device: "vt1" });
+  card._vectorMap = { localName: "valetudo-map-card" };
+  card.shadowRoot.contains = () => false;
+  card.hass = valetudoHass;
+  const next = { ...valetudoHass };
+  card.hass = next;
+  assert.equal(card._vectorMap.hass, next);
+});

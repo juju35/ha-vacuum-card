@@ -211,6 +211,7 @@ export class VacuumCardEditor extends VacuumEditorBase {
       ["keep_last_map", false],
       ["wash_map", true],
       ["vector_map", true],
+      ["valetudo_map", true],
     ];
   }
 

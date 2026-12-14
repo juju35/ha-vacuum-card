@@ -62,7 +62,7 @@ export default {
   ok: "OK",
   empty: "Prázdna",
   full: "Plná",
-  no_device: "Nenašiel sa žiadny robotický vysávač. Je nainštalovaná podporovaná integrácia (Roborock, Xiaomi, Dreame, Ecovacs, Dyson, iRobot, SwitchBot, Narwal)?",
+  no_device: "Nenašiel sa žiadny robotický vysávač. Je nainštalovaná podporovaná integrácia (Roborock, Xiaomi, Dreame, Ecovacs, Dyson, iRobot, SwitchBot, Narwal, Valetudo)?",
   unknown_device: "Robotický vysávač sa nenašiel",
   no_registry: "Táto karta vyžaduje Home Assistant 2024.8 alebo novší.",
   // Editor
@@ -95,6 +95,7 @@ export default {
   collapsed: "Predvolene zbalené sekcie",
   map_entity: "Entita mapy (voliteľná, napr. kamera Xiaomi Cloud Map Extractor)",
   vector_map: "Mapa Vacuum Map namiesto obrázka (ak je nainštalovaná)",
+  valetudo_map: "Mapa valetudo-map-card namiesto obrázka (ak je nainštalovaná)",
   crop: "Orezanie mapy (pixely)",
   map_size: "Veľkosť obrázka mapy: {w} × {h} px. Hodnoty sú v pixeloch tohto obrázka.",
   top: "Hore",
