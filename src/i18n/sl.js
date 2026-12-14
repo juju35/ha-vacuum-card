@@ -95,6 +95,7 @@ export default {
   collapsed: "Privzeto strnjeni razdelki",
   map_entity: "Entiteta zemljevida (neobvezno, npr. kamera Xiaomi Cloud Map Extractor)",
   vector_map: "Zemljevid Vacuum Map namesto slike (če je nameščen)",
+  valetudo_map: "Zemljevid valetudo-map-card namesto slike (če je nameščen)",
   crop: "Obrezovanje zemljevida (slikovne pike)",
   map_size: "Velikost slike zemljevida: {w} × {h} px. Vrednosti so v slikovnih pikah te slike.",
   top: "Zgoraj",

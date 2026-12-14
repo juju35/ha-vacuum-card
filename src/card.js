@@ -3,7 +3,7 @@
 // ---------------------------------------------------------------------------
 import { DEFAULT_COLLAPSED, accentStyle } from "./integrations.js";
 import { ICONS } from "./icons.js";
-import { CONSUMABLES, DREAME_DOCK_TILES, NARWAL_DOCK_FLAGS, TIME_UNITS, WASH_SUFFIX, areaUnitOf, dreameDockClass, esc, findDevice, fmtHours, fmtNum, historyKey, hours, lastHistoryUrl, mapIds, num, resolve, statusClass, svgIcon, tankClass, valid, vectorMapOn, withQuery } from "./helpers.js";
+import { CONSUMABLES, VALETUDO_MAP, DREAME_DOCK_TILES, NARWAL_DOCK_FLAGS, TIME_UNITS, WASH_SUFFIX, areaUnitOf, dreameDockClass, esc, findDevice, fmtHours, fmtNum, historyKey, hours, lastHistoryUrl, mapIds, num, resolve, statusClass, svgIcon, tankClass, valid, embeddedMap, withQuery } from "./helpers.js";
 import { BANNER_STYLE } from "./banner.js";
 import { BASE_STYLE } from "./styles.js";
 import { ZOOM_KEY } from "./actions.js";
@@ -63,6 +63,8 @@ export const FULL_STYLE = `
   .map .crop { overflow: hidden; border-radius: 10px; }
   .map { cursor: zoom-in; }
   .map.vector { border-radius: 10px; padding: 6px; background: var(--secondary-background-color, rgba(127,127,127,.08)); }
+  /* valetudo-map-card: its own card drawn flat inside this one; a map wider than the card scrolls (no full screen). */
+  .map.valetudo { cursor: auto; overflow-x: auto; --ha-card-background: transparent; --ha-card-box-shadow: none; --ha-card-border-width: 0; }
   .dock-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
   .dock-actions .btn { flex: 1 1 auto; }
   .dock-actions .btn.running { border-color: color-mix(in srgb, var(--vc-active) 60%, transparent); color: color-mix(in srgb, var(--vc-active) 40%, var(--primary-text-color)); }
@@ -525,7 +527,7 @@ export class VacuumCard extends VacuumBase {
 
   // A map is available to draw (vector map, or at least one camera/image with a picture).
   _hasMap(dev) {
-    if (vectorMapOn(dev, this._config)) return true;
+    if (embeddedMap(dev, this._config, this._hass?.states)) return true;
     return mapIds(dev, this._config).some((id) => this._s(id)?.attributes?.entity_picture);
   }
 
@@ -540,9 +542,12 @@ export class VacuumCard extends VacuumBase {
   }
 
   _map(dev) {
-    if (vectorMapOn(dev, this._config)) {
+    const card = embeddedMap(dev, this._config, this._hass?.states);
+    if (card) {
+      const slot = `<div data-vector-map="${esc(dev.vacuum)}" data-map-card="${card}"></div>`;
+      if (card === VALETUDO_MAP) return `<div class="map vector valetudo">${slot}</div>`;
       const attrs = `class="map vector clickable" role="button" tabindex="0" data-action="zoom_vector" data-entity="${esc(dev.vacuum)}" title="${esc(this._t("map"))}"`;
-      return `<div ${attrs}><div data-vector-map="${esc(dev.vacuum)}"></div></div>`;
+      return `<div ${attrs}>${slot}</div>`;
     }
     const maps = mapIds(dev, this._config).map((id) => this._s(id)).filter((s) => s?.attributes?.entity_picture);
     if (!maps.length) return "";

@@ -95,6 +95,7 @@ export default {
   collapsed: "Secțiuni restrânse implicit",
   map_entity: "Entitate hartă (opțional, de ex. camera Xiaomi Cloud Map Extractor)",
   vector_map: "Harta Vacuum Map în locul imaginii (dacă este instalată)",
+  valetudo_map: "Harta valetudo-map-card în locul imaginii (dacă este instalată)",
   crop: "Decupare hartă (pixeli)",
   map_size: "Dimensiunea imaginii hărții: {w} × {h} px. Valorile sunt în pixeli ai acestei imagini.",
   top: "Sus",

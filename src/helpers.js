@@ -292,6 +292,17 @@ export const vectorMapPlatform = (platform) =>
   platform === "roborock" || !!customElements.get?.(VECTOR_MAP)?.platforms?.includes?.(platform);
 export const vectorMapOn = (dev, config) =>
   vectorMapPlatform(dev.platform) && !config.map_entity && config.vector_map !== false && !!customElements.get?.(VECTOR_MAP);
+// valetudo-map-card (https://github.com/Hypfer/lovelace-valetudo-map-card) draws the map that Valetudo sends in its
+// MapData camera. It finds that camera by name only: camera.<object id of the vacuum>_map_data.
+export const VALETUDO_MAP = "valetudo-map-card";
+export const valetudoMapCamera = (vacuum) => `camera.${String(vacuum).split(".")[1]}_map_data`;
+// The map card shown in the map section: Vacuum Map, valetudo-map-card for a Valetudo robot (when its camera exists,
+// unless map_entity is set or valetudo_map is false), or null for the map picture.
+export const embeddedMap = (dev, config, states) => {
+  if (dev.platform !== "valetudo") return vectorMapOn(dev, config) ? VECTOR_MAP : null;
+  const on = !config.map_entity && config.valetudo_map !== false && !!customElements.get?.(VALETUDO_MAP);
+  return on && states?.[valetudoMapCamera(dev.vacuum)] ? VALETUDO_MAP : null;
+};
 
 export const listDevices = (hass) => {
   const m = hass && resolve(hass);

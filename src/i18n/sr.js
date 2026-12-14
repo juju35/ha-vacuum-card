@@ -95,6 +95,7 @@ export default {
   collapsed: "Одељци су подразумевано скупљени",
   map_entity: "Ентитет мапе (опционо, нпр. Xiaomi Cloud Map Extractor камера)",
   vector_map: "Vacuum Map мапа уместо слике (ако је инсталирана)",
+  valetudo_map: "valetudo-map-card мапа уместо слике (ако је инсталирана)",
   crop: "Исецање мапе (пиксели)",
   map_size: "Величина слике мапе: {w} × {h} px. Вредности су у пикселима ове слике.",
   top: "Горе",

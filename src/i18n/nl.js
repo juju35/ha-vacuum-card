@@ -95,6 +95,7 @@ export default {
   collapsed: "Standaard ingeklapte secties",
   map_entity: "Kaartentiteit (optioneel, bijv. camera van Xiaomi Cloud Map Extractor)",
   vector_map: "Vacuum Map-kaart in plaats van de afbeelding (indien geïnstalleerd)",
+  valetudo_map: "valetudo-map-card-kaart in plaats van de afbeelding (indien geïnstalleerd)",
   crop: "Kaart bijsnijden (pixels)",
   map_size: "Grootte van de kaartafbeelding: {w} × {h} px. De waarden zijn in pixels van deze afbeelding.",
   top: "Boven",

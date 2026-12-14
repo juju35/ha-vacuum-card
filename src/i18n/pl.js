@@ -95,6 +95,7 @@ export default {
   collapsed: "Sekcje domyślnie zwinięte",
   map_entity: "Encja mapy (opcjonalna, np. kamera Xiaomi Cloud Map Extractor)",
   vector_map: "Mapa Vacuum Map zamiast obrazu (jeśli zainstalowana)",
+  valetudo_map: "Mapa valetudo-map-card zamiast obrazu (jeśli zainstalowana)",
   crop: "Przycięcie mapy (piksele)",
   map_size: "Rozmiar obrazu mapy: {w} × {h} px. Wartości są w pikselach tego obrazu.",
   top: "Góra",

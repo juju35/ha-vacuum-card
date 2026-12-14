@@ -95,6 +95,7 @@ export default {
   collapsed: "Sections folded by default",
   map_entity: "Map entity (optional, e.g. Xiaomi Cloud Map Extractor camera)",
   vector_map: "Vacuum Map map instead of the picture (when installed)",
+  valetudo_map: "valetudo-map-card map instead of the picture (when installed)",
   crop: "Map crop (pixels)",
   map_size: "Map image size: {w} × {h} px. Values are in pixels of this image.",
   top: "Top",

@@ -94,6 +94,7 @@ export default {
   collapsed: "Sections repliées par défaut",
   map_entity: "Entité de la carte (facultatif, ex. caméra Xiaomi Cloud Map Extractor)",
   vector_map: "Carte Vacuum Map à la place de l'image (si installée)",
+  valetudo_map: "Carte valetudo-map-card à la place de l'image (si installée)",
   crop: "Recadrage de la carte (pixels)",
   map_size: "Taille de l'image de la carte : {w} × {h} px. Les valeurs sont en pixels de cette image.",
   top: "Haut",

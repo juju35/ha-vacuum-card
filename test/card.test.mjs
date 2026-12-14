@@ -1560,7 +1560,7 @@ test("the mini card editor offers the full card's options its detail view uses, 
   const full = names("vacuum-card-editor");
   const mini = names("vacuum-mini-card-editor");
   for (const name of full) assert.ok(mini.includes(name), name);
-  for (const name of ["show_modes", "show_routines", "show_dock", "show_consumables", "show_stats", "collapsed", "vector_map", "map_entity", "crop", "show_map", "zoom"])
+  for (const name of ["show_modes", "show_routines", "show_dock", "show_consumables", "show_stats", "collapsed", "vector_map", "valetudo_map", "map_entity", "crop", "show_map", "zoom"])
     assert.ok(mini.includes(name), name);
   assert.ok(!mini.includes("vector_map_options") && !full.includes("vector_map_options"));
   // Every label in every language.

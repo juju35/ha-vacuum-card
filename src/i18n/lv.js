@@ -95,6 +95,7 @@ export default {
   collapsed: "Pēc noklusējuma sakļautās sadaļas",
   map_entity: "Kartes vienība (neobligāta, piem., Xiaomi Cloud Map Extractor kamera)",
   vector_map: "Vacuum Map karte attēla vietā (ja instalēta)",
+  valetudo_map: "valetudo-map-card karte attēla vietā (ja instalēta)",
   crop: "Kartes apgriešana (pikseļi)",
   map_size: "Kartes attēla izmērs: {w} × {h} px. Vērtības ir šī attēla pikseļos.",
   top: "Augša",

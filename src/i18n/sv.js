@@ -95,6 +95,7 @@ export default {
   collapsed: "Avsnitt som är hopfällda som standard",
   map_entity: "Kartentitet (valfri, t.ex. kamera från Xiaomi Cloud Map Extractor)",
   vector_map: "Vacuum Map-karta i stället för bilden (om installerad)",
+  valetudo_map: "valetudo-map-card-karta i stället för bilden (om installerad)",
   crop: "Beskärning av kartan (pixlar)",
   map_size: "Kartbildens storlek: {w} × {h} px. Värdena anges i pixlar i den här bilden.",
   top: "Överkant",

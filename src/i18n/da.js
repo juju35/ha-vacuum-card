@@ -95,6 +95,7 @@ export default {
   collapsed: "Sektioner foldet sammen som standard",
   map_entity: "Kortentitet (valgfri, f.eks. kamera fra Xiaomi Cloud Map Extractor)",
   vector_map: "Vacuum Map-kort i stedet for billedet (hvis installeret)",
+  valetudo_map: "valetudo-map-card-kort i stedet for billedet (hvis installeret)",
   crop: "Beskæring af kort (pixels)",
   map_size: "Kortbilledets størrelse: {w} × {h} px. Værdierne er i pixels i dette billede.",
   top: "Top",
