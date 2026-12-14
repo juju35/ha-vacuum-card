@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.26.0 - 2026-12-14
+
+### Features
+- **Valetudo**: robots that run [Valetudo](https://valetudo.cloud) are found over the [MQTT](https://www.home-assistant.io/integrations/mqtt/) integration (`mqtt`), by the manufacturer `Valetudo` of their device. The cards read the status, the battery, the fan speed and the error: an alert with the message of the robot while its severity is not `none`. The logo, the color and the picture come from the model of the robot (for example `Roborock S5`). The error and map segments sensors are found by their attributes, so renamed entities still work.
+- **Valetudo rooms**: the room selector lists the map segments of the robot and cleans them over MQTT (`mqtt.publish` to `<prefix>/<identifier>/MapSegmentationCapability/clean/set`). Home Assistant lets only admin users call `mqtt.publish`, so only they get the room selector. The new `valetudo_topic_prefix` option sets the MQTT prefix, if you changed it in Valetudo (YAML only).
+- **Valetudo map**: if [valetudo-map-card](https://github.com/Hypfer/lovelace-valetudo-map-card) is installed, the map section of a Valetudo robot shows its map (rooms, walls, dock, path and robot), without its title, status, battery and buttons. The new `valetudo_map` option (`false` brings the map picture back) and `valetudo_map_options` option (options of valetudo-map-card, YAML only) control it.
+
 ## 2.25.0 - 2026-12-12
 
 ### Features
