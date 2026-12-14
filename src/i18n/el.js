@@ -62,7 +62,7 @@ export default {
   ok: "OK",
   empty: "Άδειο",
   full: "Γεμάτο",
-  no_device: "Δεν βρέθηκε ρομποτική σκούπα. Είναι εγκατεστημένη μια υποστηριζόμενη ενσωμάτωση (Roborock, Xiaomi, Dreame, Ecovacs, Dyson, iRobot, SwitchBot, Narwal);",
+  no_device: "Δεν βρέθηκε ρομποτική σκούπα. Είναι εγκατεστημένη μια υποστηριζόμενη ενσωμάτωση (Roborock, Xiaomi, Dreame, Ecovacs, Dyson, iRobot, SwitchBot, Narwal, Valetudo);",
   unknown_device: "Η ρομποτική σκούπα δεν βρέθηκε",
   no_registry: "Αυτή η κάρτα απαιτεί Home Assistant 2024.8 ή νεότερο.",
   // Editor
@@ -95,6 +95,7 @@ export default {
   collapsed: "Ενότητες συμπτυγμένες από προεπιλογή",
   map_entity: "Οντότητα χάρτη (προαιρετική, π.χ. κάμερα του Xiaomi Cloud Map Extractor)",
   vector_map: "Χάρτης Vacuum Map αντί για την εικόνα (αν είναι εγκατεστημένος)",
+  valetudo_map: "Χάρτης valetudo-map-card αντί για την εικόνα (αν είναι εγκατεστημένος)",
   crop: "Περικοπή χάρτη (pixel)",
   map_size: "Μέγεθος εικόνας χάρτη: {w} × {h} px. Οι τιμές είναι σε pixel αυτής της εικόνας.",
   top: "Πάνω",

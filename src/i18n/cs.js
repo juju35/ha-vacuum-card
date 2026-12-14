@@ -62,7 +62,7 @@ export default {
   ok: "OK",
   empty: "Prázdná",
   full: "Plná",
-  no_device: "Nebyl nalezen žádný robotický vysavač. Je nainstalována podporovaná integrace (Roborock, Xiaomi, Dreame, Ecovacs, Dyson, iRobot, SwitchBot, Narwal)?",
+  no_device: "Nebyl nalezen žádný robotický vysavač. Je nainstalována podporovaná integrace (Roborock, Xiaomi, Dreame, Ecovacs, Dyson, iRobot, SwitchBot, Narwal, Valetudo)?",
   unknown_device: "Robotický vysavač nebyl nalezen",
   no_registry: "Tato karta vyžaduje Home Assistant 2024.8 nebo novější.",
   // Editor
@@ -95,6 +95,7 @@ export default {
   collapsed: "Ve výchozím stavu sbalené sekce",
   map_entity: "Entita mapy (volitelná, např. kamera Xiaomi Cloud Map Extractor)",
   vector_map: "Mapa Vacuum Map místo obrázku (pokud je nainstalována)",
+  valetudo_map: "Mapa valetudo-map-card místo obrázku (pokud je nainstalována)",
   crop: "Oříznutí mapy (pixely)",
   map_size: "Velikost obrázku mapy: {w} × {h} px. Hodnoty jsou v pixelech tohoto obrázku.",
   top: "Nahoře",

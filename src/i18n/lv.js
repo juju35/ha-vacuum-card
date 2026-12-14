@@ -62,7 +62,7 @@ export default {
   ok: "OK",
   empty: "Tukša",
   full: "Pilna",
-  no_device: "Netika atrasts neviens robotputekļsūcējs. Vai ir instalēta atbalstīta integrācija (Roborock, Xiaomi, Dreame, Ecovacs, Dyson, iRobot, SwitchBot, Narwal)?",
+  no_device: "Netika atrasts neviens robotputekļsūcējs. Vai ir instalēta atbalstīta integrācija (Roborock, Xiaomi, Dreame, Ecovacs, Dyson, iRobot, SwitchBot, Narwal, Valetudo)?",
   unknown_device: "Robotputekļsūcējs netika atrasts",
   no_registry: "Šai kartītei nepieciešams Home Assistant 2024.8 vai jaunāka versija.",
   // Editor
@@ -95,6 +95,7 @@ export default {
   collapsed: "Pēc noklusējuma sakļautās sadaļas",
   map_entity: "Kartes vienība (neobligāta, piem., Xiaomi Cloud Map Extractor kamera)",
   vector_map: "Vacuum Map karte attēla vietā (ja instalēta)",
+  valetudo_map: "valetudo-map-card karte attēla vietā (ja instalēta)",
   crop: "Kartes apgriešana (pikseļi)",
   map_size: "Kartes attēla izmērs: {w} × {h} px. Vērtības ir šī attēla pikseļos.",
   top: "Augša",

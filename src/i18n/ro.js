@@ -62,7 +62,7 @@ export default {
   ok: "OK",
   empty: "Gol",
   full: "Plin",
-  no_device: "Niciun robot aspirator găsit. Este instalată o integrare compatibilă (Roborock, Xiaomi, Dreame, Ecovacs, Dyson, iRobot, SwitchBot, Narwal)?",
+  no_device: "Niciun robot aspirator găsit. Este instalată o integrare compatibilă (Roborock, Xiaomi, Dreame, Ecovacs, Dyson, iRobot, SwitchBot, Narwal, Valetudo)?",
   unknown_device: "Robotul aspirator nu a fost găsit",
   no_registry: "Acest card necesită Home Assistant 2024.8 sau o versiune ulterioară.",
   // Editor
@@ -95,6 +95,7 @@ export default {
   collapsed: "Secțiuni restrânse implicit",
   map_entity: "Entitate hartă (opțional, de ex. camera Xiaomi Cloud Map Extractor)",
   vector_map: "Harta Vacuum Map în locul imaginii (dacă este instalată)",
+  valetudo_map: "Harta valetudo-map-card în locul imaginii (dacă este instalată)",
   crop: "Decupare hartă (pixeli)",
   map_size: "Dimensiunea imaginii hărții: {w} × {h} px. Valorile sunt în pixeli ai acestei imagini.",
   top: "Sus",

@@ -62,7 +62,7 @@ export default {
   ok: "OK",
   empty: "Reabastecer",
   full: "Esvaziar",
-  no_device: "Nenhum robô aspirador encontrado. Está instalada uma integração suportada (Roborock, Xiaomi, Dreame, Ecovacs, Dyson, iRobot, SwitchBot, Narwal)?",
+  no_device: "Nenhum robô aspirador encontrado. Está instalada uma integração suportada (Roborock, Xiaomi, Dreame, Ecovacs, Dyson, iRobot, SwitchBot, Narwal, Valetudo)?",
   unknown_device: "Robô aspirador não encontrado",
   no_registry: "Este cartão requer o Home Assistant 2024.8 ou posterior.",
   // Editor
@@ -95,6 +95,7 @@ export default {
   collapsed: "Secções recolhidas por predefinição",
   map_entity: "Entidade do mapa (opcional, p. ex. câmara do Xiaomi Cloud Map Extractor)",
   vector_map: "Mapa do Vacuum Map em vez da imagem (se instalado)",
+  valetudo_map: "Mapa do valetudo-map-card em vez da imagem (se instalado)",
   crop: "Recorte do mapa (píxeis)",
   map_size: "Tamanho da imagem do mapa: {w} × {h} px. Os valores estão em píxeis desta imagem.",
   top: "Cima",

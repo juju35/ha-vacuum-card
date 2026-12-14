@@ -271,6 +271,25 @@ entity("binary_sensor.grenier_sac", "nw1d", "station_bag", "off", { device_class
 entity("sensor.grenier_sac_sante", "nw1d", "dust_bag_health", "82", { unit_of_measurement: "%" }, "narwal");
 entity("sensor.grenier_detergent", "nw1d", "detergent_remaining", "64", { unit_of_measurement: "%" }, "narwal");
 
+// Roborock S5 running Valetudo, renamed « Utility room robot », over MQTT: a device made by « Valetudo », its model as
+// « <brand> <name> », entities without translation_key (vacuum, battery, fan, error and map segments sensors, its map
+// placeholder camera and a button the cards leave out). Its name sorts after « Roborock Saros 20 ».
+device("vt1", "Valetudo S5 QuietHappyOtter", "Roborock S5", "QuietHappyOtter", "mqtt");
+devices.vt1.manufacturer = "Valetudo";
+devices.vt1.name_by_user = "Utility room robot";
+entity("vacuum.buanderie", "vt1", null, "docked", {
+  fan_speed: "medium",
+  fan_speed_list: ["low", "medium", "high", "max", "off"],
+  supported_features: 29372,
+  friendly_name: "Utility room robot",
+}, "mqtt");
+entity("sensor.buanderie_batterie", "vt1", null, "100", { device_class: "battery", unit_of_measurement: "%" }, "mqtt");
+entity("select.buanderie_aspiration", "vt1", null, "medium", { options: ["low", "medium", "high", "max", "off"] }, "mqtt");
+entity("sensor.buanderie_erreur", "vt1", null, "No error", { severity: { kind: "none", level: "none" }, subsystem: "none", message: "" }, "mqtt");
+entity("sensor.buanderie_pieces", "vt1", null, "3", { 16: "Kitchen", 17: "Hallway", 18: "Laundry", icon: "mdi:vector-selection" }, "mqtt");
+entity("camera.buanderie_carte", "vt1", null, "idle", {}, "mqtt");
+entity("button.buanderie_son", "vt1", null, "unknown", {}, "mqtt");
+
 // Same robot while it is cleaning (vacuum + mop), with the mop drying in the dock and the dirty water tank
 // full. Picture activity: "vacmop" — the robot sways, its side brushes spin and dust and water trail behind.
 export const cleaning = {

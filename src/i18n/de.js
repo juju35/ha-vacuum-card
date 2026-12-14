@@ -62,7 +62,7 @@ export default {
   ok: "OK",
   empty: "Leer",
   full: "Voll",
-  no_device: "Kein Saugroboter gefunden. Ist eine unterstützte Integration (Roborock, Xiaomi, Dreame, Ecovacs, Dyson, iRobot, SwitchBot, Narwal) installiert?",
+  no_device: "Kein Saugroboter gefunden. Ist eine unterstützte Integration (Roborock, Xiaomi, Dreame, Ecovacs, Dyson, iRobot, SwitchBot, Narwal, Valetudo) installiert?",
   unknown_device: "Saugroboter nicht gefunden",
   no_registry: "Diese Karte benötigt Home Assistant 2024.8 oder neuer.",
 
@@ -96,6 +96,7 @@ export default {
   collapsed: "Abschnitte standardmäßig eingeklappt",
   map_entity: "Karten-Entität (optional, z. B. Kamera von Xiaomi Cloud Map Extractor)",
   vector_map: "Vacuum-Map-Karte statt des Bildes (wenn installiert)",
+  valetudo_map: "valetudo-map-card-Karte statt des Bildes (wenn installiert)",
   crop: "Kartenausschnitt (Pixel)",
   map_size: "Kartengröße: {w} × {h} px. Die Werte beziehen sich auf die Pixel dieses Bildes.",
   top: "Oben",

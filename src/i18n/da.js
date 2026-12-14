@@ -62,7 +62,7 @@ export default {
   ok: "OK",
   empty: "Tom",
   full: "Fuld",
-  no_device: "Ingen robotstøvsuger fundet. Er en understøttet integration (Roborock, Xiaomi, Dreame, Ecovacs, Dyson, iRobot, SwitchBot, Narwal) installeret?",
+  no_device: "Ingen robotstøvsuger fundet. Er en understøttet integration (Roborock, Xiaomi, Dreame, Ecovacs, Dyson, iRobot, SwitchBot, Narwal, Valetudo) installeret?",
   unknown_device: "Robotstøvsuger ikke fundet",
   no_registry: "Dette kort kræver Home Assistant 2024.8 eller nyere.",
   // Editor
@@ -95,6 +95,7 @@ export default {
   collapsed: "Sektioner foldet sammen som standard",
   map_entity: "Kortentitet (valgfri, f.eks. kamera fra Xiaomi Cloud Map Extractor)",
   vector_map: "Vacuum Map-kort i stedet for billedet (hvis installeret)",
+  valetudo_map: "valetudo-map-card-kort i stedet for billedet (hvis installeret)",
   crop: "Beskæring af kort (pixels)",
   map_size: "Kortbilledets størrelse: {w} × {h} px. Værdierne er i pixels i dette billede.",
   top: "Top",

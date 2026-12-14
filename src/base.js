@@ -3,7 +3,7 @@ import { MODEL_NAMES, activityOf, autoSvg, deviceTypeOf, presetDevice, svgUri } 
 import { PENDING_MS, brandFor, isRoomba } from "./integrations.js";
 import { ICONS } from "./icons.js";
 import { STRINGS } from "./i18n/strings.js";
-import { VECTOR_MAP, WASH_SUFFIX, ago, esc, findDevice, hours, intlLocale, lang, num, pretty, statusClass, svgIcon, t, tankClass, valid } from "./helpers.js";
+import { VALETUDO_MAP, VECTOR_MAP, WASH_SUFFIX, ago, esc, findDevice, fitMap, hours, intlLocale, isValetudoError, lang, num, pretty, statusClass, svgIcon, t, tankClass, valetudoSensor, valid } from "./helpers.js";
 import { vcIsNight, vcPlace, vcSceneSvg } from "./banner.js";
 import { BASE_STYLE, DIALOG_STYLE } from "./styles.js";
 import { CONFIRM_GUARD_MS, DATA_IMGS, imgTag, isOutside, morph, watchOutside } from "./dom.js";
@@ -58,6 +58,9 @@ export class VacuumBase extends HTMLElement {
   // rebuilt when something it shows changed (see _deps).
   set hass(hass) {
     this._hass = hass;
+    // valetudo-map-card loads a new map frame only when it gets hass, as on a dashboard: every update, not each render.
+    if (this._vectorMap?.localName === VALETUDO_MAP) this._vectorMap.hass = hass;
+    if (this._zoomCard) this._zoomCard.hass = hass;
     const deps = this._deps();
     const prev = this._lastDeps;
     if (deps && prev && deps.length === prev.length && deps.every((d, i) => d === prev[i])) return;
@@ -130,6 +133,8 @@ export class VacuumBase extends HTMLElement {
 
   disconnectedCallback() {
     clearInterval(this._tick);
+    this._mapFit?.disconnect();
+    this._mapFitFor = null;
     this._tick = null;
     this._outside?.off();
     this._pressing = false;
@@ -164,9 +169,14 @@ export class VacuumBase extends HTMLElement {
     this.toggleAttribute?.("hide-subtitle", config.show_subtitle === false);
     this._html = "";
     this._lastDeps = null;
-    // vacuum-map-card may be defined after this card's first render (resources load in any order)
-    if (!this._vectorWait && config.vector_map !== false && !customElements.get?.(VECTOR_MAP) && customElements.whenDefined) {
-      this._vectorWait = customElements.whenDefined(VECTOR_MAP).then(() => this._update());
+    // vacuum-map-card or valetudo-map-card may be defined after this card's first render (resources load in any order)
+    this._mapWaits ??= {};
+    for (const [tag, option] of [
+      [VECTOR_MAP, "vector_map"],
+      [VALETUDO_MAP, "valetudo_map"],
+    ]) {
+      if (this._mapWaits[tag] || config[option] === false || customElements.get?.(tag) || !customElements.whenDefined) continue;
+      this._mapWaits[tag] = customElements.whenDefined(tag).then(() => this._update());
     }
     this._update();
   }
@@ -269,8 +279,8 @@ export class VacuumBase extends HTMLElement {
     }
   }
 
-  // The vacuum-map-card element outlives the renders, as the map pictures do: moved back into each new render, it
-  // keeps its subscription (it only ends a few seconds after leaving the page) and its drawing.
+  // The map card element (vacuum-map-card or valetudo-map-card) outlives the renders, as the map pictures do: moved back
+  // into each new render, it keeps its subscription (it only ends a few seconds after leaving the page) and its drawing.
   _placeVectorMap() {
     // Kept in place by the patch (see isVectorSlot), or a new slot to put it in.
     const slot = this.shadowRoot.querySelector("[data-vector-map]");
@@ -279,8 +289,13 @@ export class VacuumBase extends HTMLElement {
     // Kept in place: the patch wrote the robot of this render on the element (data-vm-entity), as there is no slot.
     const entity = slot ? slot.dataset.vectorMap : this._vectorMap.getAttribute("data-vm-entity") || this._vectorEntity;
     this._vectorEntity = entity;
-    const config = this._vectorMapConfig(entity);
-    this._vectorMap ??= document.createElement(VECTOR_MAP);
+    // Another robot can need the other map card: a new element then.
+    const tag = slot ? slot.dataset.mapCard : this._vectorMap.localName;
+    if (!this._vectorMap || this._vectorMap.localName !== tag) {
+      this._vectorMap = document.createElement(tag);
+      this._vectorKey = null;
+    }
+    const config = this._vectorMapConfig(entity, tag);
     const key = JSON.stringify(config);
     if (key !== this._vectorKey) {
       this._vectorKey = key;
@@ -288,10 +303,46 @@ export class VacuumBase extends HTMLElement {
     }
     this._vectorMap.hass = this._hass;
     if (slot) slot.replaceWith(this._vectorMap);
+    if (tag === VALETUDO_MAP) this._watchMapFit();
   }
 
-  _vectorMapConfig(entity) {
-    return { ...(this._config.vector_map_options || {}), entity, embedded: true };
+  // valetudo-map-card fits the width of the map section: refitted when the card's width or the drawn map changes (a
+  // new map, a new map_scale). The zoom only changes when the size does, so the observer settles.
+  _watchMapFit() {
+    const el = this._vectorMap;
+    if (typeof ResizeObserver === "undefined" || !el?.parentElement) return;
+    const fit = () => {
+      const box = el.parentElement;
+      if (!box) return;
+      const cs = getComputedStyle(box);
+      fitMap(el, box.clientWidth - Number.parseFloat(cs.paddingLeft) - Number.parseFloat(cs.paddingRight));
+    };
+    if (this._mapFitFor !== el || this._mapFitBox !== el.parentElement) {
+      this._mapFit?.disconnect();
+      this._mapFit = new ResizeObserver(() => fit());
+      this._mapFit.observe(el);
+      this._mapFit.observe(el.parentElement);
+      this._mapFitFor = el;
+      this._mapFitBox = el.parentElement;
+    }
+    fit();
+  }
+
+  _vectorMapConfig(entity, tag) {
+    if (tag !== VALETUDO_MAP) return { ...(this._config.vector_map_options || {}), entity, embedded: true };
+    // The card already shows the name, the status, the battery and the controls: only the map of valetudo-map-card.
+    return {
+      title: "",
+      show_status: false,
+      show_battery_level: false,
+      show_start_button: false,
+      show_pause_button: false,
+      show_stop_button: false,
+      show_home_button: false,
+      show_locate_button: false,
+      ...(this._config.valetudo_map_options || {}),
+      vacuum: entity.split(".")[1],
+    };
   }
 
   // The focused element of the card, as what identifies it in the next render: its tag and data attributes, and its
@@ -487,7 +538,7 @@ export class VacuumBase extends HTMLElement {
       this._mapView = el.dataset.view;
       return this._update();
     }
-    if (action === "zoom_vector") return this._vectorMap?.openFullscreen?.();
+    if (action === "zoom_vector") return this._vectorMap?.localName === VALETUDO_MAP ? this._zoomMapCard?.(entity) : this._vectorMap?.openFullscreen?.();
     if (action === "zoom") return this._toggleZoom(ev);
     if (action === "toggle_section") {
       const key = el.dataset.section;
@@ -620,6 +671,9 @@ export class VacuumBase extends HTMLElement {
       const codes = Array.isArray(nerr.attributes?.codes) ? nerr.attributes.codes : [];
       return { entity: nerr.entity_id, text: codes.length ? `${this._t("e_narwal")} (${codes.join(", ")})` : this._t("e_narwal") };
     }
+    // Valetudo: an error of any kind but "none", with the robot's own message (in English).
+    const verr = dev.platform === "valetudo" ? valetudoSensor(dev, this._hass?.states, isValetudoError) : null;
+    if (valid(verr) && verr.attributes.severity.kind !== "none") return { entity: verr.entity_id, text: verr.state };
     const water = this._s(dev.entities.water_shortage);
     if (water?.state === "on") return { entity: water.entity_id, text: this._t("water_shortage") };
     // Xiaomi Miio, iRobot: no error sensor, the vacuum carries it in its "error" attribute (iRobot: only while there
@@ -852,7 +906,19 @@ export class VacuumBase extends HTMLElement {
   _canSelectRooms(dev, vac) {
     const adapter = ROOM_ADAPTERS[dev.platform];
     if (this._config.room_selection === false || !adapter) return false;
-    return !!(this._configRooms().length || adapter.service || adapter.attribute?.(vac).length);
+    // A cleaning only an admin can run: the other users' Start button cleans the whole home.
+    if (adapter.admin && this._hass?.user?.is_admin === false) return false;
+    return !!(this._configRooms().length || adapter.service || adapter.attribute?.(vac, this._roomContext(dev)).length);
+  }
+
+  // What a room adapter may need besides the vacuum: the device, hass and the card options.
+  _roomContext(dev = this._dev) {
+    return { dev, hass: this._hass, config: this._config };
+  }
+
+  // Selected room ids as the adapter sends them: numbers, or the strings of the list (stringIds).
+  _roomIds(adapter, ids) {
+    return adapter.stringIds ? ids.map(String) : ids.map(Number);
   }
 
   _roomAction(action, entity, room) {
@@ -862,7 +928,7 @@ export class VacuumBase extends HTMLElement {
         const vac = this._s(entity);
         const adapter = ROOM_ADAPTERS[this._dev?.platform];
         const list = this._configRooms();
-        if (!list.length && adapter?.attribute) list.push(...sortRooms(adapter.attribute(vac)));
+        if (!list.length && adapter?.attribute) list.push(...sortRooms(adapter.attribute(vac, this._roomContext())));
         if (list.length || !adapter?.service) {
           this._rooms = { entity, selected: [], passes: 1, loading: false, list, error: !list.length };
           this._update();
@@ -894,18 +960,20 @@ export class VacuumBase extends HTMLElement {
         r.selected = r.selected.length === r.list.length ? [] : r.list.map((x) => x.id);
         this._update();
         return true;
-      case "clean_rooms":
-        if (!r?.selected.length || !ROOM_ADAPTERS[this._dev?.platform]) return true;
-        this._call(...ROOM_ADAPTERS[this._dev.platform].clean(entity, r.selected.map(Number), r.passes));
+      case "clean_rooms": {
+        const adapter = ROOM_ADAPTERS[this._dev?.platform];
+        if (!r?.selected.length || !adapter) return true;
+        this._call(...adapter.clean(entity, this._roomIds(adapter, r.selected), r.passes, this._roomContext()));
         this._rooms = null;
         this._update();
         return true;
+      }
       case "clean_all": {
         // More than one pass: every room of the list is cleaned with that number of passes (a full cleaning has no
         // number of passes); otherwise the robot's own full cleaning.
         const adapter = ROOM_ADAPTERS[this._dev?.platform];
         if (adapter?.passes && r?.passes > 1 && r.list?.length)
-          this._call(...adapter.clean(entity, r.list.map((x) => Number(x.id)), r.passes));
+          this._call(...adapter.clean(entity, this._roomIds(adapter, r.list.map((x) => x.id)), r.passes, this._roomContext()));
         else this._call("vacuum", "start", { entity_id: entity });
         this._rooms = null;
         this._update();

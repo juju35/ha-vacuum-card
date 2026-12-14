@@ -62,7 +62,7 @@ export default {
   ok: "OK",
   empty: "Порожньо",
   full: "Заповнений",
-  no_device: "Робот-пилосос не знайдено. Чи встановлено підтримувану інтеграцію (Roborock, Xiaomi, Dreame, Ecovacs, Dyson, iRobot, SwitchBot, Narwal)?",
+  no_device: "Робот-пилосос не знайдено. Чи встановлено підтримувану інтеграцію (Roborock, Xiaomi, Dreame, Ecovacs, Dyson, iRobot, SwitchBot, Narwal, Valetudo)?",
   unknown_device: "Робот-пилосос не знайдено",
   no_registry: "Для цієї картки потрібен Home Assistant 2024.8 або новіший.",
   // Editor
@@ -95,6 +95,7 @@ export default {
   collapsed: "Розділи, згорнуті за замовчуванням",
   map_entity: "Сутність мапи (необов'язково, наприклад камера Xiaomi Cloud Map Extractor)",
   vector_map: "Мапа Vacuum Map замість зображення (якщо встановлена)",
+  valetudo_map: "Мапа valetudo-map-card замість зображення (якщо встановлена)",
   crop: "Обрізання мапи (пікселі)",
   map_size: "Розмір зображення мапи: {w} × {h} px. Значення вказуються в пікселях цього зображення.",
   top: "Згори",

@@ -92,3 +92,72 @@ test("a Roomba+ robot gets the Vacuum Map only when Vacuum Map lists Roomba+ (1.
   assert.equal(vc.vectorMapOn({ platform: "roomba" }, {}), false);
   assert.equal(vc.vectorMapOn({ platform: "roomba_plus" }, { vector_map: false }), false);
 });
+
+// valetudo-map-card: the map section of a Valetudo robot. It reads the map of camera.<object id>_map_data.
+const valetudoHass = {
+  ...hass,
+  states: { ...states, "camera.buanderie_map_data": { entity_id: "camera.buanderie_map_data", state: "idle", attributes: {} } },
+};
+const renderValetudo = (config, h = valetudoHass) => {
+  const card = new vc.VacuumCard();
+  card.setConfig({ device: "vt1", show_map: "always", collapsed: [], ...config });
+  card.hass = h;
+  return card.shadowRoot.innerHTML;
+};
+const defineValetudoMap = () => vc.window.customElements.define("valetudo-map-card", class {});
+
+test("a Valetudo robot gets valetudo-map-card when it is installed and its map camera exists", () => {
+  assert.doesNotMatch(renderValetudo({}), /data-map-card/);
+  defineValetudoMap();
+  const html = renderValetudo({});
+  assert.match(html, /data-vector-map="vacuum\.buanderie" data-map-card="valetudo-map-card"/);
+  // Enlarged on click, as Vacuum Map is (a full-screen copy, see _zoomMapCard).
+  assert.match(html, /class="map vector valetudo clickable"[^>]*data-action="zoom_vector"/);
+  assert.doesNotMatch(renderValetudo({}, hass), /data-map-card/, "no camera with the name it reads");
+  assert.doesNotMatch(renderValetudo({ valetudo_map: false }), /data-map-card/);
+  assert.doesNotMatch(renderValetudo({ map_entity: "camera.buanderie_carte" }), /data-map-card/);
+  // Vacuum Map does not take a Valetudo robot.
+  vc.window.customElements.define("vacuum-map-card", class {});
+  assert.doesNotMatch(renderValetudo({}), /data-map-card="vacuum-map-card"/);
+});
+
+test("valetudo-map-card is zoomed to the width it gets, enlarged only in full screen", () => {
+  // An element whose natural size is 560 × 300 (its width at max-content), as valetudo-map-card draws its map.
+  const el = { style: {}, get offsetWidth() { return this.style.width === "max-content" ? 560 : 400; }, offsetHeight: 300 };
+  vc.fitMap(el, 420);
+  assert.equal(el.style.zoom, "0.75");
+  assert.equal(el.style.width, "");
+  vc.fitMap(el, 800);
+  assert.equal(el.style.zoom, "", "never enlarged in the card");
+  vc.fitMap(el, 1120, 900, true);
+  assert.equal(el.style.zoom, "2", "full screen: as large as the screen allows");
+  vc.fitMap(el, 1120, 450, true);
+  assert.equal(el.style.zoom, "1.5", "and as high");
+  vc.fitMap(el, 0);
+  assert.equal(el.style.zoom, "1.5", "no box yet: left as it is");
+});
+
+test("valetudo-map-card shows only its map, with the object id of the vacuum and valetudo_map_options", () => {
+  const card = new vc.VacuumCard();
+  card.setConfig({ device: "vt1", valetudo_map_options: { map_scale: 0.8, show_path: false } });
+  const config = card._vectorMapConfig("vacuum.buanderie", "valetudo-map-card");
+  assert.equal(config.vacuum, "buanderie");
+  assert.equal(config.title, "");
+  assert.equal(config.map_scale, 0.8);
+  assert.equal(config.show_path, false);
+  for (const key of ["show_status", "show_battery_level", "show_start_button", "show_pause_button", "show_stop_button", "show_home_button", "show_locate_button"])
+    assert.equal(config[key], false, key);
+  // Vacuum Map keeps its own configuration.
+  assert.equal(card._vectorMapConfig("vacuum.saros", "vacuum-map-card").entity, "vacuum.saros");
+});
+
+test("valetudo-map-card gets every hass update, to load its new map frames", () => {
+  const card = new vc.VacuumCard();
+  card.setConfig({ device: "vt1" });
+  card._vectorMap = { localName: "valetudo-map-card" };
+  card.shadowRoot.contains = () => false;
+  card.hass = valetudoHass;
+  const next = { ...valetudoHass };
+  card.hass = next;
+  assert.equal(card._vectorMap.hass, next);
+});

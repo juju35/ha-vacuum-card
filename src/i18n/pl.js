@@ -62,7 +62,7 @@ export default {
   ok: "OK",
   empty: "Brak",
   full: "Do opróżnienia",
-  no_device: "Nie znaleziono robota sprzątającego. Czy zainstalowano obsługiwaną integrację (Roborock, Xiaomi, Dreame, Ecovacs, Dyson, iRobot, SwitchBot, Narwal)?",
+  no_device: "Nie znaleziono robota sprzątającego. Czy zainstalowano obsługiwaną integrację (Roborock, Xiaomi, Dreame, Ecovacs, Dyson, iRobot, SwitchBot, Narwal, Valetudo)?",
   unknown_device: "Nie znaleziono robota sprzątającego",
   no_registry: "Ta karta wymaga Home Assistant 2024.8 lub nowszego.",
   // Editor
@@ -95,6 +95,7 @@ export default {
   collapsed: "Sekcje domyślnie zwinięte",
   map_entity: "Encja mapy (opcjonalna, np. kamera Xiaomi Cloud Map Extractor)",
   vector_map: "Mapa Vacuum Map zamiast obrazu (jeśli zainstalowana)",
+  valetudo_map: "Mapa valetudo-map-card zamiast obrazu (jeśli zainstalowana)",
   crop: "Przycięcie mapy (piksele)",
   map_size: "Rozmiar obrazu mapy: {w} × {h} px. Wartości są w pikselach tego obrazu.",
   top: "Góra",

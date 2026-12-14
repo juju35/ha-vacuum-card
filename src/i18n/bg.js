@@ -62,7 +62,7 @@ export default {
   ok: "OK",
   empty: "Празен",
   full: "Пълен",
-  no_device: "Не е намерена робот прахосмукачка. Инсталирана ли е поддържана интеграция (Roborock, Xiaomi, Dreame, Ecovacs, Dyson, iRobot, SwitchBot, Narwal)?",
+  no_device: "Не е намерена робот прахосмукачка. Инсталирана ли е поддържана интеграция (Roborock, Xiaomi, Dreame, Ecovacs, Dyson, iRobot, SwitchBot, Narwal, Valetudo)?",
   unknown_device: "Робот прахосмукачката не е намерена",
   no_registry: "Тази карта изисква Home Assistant 2024.8 или по-нова версия.",
   // Editor
@@ -95,6 +95,7 @@ export default {
   collapsed: "Секции, свити по подразбиране",
   map_entity: "Обект за карта (по избор, напр. камера на Xiaomi Cloud Map Extractor)",
   vector_map: "Карта на Vacuum Map вместо изображението (ако е инсталирана)",
+  valetudo_map: "Карта на valetudo-map-card вместо изображението (ако е инсталирана)",
   crop: "Изрязване на картата (пиксели)",
   map_size: "Размер на изображението на картата: {w} × {h} px. Стойностите са в пиксели на това изображение.",
   top: "Горе",
