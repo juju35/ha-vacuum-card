@@ -9,3 +9,4 @@ export const IMG_LOGO_IROBOT = "__IMG_LOGO_IROBOT__";
 export const IMG_LOGO_SWITCHBOT = "__IMG_LOGO_SWITCHBOT__";
 export const IMG_LOGO_NARWAL = "__IMG_LOGO_NARWAL__";
 export const IMG_LOGO_MATTER = "__IMG_LOGO_MATTER__";
+export const IMG_LOGO_VALETUDO = "__IMG_LOGO_VALETUDO__";

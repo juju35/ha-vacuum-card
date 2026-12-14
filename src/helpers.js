@@ -295,6 +295,19 @@ export const vectorMapOn = (dev, config) =>
 // valetudo-map-card (https://github.com/Hypfer/lovelace-valetudo-map-card) draws the map that Valetudo sends in its
 // MapData camera. It finds that camera by name only: camera.<object id of the vacuum>_map_data.
 export const VALETUDO_MAP = "valetudo-map-card";
+// valetudo-map-card draws its map at a fixed size (its map_scale): zoomed to fit the given box, shrunk only unless
+// `grow` (full screen). Its natural size is read without the zoom, at its content's width.
+export const fitMap = (el, width, height = Infinity, grow = false) => {
+  if (!el?.style || !(width > 0)) return;
+  el.style.zoom = "";
+  el.style.width = "max-content";
+  const w = el.offsetWidth;
+  const h = el.offsetHeight;
+  el.style.width = "";
+  if (!(w > 0) || !(h > 0)) return;
+  const z = Math.min(width / w, height / h, grow ? Infinity : 1);
+  el.style.zoom = z < 0.999 || z > 1.001 ? String(Math.floor(z * 1000) / 1000) : "";
+};
 export const valetudoMapCamera = (vacuum) => `camera.${String(vacuum).split(".")[1]}_map_data`;
 // The map card shown in the map section: Vacuum Map, valetudo-map-card for a Valetudo robot (when its camera exists,
 // unless map_entity is set or valetudo_map is false), or null for the map picture.

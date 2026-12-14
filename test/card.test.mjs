@@ -1861,7 +1861,30 @@ test("Valetudo: an MQTT robot made by Valetudo is found, its model and brand rea
   assert.equal(vc.valetudoModel("Dreame L10S Ultra"), "dreame.vacuum.r2228o");
   assert.equal(vc.valetudoModel("Dreame X99 Hyper"), "Dreame X99 Hyper");
   assert.equal(vc.platformBrand({ platform: "valetudo", model: "Dreame X99 Hyper" }), "dreame");
-  assert.equal(vc.platformBrand({ platform: "valetudo", model: "Mystery M1" }), null);
+  // An unknown brand: the Valetudo mark and its blue, never another brand's logo.
+  assert.equal(vc.platformBrand({ platform: "valetudo", model: "Mystery M1" }), "valetudo");
+  assert.equal(vc.brandFor({ platform: "valetudo", model: "Eureka J15 Ultra" }).name, "Valetudo");
+});
+
+test("Valetudo: its model names read as the model ids it detects, the Xiaomi robots it names after their maker included", () => {
+  const brand = (name) => vc.brandFor({ platform: "valetudo", model: vc.valetudoModel(name) }).name;
+  // Names of Valetudo's robot implementations (« <manufacturer> <model> »), whatever their case.
+  assert.equal(vc.valetudoModel("Dreame X40 Ultra"), "dreame.vacuum.r2416");
+  assert.equal(vc.valetudoModel("dreame l20 ultra"), "dreame.vacuum.r2394j");
+  assert.equal(vc.valetudoModel("Dreame MOVA Z500"), "dreame.vacuum.p2156o");
+  assert.equal(vc.valetudoModel("Dreame D9 Pro+"), "dreame.vacuum.p2187");
+  assert.equal(vc.valetudoModel("Roborock S6 MaxV"), "roborock.vacuum.a10");
+  // Xiaomi robots: Valetudo names them after the company that built them, the logo stays Xiaomi's.
+  assert.equal(vc.valetudoModel("Dreame 1C"), "dreame.vacuum.mc1808");
+  assert.equal(vc.valetudoModel("Roborock V1"), "rockrobo.vacuum.v1");
+  for (const name of ["Dreame 1C", "Dreame X10+", "Roborock V1", "Viomi V8"]) assert.equal(brand(name), "Xiaomi", name);
+  for (const name of ["Dreame X40 Ultra", "Dreame MOVA S20 Ultra", "Dreame W10"]) assert.equal(brand(name), "Dreame", name);
+  // Brands the cards have no logo for: Valetudo's.
+  for (const name of ["Viomi V6", "Eureka J15 Ultra", "MOVA V50"]) assert.equal(brand(name), "Valetudo", name);
+  // The model id brings the picture: a Dreame robot is white, an Ultra has its dock.
+  const svg = (name) => vc.autoSvg({ kind: "robot", platform: "valetudo", model: vc.valetudoModel(name), name: "Robot", dock: {} });
+  assert.equal(svg("Dreame X40 Ultra"), vc.autoSvg({ kind: "robot", platform: "dreame_vacuum", model: "dreame.vacuum.r2416", name: "Robot", dock: {} }));
+  assert.notEqual(svg("Dreame X40 Ultra"), svg("Mystery M1"));
 });
 
 test("Valetudo: its error sensor, told by its attributes, shows the robot's message only while there is an error", () => {

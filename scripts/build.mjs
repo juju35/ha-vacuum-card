@@ -70,7 +70,8 @@ const main = async () => {
     .replace("__IMG_LOGO_IROBOT__", dataUri("irobot.png"))
     .replace("__IMG_LOGO_SWITCHBOT__", dataUri("switchbot.png"))
     .replace("__IMG_LOGO_NARWAL__", dataUri("narwal.png"))
-    .replace("__IMG_LOGO_MATTER__", dataUri("matter.svg"));
+    .replace("__IMG_LOGO_MATTER__", dataUri("matter.svg"))
+    .replace("__IMG_LOGO_VALETUDO__", dataUri("valetudo.svg"));
 
   const target = `${root}dist/vacuum-card.js`;
   mkdirSync(`${root}dist`, { recursive: true });

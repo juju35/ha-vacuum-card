@@ -2,7 +2,7 @@
 // header and the accent color of the buttons, from the logo: [light theme, dark theme]. The light-theme shades are
 // darker so that the tinted buttons keep at least the contrast of the Roborock red (≈ 3.5:1) on a white card;
 // the dark-theme ones are the logo colors.
-import { IMG_LOGO, IMG_LOGO_DREAME, IMG_LOGO_DYSON, IMG_LOGO_ECOVACS, IMG_LOGO_IROBOT, IMG_LOGO_MATTER, IMG_LOGO_MIHOME, IMG_LOGO_NARWAL, IMG_LOGO_SWITCHBOT, IMG_LOGO_XIAOMI } from "./constants.js";
+import { IMG_LOGO, IMG_LOGO_DREAME, IMG_LOGO_DYSON, IMG_LOGO_ECOVACS, IMG_LOGO_IROBOT, IMG_LOGO_MATTER, IMG_LOGO_MIHOME, IMG_LOGO_NARWAL, IMG_LOGO_SWITCHBOT, IMG_LOGO_VALETUDO, IMG_LOGO_XIAOMI } from "./constants.js";
 import { brandOf } from "./models.js";
 
 export const BRANDS = {
@@ -18,6 +18,8 @@ export const BRANDS = {
   narwal: { logo: IMG_LOGO_NARWAL, name: "Narwal", site: "https://www.narwal.com", accent: ["#04788a", "#06a8bf"] },
   // A Matter robot of a manufacturer the cards do not know: the Matter mark and a neutral slate accent.
   matter: { logo: IMG_LOGO_MATTER, name: "Matter", site: "https://csa-iot.org/all-solutions/matter/", accent: ["#475569", "#94a3b8"] },
+  // A Valetudo robot of a brand the cards do not know (Viomi, Eureka…): the Valetudo mark and its blue.
+  valetudo: { logo: IMG_LOGO_VALETUDO, name: "Valetudo", site: "https://valetudo.cloud", accent: ["#0076ff", "#52aeff"] },
 };
 export const brandFor = (dev) => BRANDS[brandOf(dev.model)] || BRANDS[platformBrand(dev)] || BRANDS.roborock;
 // Accent of the device's brand for the current theme, overriding the default red of the shared styles.
@@ -62,10 +64,11 @@ export const MATTER_MANUFACTURERS = [
   [/xiaomi|mijia/i, "xiaomi"],
   [/narwal/i, "narwal"],
 ];
-// Brand of the integration of a device: the one of PLATFORMS, the manufacturer's over Matter ("matter" when unknown).
+// Brand of the integration of a device: the one of PLATFORMS, the manufacturer's over Matter ("matter" when unknown),
+// the one of the model name over Valetudo ("valetudo" when unknown).
 export const platformBrand = (dev) => {
   if (dev.platform === "matter") return MATTER_MANUFACTURERS.find(([re]) => re.test(dev.manufacturer || ""))?.[1] ?? "matter";
-  if (dev.platform === "valetudo") return MATTER_MANUFACTURERS.find(([re]) => re.test(dev.model || ""))?.[1] ?? null;
+  if (dev.platform === "valetudo") return MATTER_MANUFACTURERS.find(([re]) => re.test(dev.model || ""))?.[1] ?? "valetudo";
   return PLATFORMS[dev.platform];
 };
 // Xiaomi Miio translation_key → the Roborock integration's, so the cards read both the same way.

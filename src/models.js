@@ -103,6 +103,28 @@ export const MODEL_NAMES = {
   "dreame.vacuum.p2029": "L10 Pro",
   "dreame.vacuum.r2205": "D10 Plus",
   "dreame.vacuum.r2228o": "L10s Ultra",
+  // Dreame and MOVA robots Valetudo runs on, with the model ids it detects them by (its robot implementations).
+  "dreame.vacuum.p2028a": "Z10 Pro",
+  "dreame.vacuum.p2027": "W10",
+  "dreame.vacuum.r2104": "W10 Pro",
+  "dreame.vacuum.p2187": "D9 Pro",
+  "dreame.vacuum.r2240": "D10s Plus",
+  "dreame.vacuum.r2250": "D10s Pro",
+  "dreame.vacuum.r2216o": "L10s Pro",
+  "dreame.vacuum.r2257o": "L10 Ultra",
+  "dreame.vacuum.r2465a": "X40 Master",
+  "dreame.vacuum.p2156o": "MOVA Z500",
+  ...Object.fromEntries(
+    [
+      [["r2338", "r2338a", "r2338h"], "L10s Pro Ultra Heat"],
+      [["r2394j", "r2394k", "r2394s"], "L20 Ultra"],
+      [["r2492a", "r2492b", "r2492j"], "L40 Ultra"],
+      [["r9316k", "r9316t"], "X30 Ultra"],
+      [["r2416", "r2416a", "r2416c", "r2449a", "r2449k"], "X40 Ultra"],
+      [["r2385", "r2385a"], "MOVA S20 Ultra"],
+      [["r2491", "r2491a"], "MOVA P10 Pro Ultra"],
+    ].flatMap(([ids, name]) => ids.map((id) => [`dreame.vacuum.${id}`, name])),
+  ),
   // X50 Ultra / X50 Ultra Complete: every model id of Tasshack's supported device list (regional variants).
   "dreame.vacuum.r2518": "X50 Ultra (Enhanced Edition)",
   ...Object.fromEntries(
@@ -155,12 +177,32 @@ export const brandOf = (model) => {
   if (isSwitchbotModel(m)) return "switchbot";
   return /^dreame\./.test(m) ? "dreame" : null;
 };
-// Valetudo names a model by its brand and its short name (« Roborock S5 », « Dreame L10S Ultra »): the model id of the
-// table with that name and that brand, so that the picture, the logo and the presets follow it. An unknown model keeps
-// its name (its brand then comes from its first word, see platformBrand).
+// Valetudo names a model « <manufacturer> <model> » (« Roborock S5 », « Dreame L10S Ultra »). Its robot implementations
+// give the model id of each name: the Xiaomi robots built by Dreame are « Dreame 1C », « Dreame X10+ »…, the first
+// Xiaomi robot « Roborock V1 », the MOVA robots « Dreame MOVA Z500 ». Lower-case name → model id.
+export const VALETUDO_MODELS = {
+  "dreame 1c": "dreame.vacuum.mc1808",
+  "dreame 1t": "dreame.vacuum.p2041",
+  "dreame p2148": "dreame.vacuum.p2148o",
+  "dreame p2149": "dreame.vacuum.p2149o",
+  "dreame p2150": "dreame.vacuum.p2150a",
+  "dreame s10+": "dreame.vacuum.r2211o",
+  "dreame x10+": "dreame.vacuum.p2114a",
+  "dreame d9 pro+": "dreame.vacuum.p2187",
+  "roborock v1": "rockrobo.vacuum.v1",
+  "roborock m1s": "roborock.vacuum.m1s",
+  "roborock s6 maxv": "roborock.vacuum.a10",
+  "viomi v7": "viomi.vacuum.v7",
+  "viomi v8": "viomi.vacuum.v8",
+};
+// The model id of a Valetudo model name: the one of VALETUDO_MODELS, else the model id of the table with that name and
+// that brand, so that the picture, the logo and the presets follow it. An unknown model keeps its name (its brand then
+// comes from its first word, see platformBrand).
 export const valetudoModel = (model) => {
   const m = String(model || "").trim();
+  if (Object.hasOwn(VALETUDO_MODELS, m.toLowerCase())) return VALETUDO_MODELS[m.toLowerCase()];
   const brand = MATTER_MANUFACTURERS.find(([re]) => re.test(m))?.[1];
+  // « Dreame MOVA Z500 »: the table names MOVA robots with their sub-brand.
   const short = m.replace(/^\S+\s+/, "").toLowerCase();
   const id = brand && Object.keys(MODEL_NAMES).find((k) => MODEL_NAMES[k].toLowerCase() === short && brandOf(k) === brand);
   return id || m;

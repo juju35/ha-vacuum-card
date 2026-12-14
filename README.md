@@ -22,7 +22,8 @@
   <img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/images/irobot.png" alt="iRobot" width="64">&nbsp;&nbsp;
   <img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/images/switchbot.png" alt="SwitchBot" width="64">&nbsp;&nbsp;
   <img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/images/narwal.png" alt="Narwal" width="64">&nbsp;&nbsp;
-  <img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/images/matter.svg" alt="Matter" width="64">
+  <img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/images/matter.svg" alt="Matter" width="64">&nbsp;&nbsp;
+  <a href="https://valetudo.cloud"><img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/images/valetudo.svg" alt="Valetudo" width="64"></a>
 </p>
 
 Lovelace cards for Home Assistant to monitor and control robot vacuums and wet-dry vacuums from **[Roborock](https://www.roborock.com)**, **Xiaomi / Mijia**, **[Dreame](https://www.dreametech.com)**, **[Ecovacs](https://www.ecovacs.com)**, **[Dyson](https://www.dyson.com)**, **[iRobot](https://www.irobot.com)** (Roomba, Braava), **[SwitchBot](https://www.switch-bot.com)** and **[Narwal](https://www.narwal.com)**, and robots that run **[Valetudo](https://valetudo.cloud)**: status, battery, room, maintenance, statistics and map at a glance, plus room selection (Roborock, Dreame, Xiaomi Miio, Valetudo), routines and dock for Roborock (routines also from the Roomba+ favorites).
@@ -87,7 +88,7 @@ The cards work on top of the integrations you already use — [Roborock](https:/
 | <img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/images/switchbot.png" alt="" width="16"> [SwitchBot Bluetooth](https://www.home-assistant.io/integrations/switchbot/) (core, `switchbot`) | SwitchBot K10+, K10+ Pro, K10+ Pro Combo, K11+, K20+ Pro, S10, S20 (Bluetooth) | Status, battery, controls (start, return to dock) |
 | <img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/images/switchbot.png" alt="" width="16"> [SwitchBot Cloud](https://www.home-assistant.io/integrations/switchbot_cloud/) (core, `switchbot_cloud`) | SwitchBot K10+, K10+ Pro, K10+ Pro Combo, K11+, K11+ Pro, K20+ Pro, S1, S1 Plus, S10, S20, S30 (the K11+ Pro and S30 as soon as the integration lists them) | Status, suction power (quiet / standard / strong / max), controls (start, pause, return to dock) |
 | <img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/images/narwal.png" alt="" width="16"> [Narwal](https://github.com/sjmotew/NarwalIntegration) (custom, `narwal`) | Narwal Flow, Flow 2, Freo Z10 Ultra, Freo Z10 Pro / Turbo, Freo X10 Pro, Freo Z Ultra, Freo 20, Freo 20 Edge, JX | Status, battery, current room and progress, cleaning mode, mopping humidity, error, current clean; station: empty / wash / dry tasks, water tanks, dust bin and bags, detergent, dust bag health |
-| [Valetudo](https://valetudo.cloud) over [MQTT](https://www.home-assistant.io/integrations/mqtt/) (core, `mqtt`) | Robots that run Valetudo (Roborock, Dreame, Viomi…) | Status, battery, error, fan speed, controls, **room selector** (map segments); logo, color and picture from the model; map of [valetudo-map-card](https://github.com/Hypfer/lovelace-valetudo-map-card) (rooms, path, robot), or `map_entity` |
+| <img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/images/valetudo.svg" alt="" width="16"> [Valetudo](https://valetudo.cloud) over [MQTT](https://www.home-assistant.io/integrations/mqtt/) (core, `mqtt`) | Robots that run Valetudo (Roborock, Dreame, Viomi…) | Status, battery, error, fan speed, controls, **room selector** (map segments); logo, color and picture from the model; map of [valetudo-map-card](https://github.com/Hypfer/lovelace-valetudo-map-card) (rooms, path, robot), or `map_entity` |
 | <img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/images/matter.svg" alt="" width="16"> [Matter](https://www.home-assistant.io/integrations/matter/) (core, `matter`) | Any Matter robot vacuum (SwitchBot K11+ Pro, Roborock, Dreame, Ecovacs, iRobot…) | Status, error, cleaning mode, battery when the robot reports one, controls (start, pause, stop, return to dock); logo, color and picture from the manufacturer |
 
 Only robot vacuums and wet-dry vacuums are listed: the other devices of these integrations (fans, purifiers, air conditioners, lamps, mowers, the Roborock Zeo washing machine…) are skipped. Details in [Integrations](#integrations).
@@ -255,11 +256,11 @@ If [valetudo-map-card](https://github.com/Hypfer/lovelace-valetudo-map-card) is 
 ```yaml
 type: custom:vacuum-card
 valetudo_map_options:
-  map_scale: 0.8  # the map is drawn at a fixed size: make it smaller to fit a narrow card
+  map_scale: 2  # a sharper map (larger drawing, zoomed out to the card's width)
   rotate: 90
 ```
 
-valetudo-map-card reads the map from the camera `camera.<vacuum>_map_data`, where `<vacuum>` is the end of the vacuum's entity id (`camera.valetudo_quiethappyotter_map_data` for `vacuum.valetudo_quiethappyotter`). If you renamed this camera, or if it does not exist, the map section shows the map picture instead. The map is drawn at a fixed size: if it is wider than the card, you can scroll it, or set a smaller `map_scale`. It has no full screen view. `valetudo_map: false` brings the map picture back; a `map_entity` is always shown as set. `valetudo_map_options` is YAML only (the visual editor keeps it).
+valetudo-map-card reads the map from the camera `camera.<vacuum>_map_data`, where `<vacuum>` is the end of the vacuum's entity id (`camera.valetudo_quiethappyotter_map_data` for `vacuum.valetudo_quiethappyotter`). If you renamed this camera, or if it does not exist, the map section shows the map picture instead. The map is zoomed out to the width of the card when it is wider (never enlarged), and a click shows it full screen, as large as the screen allows, with its live updates. `valetudo_map: false` brings the map picture back; a `map_entity` is always shown as set. `valetudo_map_options` is YAML only (the visual editor keeps it).
 
 ### Dreame wash map
 
@@ -544,12 +545,13 @@ The brand gives the logo and the color of the buttons, taken from the logo, with
 | <img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/images/switchbot.png" alt="" width="16"> SwitchBot | `#b8292b` | `#e5484d` |
 | <img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/images/narwal.png" alt="" width="16"> Narwal | `#04788a` | `#06a8bf` |
 | <img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/images/matter.svg" alt="" width="16"> Matter (other manufacturers) | `#475569` | `#94a3b8` |
+| <img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/images/valetudo.svg" alt="" width="16"> Valetudo (other brands) | `#0076ff` | `#52aeff` |
 
-The Ecovacs, Dyson and Matter logos are drawn on a white rounded tile, so that they stay visible on a dark card; the iRobot and SwitchBot logos are their green and red rounded tiles. Narwal shows the icon of its integration (a teal robot on a white tile).
+The Ecovacs, Dyson, Matter and Valetudo logos are drawn on a white rounded tile, so that they stay visible on a dark card; the iRobot and SwitchBot logos are their green and red rounded tiles. Narwal shows the icon of its integration (a teal robot on a white tile).
 
 ### Device pictures
 
-The picture is drawn from the device name and the commercial name of its model id (`roborock.vacuum.a72` → Q5 Pro…), for about 130 models compatible with the integrations: Roborock E2 / S4 to S8, Q5 to Q10, the Qrevo range (Edge, Curv 2, S Pro…), Saros 10 / 20, G10 / G30, Dyad and F25; Xiaomi / Mijia Mi Robot Vacuum, 1S, Vacuum-Mop Essential / 1C / P / 2 / 2 Pro+ / 2 Ultra, X10 / X10+ / X20+, S10+, Omni 2, M40…; Dreame F9, D9, Z10 Pro, L10 Pro, D10 Plus, L10s Ultra, X50 Ultra (Complete); Ecovacs DEEBOT N8, OZMO, T8 to T30, X1 / X2 / X5 (Omni, Turbo); Dyson 360 Eye, 360 Heurist, 360 Vis Nav; iRobot Roomba 600 / 900, e5, i3 / i5 / i7, s9, j7 / j9, Combo j7+ / j9+ (with or without Clean Base) and Braava jet m6 — from their SKU, whatever the region (`…020` Europe, `…840` America…); SwitchBot K10+, K10+ Pro (Combo), K11+, K11+ Pro, K20+ Pro, S1, S1 Plus, S10, S20 and S30, from the Bluetooth model or the Cloud device type; Narwal Flow, Flow 2, Freo Z10 Ultra, Freo Z10 Pro / Turbo, Freo X10 Pro, Freo Z Ultra, Freo 20, Freo 20 Edge and JX, from the model the integration reports. A renamed device keeps the right picture. The full list is in [Recognized models](#recognized-models).
+The picture is drawn from the device name and the commercial name of its model id (`roborock.vacuum.a72` → Q5 Pro…), for about 130 models compatible with the integrations: Roborock E2 / S4 to S8, Q5 to Q10, the Qrevo range (Edge, Curv 2, S Pro…), Saros 10 / 20, G10 / G30, Dyad and F25; Xiaomi / Mijia Mi Robot Vacuum, 1S, Vacuum-Mop Essential / 1C / P / 2 / 2 Pro+ / 2 Ultra, X10 / X10+ / X20+, S10+, Omni 2, M40…; Dreame F9, D9 (Pro), Z10 Pro, W10 (Pro), L10 Pro / Ultra, D10 Plus, D10s Plus / Pro, L10s Pro / Ultra / Pro Ultra Heat, L20 / L40 Ultra, X30 / X40 / X50 Ultra, X40 Master, MOVA Z500 / S20 Ultra / P10 Pro Ultra; Ecovacs DEEBOT N8, OZMO, T8 to T30, X1 / X2 / X5 (Omni, Turbo); Dyson 360 Eye, 360 Heurist, 360 Vis Nav; iRobot Roomba 600 / 900, e5, i3 / i5 / i7, s9, j7 / j9, Combo j7+ / j9+ (with or without Clean Base) and Braava jet m6 — from their SKU, whatever the region (`…020` Europe, `…840` America…); SwitchBot K10+, K10+ Pro (Combo), K11+, K11+ Pro, K20+ Pro, S1, S1 Plus, S10, S20 and S30, from the Bluetooth model or the Cloud device type; Narwal Flow, Flow 2, Freo Z10 Ultra, Freo Z10 Pro / Turbo, Freo X10 Pro, Freo Z Ultra, Freo 20, Freo 20 Edge and JX, from the model the integration reports. A renamed device keeps the right picture. The full list is in [Recognized models](#recognized-models).
 
 Saros robots, the E / C1 series and the Mi Vacuum-Mop Essential / 1C have no LiDAR turret; the Q series (Q5…Q10, Qrevo), the Xiaomi, Dreame and Ecovacs robots are white, the other robots (S series…) are dark; the dock is drawn when the integration reports one or the name implies it (Ultra, Plus / +, Qrevo, Saros, Omni, Self-Cleaning, G10 / G30). Wet-dry vacuums (`roborock.wdv.*`, `roborock.wetdryvac.*`) show an upright vacuum, dark for the Dyad series. iRobot robots have their own drawing: Roombas dark (the s9 D-shaped, the j series with its front camera) and in front of their Clean Base for the "+" models, the Braava jet white. SwitchBot robots are white (the K11+ / K11+ Pro black on demand): the K10+ / K20+ in front of their auto-empty tower (the K20+ Pro under its FusionPlatform), the K11+ in front of its compact wooden-lid base, the S10 / S20 / S30 with their roller mop (the S10 with its water station, the S20 in its OmniStation, the S30 in its compact dock).
 
@@ -600,7 +602,7 @@ Home Assistant lets only admin users call `mqtt.publish`, so only they get the V
 - **SwitchBot** (`switchbot`, over Bluetooth): the vacuum (`vacuum` key: status, Start and Return to dock — the integration has no pause) and the battery sensor (by its device class). **SwitchBot Cloud** (`switchbot_cloud`): the vacuum (status, Start, Pause, Return to dock, suction power `quiet` / `standard` / `strong` / `max`); the robot reports no battery to Home Assistant there. No map, no maintenance counters, no statistics (neither integration has them). The K10+ Pro Combo is a robot vacuum (its "Combo" is the handheld vacuum on the dock); the S10 / S20 / S30 mop with their roller.
 - **Narwal** (`narwal`, custom): the vacuum (`vacuum` key: status, fan speed, controls; the current room and the progress from its `current_room` / `progress` attributes while it cleans), the battery sensor (by its device class), the current clean (`cleaning_area`, `cleaning_time`), the cleaning mode (`work_mode`) and mopping humidity (`water`) as tags, and the error (`error` binary sensor, with its error code). Its station is a separate "… Dock" device, attached to its robot like Roborock's: the **Empty bin**, **Wash mop** and **Dry mop** task switches (`empty_dustbin`, `wash_mop`, `dry_mop`), the clean and dirty water tanks (`clean_water_tank`, `sewage_tank`), the dust bin and bags (`dust_box`, `dust_bag`, `station_bag`), the detergent left (`detergent_remaining`) and the dust bag health (`dust_bag_health`, as a maintenance line in percent). No room selection the cards know yet, no maintenance reset.
 - **Matter** (`matter`): the vacuum (`vacuum` key: status, Start, Pause, Stop, Return to dock), the operational state (`operational_state`: stopped, running, paused, error, seeking charger, charging, docked), the operational error (`operational_error`, an alert unless `no_error`), the cleaning mode (`clean_mode` select) and the battery sensor when there is one (by its device class). Only the Matter devices with a vacuum are listed (no light, plug…). The Identify button is not shown as a routine, whatever the integration.
-- **Valetudo** (over `mqtt`): only the MQTT devices whose manufacturer is `Valetudo` are read. The cards show the vacuum (status, fan speed, controls, locate), the battery sensor (by its device class) and the error sensor, found by its attributes (`severity`, `subsystem`): an alert while its severity is not `none`, with the message of the robot. The room selector lists the map segments and cleans them over MQTT, for admin users only (see [Room selection](#room-selection)). Valetudo's map camera is a placeholder picture that holds the map data for map cards, so the cards do not show it as a picture: they show the map of valetudo-map-card when it is installed (see [Valetudo map](#valetudo-map)), or the camera or image set in `map_entity`. Its buttons (locate sound…) are not shown as routines. No maintenance and no statistics yet.
+- **Valetudo** (over `mqtt`): only the MQTT devices whose manufacturer is `Valetudo` are read. The cards show the vacuum (status, fan speed, controls, locate), the battery sensor (by its device class) and the error sensor, found by its attributes (`severity`, `subsystem`): an alert while its severity is not `none`, with the message of the robot. The room selector lists the map segments and cleans them over MQTT, for admin users only (see [Room selection](#room-selection)). Valetudo's map camera is a placeholder picture that holds the map data for map cards, so the cards do not show it as a picture: they show the map of valetudo-map-card when it is installed (see [Valetudo map](#valetudo-map)), or the camera or image set in `map_entity`. Its buttons (locate sound…) are not shown as routines. The model name Valetudo gives (`Roborock S5`, `Dreame X40 Ultra`, `Dreame 1C`…) is read as the model id it detects the robot by, for the logo and the picture; a brand the cards have no logo for (Viomi, Eureka…) shows the Valetudo logo. No maintenance and no statistics yet.
 - Xiaomi Home, Ecovacs, Dyson, iRobot (core, Roomba+ and Braava 240), SwitchBot, Narwal and Matter have no room cleaning the cards know: the Start button starts a full cleaning (no room selector). Roborock and Narwal have the dock section; Roborock has the routine section, as does Roomba+ (its favorites).
 
 Each maintenance line has a reset button when the integration exposes the matching reset button, and asks for confirmation before resetting the counter. The remaining time turns orange under 10 % of the part lifetime (or under 10 h when the lifetime is unknown), and red when it reaches 0; a percentage (Ecovacs, Roborock wet-dry vacuums) turns orange under 10 % and red at 0 %. Bars use the robot lifetimes: main brush 300 h, side brush 200 h, filter 150 h, sensors 30 h.
@@ -708,19 +710,35 @@ Models the cards recognize from the model id the integration reports (drawn pict
 
 </details>
 
-<details><summary>Dreame (9)</summary>
+<details><summary>Dreame (25)</summary>
 
 | Model | Model id |
 |---|---|
 | D9 | `dreame.vacuum.p2009` |
+| D9 Pro | `dreame.vacuum.p2187` |
 | D10 Plus | `dreame.vacuum.r2205` |
+| D10s Plus | `dreame.vacuum.r2240` |
+| D10s Pro | `dreame.vacuum.r2250` |
 | F9 | `dreame.vacuum.p2008` |
 | L10 Pro | `dreame.vacuum.p2029` |
+| L10 Ultra | `dreame.vacuum.r2257o` |
+| L10s Pro | `dreame.vacuum.r2216o` |
+| L10s Pro Ultra Heat | `dreame.vacuum.r2338`, `dreame.vacuum.r2338a`, `dreame.vacuum.r2338h` |
 | L10s Ultra | `dreame.vacuum.r2228o` |
+| L20 Ultra | `dreame.vacuum.r2394j`, `dreame.vacuum.r2394k`, `dreame.vacuum.r2394s` |
+| L40 Ultra | `dreame.vacuum.r2492a`, `dreame.vacuum.r2492b`, `dreame.vacuum.r2492j` |
+| MOVA P10 Pro Ultra | `dreame.vacuum.r2491`, `dreame.vacuum.r2491a` |
+| MOVA S20 Ultra | `dreame.vacuum.r2385`, `dreame.vacuum.r2385a` |
+| MOVA Z500 | `dreame.vacuum.p2156o` |
+| W10 | `dreame.vacuum.p2027` |
+| W10 Pro | `dreame.vacuum.r2104` |
+| X30 Ultra | `dreame.vacuum.r9316k`, `dreame.vacuum.r9316t` |
+| X40 Master | `dreame.vacuum.r2465a` |
+| X40 Ultra | `dreame.vacuum.r2416`, `dreame.vacuum.r2416a`, `dreame.vacuum.r2416c`, `dreame.vacuum.r2449a`, `dreame.vacuum.r2449k` |
 | X50 Ultra | `dreame.vacuum.r24896`, `dreame.vacuum.r24898`, `dreame.vacuum.r2489a`, `dreame.vacuum.r2489b`, `dreame.vacuum.r2489c`, `dreame.vacuum.r2489e`, `dreame.vacuum.r2489f`, `dreame.vacuum.r2489h`, `dreame.vacuum.r2489j`, `dreame.vacuum.r2489k`, `dreame.vacuum.r2489l`, `dreame.vacuum.r2489p`, `dreame.vacuum.r2489q`, `dreame.vacuum.r2489s`, `dreame.vacuum.r2489t`, `dreame.vacuum.r2489u`, `dreame.vacuum.r2489z`, `dreame.vacuum.r9538a`, `dreame.vacuum.r9538b`, `dreame.vacuum.r9538c`, `dreame.vacuum.r9538e`, `dreame.vacuum.r9538h`, `dreame.vacuum.r9538k`, `dreame.vacuum.r9538l`, `dreame.vacuum.r9538t`, `dreame.vacuum.r9538u` |
 | X50 Ultra (Enhanced Edition) | `dreame.vacuum.r2518` |
 | X50 Ultra Complete | `dreame.vacuum.r2532`, `dreame.vacuum.r2532a`, `dreame.vacuum.r2532d`, `dreame.vacuum.r2532h`, `dreame.vacuum.r2532v`, `dreame.vacuum.r2532w`, `dreame.vacuum.r2532z`, `dreame.vacuum.r2538a`, `dreame.vacuum.r2538z`, `dreame.vacuum.r50485`, `dreame.vacuum.r5048a`, `dreame.vacuum.r5048h`, `dreame.vacuum.r9446a`, `dreame.vacuum.r9446b`, `dreame.vacuum.r9446c`, `dreame.vacuum.r9446h`, `dreame.vacuum.r9446j`, `dreame.vacuum.r9446k` |
-| Z10 Pro | `dreame.vacuum.p2028` |
+| Z10 Pro | `dreame.vacuum.p2028`, `dreame.vacuum.p2028a` |
 
 </details>
 

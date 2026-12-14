@@ -3,7 +3,7 @@ import { MODEL_NAMES, activityOf, autoSvg, deviceTypeOf, presetDevice, svgUri } 
 import { PENDING_MS, brandFor, isRoomba } from "./integrations.js";
 import { ICONS } from "./icons.js";
 import { STRINGS } from "./i18n/strings.js";
-import { VALETUDO_MAP, VECTOR_MAP, WASH_SUFFIX, ago, esc, findDevice, hours, intlLocale, isValetudoError, lang, num, pretty, statusClass, svgIcon, t, tankClass, valetudoSensor, valid } from "./helpers.js";
+import { VALETUDO_MAP, VECTOR_MAP, WASH_SUFFIX, ago, esc, findDevice, fitMap, hours, intlLocale, isValetudoError, lang, num, pretty, statusClass, svgIcon, t, tankClass, valetudoSensor, valid } from "./helpers.js";
 import { vcIsNight, vcPlace, vcSceneSvg } from "./banner.js";
 import { BASE_STYLE, DIALOG_STYLE } from "./styles.js";
 import { CONFIRM_GUARD_MS, DATA_IMGS, imgTag, isOutside, morph, watchOutside } from "./dom.js";
@@ -60,6 +60,7 @@ export class VacuumBase extends HTMLElement {
     this._hass = hass;
     // valetudo-map-card loads a new map frame only when it gets hass, as on a dashboard: every update, not each render.
     if (this._vectorMap?.localName === VALETUDO_MAP) this._vectorMap.hass = hass;
+    if (this._zoomCard) this._zoomCard.hass = hass;
     const deps = this._deps();
     const prev = this._lastDeps;
     if (deps && prev && deps.length === prev.length && deps.every((d, i) => d === prev[i])) return;
@@ -132,6 +133,8 @@ export class VacuumBase extends HTMLElement {
 
   disconnectedCallback() {
     clearInterval(this._tick);
+    this._mapFit?.disconnect();
+    this._mapFitFor = null;
     this._tick = null;
     this._outside?.off();
     this._pressing = false;
@@ -300,6 +303,29 @@ export class VacuumBase extends HTMLElement {
     }
     this._vectorMap.hass = this._hass;
     if (slot) slot.replaceWith(this._vectorMap);
+    if (tag === VALETUDO_MAP) this._watchMapFit();
+  }
+
+  // valetudo-map-card fits the width of the map section: refitted when the card's width or the drawn map changes (a
+  // new map, a new map_scale). The zoom only changes when the size does, so the observer settles.
+  _watchMapFit() {
+    const el = this._vectorMap;
+    if (typeof ResizeObserver === "undefined" || !el?.parentElement) return;
+    const fit = () => {
+      const box = el.parentElement;
+      if (!box) return;
+      const cs = getComputedStyle(box);
+      fitMap(el, box.clientWidth - Number.parseFloat(cs.paddingLeft) - Number.parseFloat(cs.paddingRight));
+    };
+    if (this._mapFitFor !== el || this._mapFitBox !== el.parentElement) {
+      this._mapFit?.disconnect();
+      this._mapFit = new ResizeObserver(() => fit());
+      this._mapFit.observe(el);
+      this._mapFit.observe(el.parentElement);
+      this._mapFitFor = el;
+      this._mapFitBox = el.parentElement;
+    }
+    fit();
   }
 
   _vectorMapConfig(entity, tag) {
@@ -512,7 +538,7 @@ export class VacuumBase extends HTMLElement {
       this._mapView = el.dataset.view;
       return this._update();
     }
-    if (action === "zoom_vector") return this._vectorMap?.openFullscreen?.();
+    if (action === "zoom_vector") return this._vectorMap?.localName === VALETUDO_MAP ? this._zoomMapCard?.(entity) : this._vectorMap?.openFullscreen?.();
     if (action === "zoom") return this._toggleZoom(ev);
     if (action === "toggle_section") {
       const key = el.dataset.section;

@@ -111,14 +111,30 @@ test("a Valetudo robot gets valetudo-map-card when it is installed and its map c
   defineValetudoMap();
   const html = renderValetudo({});
   assert.match(html, /data-vector-map="vacuum\.buanderie" data-map-card="valetudo-map-card"/);
-  // No full screen: valetudo-map-card has none.
-  assert.doesNotMatch(html, /zoom_vector/);
+  // Enlarged on click, as Vacuum Map is (a full-screen copy, see _zoomMapCard).
+  assert.match(html, /class="map vector valetudo clickable"[^>]*data-action="zoom_vector"/);
   assert.doesNotMatch(renderValetudo({}, hass), /data-map-card/, "no camera with the name it reads");
   assert.doesNotMatch(renderValetudo({ valetudo_map: false }), /data-map-card/);
   assert.doesNotMatch(renderValetudo({ map_entity: "camera.buanderie_carte" }), /data-map-card/);
   // Vacuum Map does not take a Valetudo robot.
   vc.window.customElements.define("vacuum-map-card", class {});
   assert.doesNotMatch(renderValetudo({}), /data-map-card="vacuum-map-card"/);
+});
+
+test("valetudo-map-card is zoomed to the width it gets, enlarged only in full screen", () => {
+  // An element whose natural size is 560 × 300 (its width at max-content), as valetudo-map-card draws its map.
+  const el = { style: {}, get offsetWidth() { return this.style.width === "max-content" ? 560 : 400; }, offsetHeight: 300 };
+  vc.fitMap(el, 420);
+  assert.equal(el.style.zoom, "0.75");
+  assert.equal(el.style.width, "");
+  vc.fitMap(el, 800);
+  assert.equal(el.style.zoom, "", "never enlarged in the card");
+  vc.fitMap(el, 1120, 900, true);
+  assert.equal(el.style.zoom, "2", "full screen: as large as the screen allows");
+  vc.fitMap(el, 1120, 450, true);
+  assert.equal(el.style.zoom, "1.5", "and as high");
+  vc.fitMap(el, 0);
+  assert.equal(el.style.zoom, "1.5", "no box yet: left as it is");
 });
 
 test("valetudo-map-card shows only its map, with the object id of the vacuum and valetudo_map_options", () => {

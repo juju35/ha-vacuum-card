@@ -3,7 +3,7 @@
 // ---------------------------------------------------------------------------
 import { DEFAULT_COLLAPSED, accentStyle } from "./integrations.js";
 import { ICONS } from "./icons.js";
-import { CONSUMABLES, VALETUDO_MAP, DREAME_DOCK_TILES, NARWAL_DOCK_FLAGS, TIME_UNITS, WASH_SUFFIX, areaUnitOf, dreameDockClass, esc, findDevice, fmtHours, fmtNum, historyKey, hours, lastHistoryUrl, mapIds, num, resolve, statusClass, svgIcon, tankClass, valid, embeddedMap, withQuery } from "./helpers.js";
+import { CONSUMABLES, VALETUDO_MAP, DREAME_DOCK_TILES, NARWAL_DOCK_FLAGS, TIME_UNITS, WASH_SUFFIX, areaUnitOf, dreameDockClass, esc, findDevice, fitMap, fmtHours, fmtNum, historyKey, hours, lastHistoryUrl, mapIds, num, resolve, statusClass, svgIcon, tankClass, valid, embeddedMap, withQuery } from "./helpers.js";
 import { BANNER_STYLE } from "./banner.js";
 import { BASE_STYLE } from "./styles.js";
 import { ZOOM_KEY } from "./actions.js";
@@ -63,8 +63,8 @@ export const FULL_STYLE = `
   .map .crop { overflow: hidden; border-radius: 10px; }
   .map { cursor: zoom-in; }
   .map.vector { border-radius: 10px; padding: 6px; background: var(--secondary-background-color, rgba(127,127,127,.08)); }
-  /* valetudo-map-card: its own card drawn flat inside this one; a map wider than the card scrolls (no full screen). */
-  .map.valetudo { cursor: auto; overflow-x: auto; --ha-card-background: transparent; --ha-card-box-shadow: none; --ha-card-border-width: 0; }
+  /* valetudo-map-card: its own card drawn flat inside this one, zoomed to the width of the section (see fitMap). */
+  .map.valetudo { overflow: hidden; --ha-card-background: transparent; --ha-card-box-shadow: none; --ha-card-border-width: 0; }
   .dock-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
   .dock-actions .btn { flex: 1 1 auto; }
   .dock-actions .btn.running { border-color: color-mix(in srgb, var(--vc-active) 60%, transparent); color: color-mix(in srgb, var(--vc-active) 40%, var(--primary-text-color)); }
@@ -545,8 +545,7 @@ export class VacuumCard extends VacuumBase {
     const card = embeddedMap(dev, this._config, this._hass?.states);
     if (card) {
       const slot = `<div data-vector-map="${esc(dev.vacuum)}" data-map-card="${card}"></div>`;
-      if (card === VALETUDO_MAP) return `<div class="map vector valetudo">${slot}</div>`;
-      const attrs = `class="map vector clickable" role="button" tabindex="0" data-action="zoom_vector" data-entity="${esc(dev.vacuum)}" title="${esc(this._t("map"))}"`;
+      const attrs = `class="map vector${card === VALETUDO_MAP ? " valetudo" : ""} clickable" role="button" tabindex="0" data-action="zoom_vector" data-entity="${esc(dev.vacuum)}" title="${esc(this._t("map"))}"`;
       return `<div ${attrs}>${slot}</div>`;
     }
     const maps = mapIds(dev, this._config).map((id) => this._s(id)).filter((s) => s?.attributes?.entity_picture);
@@ -618,9 +617,8 @@ export class VacuumCard extends VacuumBase {
     return { ratio: `${w} / ${h}`, w, h, img: `width:${pct(size.w)};max-width:none;margin-left:-${pct(l)};margin-top:-${pct(t)};display:block` };
   }
 
-  // Enlarged map, appended to the document body so that it is not clipped or offset by the card
-  // (themes with blur or transforms). Closes on click or Escape. A modal dialog for screen readers: it takes the
-  // focus and gives it back on close. Its picture gets the new map frames like the card's (see _syncMaps).
+  // Enlarged map: the camera / image picture, sized to its frame (and crop). Its picture gets the new map frames like the
+  // card's (see _syncMaps).
   _zoomMap(id) {
     // A frozen map (keep_last_map) is enlarged as shown in the card, not with the integration's current picture.
     const url = (this._mapFrozen && this._mapNodes?.get(id)?.getAttribute("src")) || this._mapUrl(id);
@@ -628,14 +626,7 @@ export class VacuumCard extends VacuumBase {
     const size = this._mapSizes?.[id];
     const crop = this._mapCrop(id);
     const ratio = crop ? crop.w / crop.h : size ? size.w / size.h : 16 / 9;
-    const overlay = document.createElement("div");
-    overlay.setAttribute("role", "dialog");
-    overlay.setAttribute("aria-modal", "true");
     const label = this._t(id.endsWith(WASH_SUFFIX) ? "map_wash" : "map");
-    overlay.setAttribute("aria-label", label);
-    overlay.tabIndex = -1;
-    overlay.style.cssText =
-      "position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.82);cursor:zoom-out;padding:16px;box-sizing:border-box";
     const box = document.createElement("div");
     box.style.cssText = `width:min(96vw, calc(92vh * ${ratio}));aspect-ratio:${ratio};overflow:hidden;border-radius:12px;box-shadow:0 8px 32px rgba(0,0,0,.5)`;
     const img = document.createElement("img");
@@ -644,6 +635,46 @@ export class VacuumCard extends VacuumBase {
     img.alt = label;
     img.style.cssText = crop ? crop.img : "width:100%;height:100%;object-fit:contain;display:block";
     box.appendChild(img);
+    this._openZoom(label, box, () => {
+      this._zoomImg = null;
+      this._mapNext?.delete(ZOOM_KEY);
+    });
+    this._zoomImg = img;
+  }
+
+  // Enlarged valetudo-map-card: a copy of the card's, zoomed to fit the screen, that gets every hass update (set hass).
+  _zoomMapCard(entity) {
+    const card = document.createElement(VALETUDO_MAP);
+    card.style.display = "block";
+    card.setConfig(this._vectorMapConfig(entity || this._vectorEntity, VALETUDO_MAP));
+    card.hass = this._hass;
+    const box = document.createElement("div");
+    box.style.cssText =
+      "max-width:96vw;max-height:92vh;overflow:hidden;box-sizing:border-box;padding:8px;border-radius:12px;box-shadow:0 8px 32px rgba(0,0,0,.5);" +
+      "background:var(--card-background-color,#fff);--ha-card-background:transparent;--ha-card-box-shadow:none;--ha-card-border-width:0";
+    box.appendChild(card);
+    const fit = () => fitMap(card, window.innerWidth * 0.96 - 16, window.innerHeight * 0.92 - 16, true);
+    const watch = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(fit);
+    this._openZoom(this._t("map"), box, () => {
+      watch?.disconnect();
+      this._zoomCard = null;
+    });
+    this._zoomCard = card;
+    watch?.observe(card);
+    fit();
+  }
+
+  // Full-screen dialog holding `box`, appended to the document body so that it is not clipped or offset by the card
+  // (themes with blur or transforms). Closes on click or Escape (then `onClose`). A modal dialog for screen readers: it
+  // takes the focus and gives it back on close. One at a time: a new one closes the previous one.
+  _openZoom(label, box, onClose) {
+    const overlay = document.createElement("div");
+    overlay.setAttribute("role", "dialog");
+    overlay.setAttribute("aria-modal", "true");
+    overlay.setAttribute("aria-label", label);
+    overlay.tabIndex = -1;
+    overlay.style.cssText =
+      "position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.82);cursor:zoom-out;padding:16px;box-sizing:border-box";
     overlay.appendChild(box);
     // The element that had the focus (the map button, in the card's shadow root), focused again on close.
     const opener = this._closeZoom ? this._zoomOpener : this.shadowRoot.activeElement || document.activeElement;
@@ -654,14 +685,12 @@ export class VacuumCard extends VacuumBase {
       if (this._closeZoom === close) {
         this._closeZoom = null;
         this._zoomOverlay = null;
-        this._zoomImg = null;
-        this._mapNext?.delete(ZOOM_KEY);
+        onClose();
         if (this.isConnected) opener?.focus?.({ preventScroll: true });
       }
     };
     this._closeZoom = close;
     this._zoomOverlay = overlay;
-    this._zoomImg = img;
     this._zoomOpener = opener;
     // Tab stays on the dialog (nothing in it to move to); Escape closes it.
     const onKey = (ev) => {

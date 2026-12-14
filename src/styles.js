@@ -84,6 +84,8 @@ export const BASE_STYLE = `
   .room.all.on { color: var(--vc-accent-text); }
   /* Dreame: live map / wash map of the last job, above the map. */
   .map-box { display: flex; flex-direction: column; gap: 8px; }
+  /* valetudo-map-card is an inline element: a block, so that it can be measured and zoomed (see fitMap). */
+  .map.valetudo > valetudo-map-card { display: block; }
   .map-views { display: flex; flex-wrap: wrap; gap: 6px; }
   .map-views .room { font-size: 12px; padding: 4px 10px; }
   .map-views.pending { visibility: hidden; }
