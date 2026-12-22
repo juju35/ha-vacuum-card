@@ -4,7 +4,7 @@ import { PENDING_MS, brandFor, isRoomba } from "./integrations.js";
 import { ICONS } from "./icons.js";
 import { STRINGS } from "./i18n/strings.js";
 import { VALETUDO_MAP, VECTOR_MAP, WASH_SUFFIX, ago, esc, findDevice, fitMap, hours, intlLocale, isValetudoError, lang, num, pretty, statusClass, svgIcon, t, tankClass, valetudoSensor, valid } from "./helpers.js";
-import { vcIsNight, vcPlace, vcSceneSvg } from "./banner.js";
+import { fitScene, vcIsNight, vcPlace, vcSceneSvg, vcSignSvg } from "./banner.js";
 import { BASE_STYLE, DIALOG_STYLE } from "./styles.js";
 import { CONFIRM_GUARD_MS, DATA_IMGS, imgTag, isOutside, morph, watchOutside } from "./dom.js";
 import { FOCUS_SELECTOR, ROOM_ADAPTERS, ROOM_PASSES, VACUUM_ACTIONS, VACUUM_FEATURES, ZOOM_KEY, focusKey, roomItems, sortRooms } from "./actions.js";
@@ -277,6 +277,7 @@ export class VacuumBase extends HTMLElement {
       }
       if (cut || out) t.classList.replace("below", "dotonly");
     }
+    fitScene(this.shadowRoot, ".htext :is(.name, .line2, .chip)", 0.4);
   }
 
   // The map card element (vacuum-map-card or valetudo-map-card) outlives the renders, as the map pictures do: moved back
@@ -782,6 +783,7 @@ export class VacuumBase extends HTMLElement {
     const night = vcIsNight(this._hass, c);
     const pic = this._picture(dev, status);
     const zoom = this._zoomButton();
+    const error = (status && statusClass(status.state) === "crit") || !!this._error(dev) || !!this._dockProblem(dev);
     const art = pic ? `<div class="vc-dev" style="${vcPlace(pic)}">${this._pictureBlock(dev, status, pic)}</div>` : "";
     // The status pill right after the title (on its own line under the subtitle when it does not fit there), in
     // the colour of the header icon.
@@ -792,8 +794,8 @@ export class VacuumBase extends HTMLElement {
       : "";
     return `
       <div class="banner${night ? " night" : ""}">
-        <div class="vc-scene">${vcSceneSvg(night)}${art}</div>
         <div class="vc-ground" aria-hidden="true"></div>
+        <div class="vc-scene">${vcSceneSvg(night, { out: status?.state === "cleaning", error })}${art}${error && art ? vcSignSvg() : ""}</div>
         <div class="htext">
           ${c.show_logo !== false ? this._logo(dev, this._iconState(dev, status)) : ""}
           <div class="titles">
