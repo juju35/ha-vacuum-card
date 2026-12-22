@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.27.0 - 2026-12-22
+
+### Features
+- The living room of the illustrated header is redrawn, day and night: a window, a sofa with its cat, a floor lamp lit at night and a soft light behind the vacuum, which is drawn larger.
+- The vacuum keeps its own picture and animations; it now cleans around a rug, and an error turns the light red with a warning sign.
+- The picture fades in right of the text, whatever the length of the title and the width of the card.
+
 ## 2.26.0 - 2026-12-14
 
 ### Features
