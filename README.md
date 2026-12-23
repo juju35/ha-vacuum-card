@@ -22,13 +22,14 @@
   <img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/images/irobot.png" alt="iRobot" width="64">&nbsp;&nbsp;
   <img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/images/switchbot.png" alt="SwitchBot" width="64">&nbsp;&nbsp;
   <img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/images/narwal.png" alt="Narwal" width="64">&nbsp;&nbsp;
+  <img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/images/eufy.png" alt="Eufy" width="64">&nbsp;&nbsp;
   <img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/images/matter.svg" alt="Matter" width="64">&nbsp;&nbsp;
   <a href="https://valetudo.cloud"><img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/images/valetudo.svg" alt="Valetudo" width="64"></a>
 </p>
 
-Lovelace cards for Home Assistant to monitor and control robot vacuums and wet-dry vacuums from **[Roborock](https://www.roborock.com)**, **Xiaomi / Mijia**, **[Dreame](https://www.dreametech.com)**, **[Ecovacs](https://www.ecovacs.com)**, **[Dyson](https://www.dyson.com)**, **[iRobot](https://www.irobot.com)** (Roomba, Braava), **[SwitchBot](https://www.switch-bot.com)** and **[Narwal](https://www.narwal.com)**, and robots that run **[Valetudo](https://valetudo.cloud)**: status, battery, room, maintenance, statistics and map at a glance, plus room selection (Roborock, Dreame, Xiaomi Miio, Valetudo), routines and dock for Roborock (routines also from the Roomba+ favorites).
+Lovelace cards for Home Assistant to monitor and control robot vacuums and wet-dry vacuums from **[Roborock](https://www.roborock.com)**, **Xiaomi / Mijia**, **[Dreame](https://www.dreametech.com)**, **[Ecovacs](https://www.ecovacs.com)**, **[Dyson](https://www.dyson.com)**, **[iRobot](https://www.irobot.com)** (Roomba, Braava), **[SwitchBot](https://www.switch-bot.com)**, **[Narwal](https://www.narwal.com)** and **[Eufy](https://www.eufy.com)**, and robots that run **[Valetudo](https://valetudo.cloud)**: status, battery, room, maintenance, statistics and map at a glance, plus room selection (Roborock, Dreame, Eufy, Xiaomi Miio, Valetudo), routines and dock for Roborock (routines also from the Roomba+ favorites).
 
-The cards work on top of the integrations you already use — [Roborock](https://www.home-assistant.io/integrations/roborock/), [Xiaomi Miio](https://www.home-assistant.io/integrations/xiaomi_miio/), [Xiaomi Home](https://github.com/XiaoMi/ha_xiaomi_home), [Dreame Vacuum](https://github.com/Tasshack/dreame-vacuum), [Ecovacs](https://www.home-assistant.io/integrations/ecovacs/), [Dyson](https://github.com/libdyson-wg/ha-dyson), [iRobot Roomba and Braava](https://www.home-assistant.io/integrations/roomba/), [Roomba+](https://github.com/johnnyh1975/ha_roomba_plus), [iRobot Braava 240 BLE](https://github.com/mtheli/braava_240_ble), [SwitchBot Bluetooth](https://www.home-assistant.io/integrations/switchbot/), [SwitchBot Cloud](https://www.home-assistant.io/integrations/switchbot_cloud/), [Narwal](https://github.com/sjmotew/NarwalIntegration), [Matter](https://www.home-assistant.io/integrations/matter/) and [Valetudo](https://valetudo.cloud) (over [MQTT](https://www.home-assistant.io/integrations/mqtt/)). Entities are **discovered automatically** from the Home Assistant registries: you don't pick them one by one, and it works whatever your Home Assistant language or entity ids. The logo, the button color and the drawn picture follow the brand and the model of each robot.
+The cards work on top of the integrations you already use — [Roborock](https://www.home-assistant.io/integrations/roborock/), [Xiaomi Miio](https://www.home-assistant.io/integrations/xiaomi_miio/), [Xiaomi Home](https://github.com/XiaoMi/ha_xiaomi_home), [Dreame Vacuum](https://github.com/Tasshack/dreame-vacuum), [Ecovacs](https://www.home-assistant.io/integrations/ecovacs/), [Dyson](https://github.com/libdyson-wg/ha-dyson), [iRobot Roomba and Braava](https://www.home-assistant.io/integrations/roomba/), [Roomba+](https://github.com/johnnyh1975/ha_roomba_plus), [iRobot Braava 240 BLE](https://github.com/mtheli/braava_240_ble), [SwitchBot Bluetooth](https://www.home-assistant.io/integrations/switchbot/), [SwitchBot Cloud](https://www.home-assistant.io/integrations/switchbot_cloud/), [Narwal](https://github.com/sjmotew/NarwalIntegration), [Eufy Robovac MQTT](https://github.com/jeppesens/eufy-clean), [Matter](https://www.home-assistant.io/integrations/matter/) and [Valetudo](https://valetudo.cloud) (over [MQTT](https://www.home-assistant.io/integrations/mqtt/)). Entities are **discovered automatically** from the Home Assistant registries: you don't pick them one by one, and it works whatever your Home Assistant language or entity ids. The logo, the button color and the drawn picture follow the brand and the model of each robot.
 
 [![Open your Home Assistant instance and open a repository inside the Marketplace.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=juju35&repository=ha-vacuum-card&category=plugin)
 
@@ -47,13 +48,17 @@ The cards work on top of the integrations you already use — [Roborock](https:/
 | <img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/screenshots/card-switchbot.png" alt="switchbot card" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/screenshots/card-narwal.png" alt="narwal card" width="400"> |
 | <img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/screenshots/mini-card-switchbot-light.png" alt="switchbot mini card" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/screenshots/mini-card-narwal-light.png" alt="narwal mini card" width="400"> |
 
+| <img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/images/eufy.png" alt="" width="20"> Eufy | |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/screenshots/card-eufy.png" alt="eufy card" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/screenshots/mini-card-eufy.png" alt="eufy mini card" width="400"> |
+
 ## Features
 
 - Two cards: a full **Vacuum Card** (`custom:vacuum-card`) and a compact **Vacuum Mini Card** (`custom:vacuum-mini-card`)
 - Robot vacuums and wet-dry vacuums, several devices supported, Roborock dock merged with its robot
-- Drawn device picture that follows the model (about 130 Roborock, Xiaomi / Mijia, Dreame, Ecovacs, Dyson, iRobot, SwitchBot and Narwal models recognized, see [Recognized models](#recognized-models) from their model id, even when the device was renamed), animated by what the robot is doing, white or dark (`color`), or your own picture
+- Drawn device picture that follows the model (about 180 Roborock, Xiaomi / Mijia, Dreame, Ecovacs, Dyson, iRobot, SwitchBot, Narwal and Eufy models recognized, see [Recognized models](#recognized-models) from their model id, even when the device was renamed), animated by what the robot is doing, white or dark (`color`), or your own picture
 - Illustrated header (90 px, the card and the mini card): the title and the status on the wall of a living room (a window, a sofa and its cat, a lamp lit at night), the device's own picture drawn big at the right (with its dock or Clean Base, every model with a base at the same size), standing on a parquet strip, animated by what it does — on its rug while it cleans, a warning sign on an error; night version with a dark Home Assistant theme, or forced with `illustration_theme`, `illustration: false` for the classic header
-- Header icon of the kind of device (robot vacuum, mopping robot or wet-dry vacuum) with the brand logo (Roborock, Xiaomi, Mi Home, Dreame, Ecovacs, Dyson, iRobot, SwitchBot or Narwal) as a badge, opening the brand's site, and buttons in the brand's color, readable in the light and dark themes
+- Header icon of the kind of device (robot vacuum, mopping robot or wet-dry vacuum) with the brand logo (Roborock, Xiaomi, Mi Home, Dreame, Ecovacs, Dyson, iRobot, SwitchBot, Narwal or Eufy) as a badge, opening the brand's site, and buttons in the brand's color, readable in the light and dark themes
 - The header icon takes the color of the device state, the worst of the robot status, the water tanks and the consumables: red on an error, offline, an empty clean water tank, a full dirty water tank, an empty cleaning fluid tank or a worn-out consumable; orange when paused, a water tank is at 25 % or less or a consumable is nearly due; blue (the Home Assistant vacuum state color when the theme sets one) while the device runs (cleaning, returning, washing, drying, emptying); neutral grey at rest (docked, charging, idle) or without a status
 - Battery (sensor, or the vacuum's attribute when the integration has no sensor), status, current room, cleaning progress and errors
 - Cleaning settings: mode, suction power, mop intensity and route
@@ -88,6 +93,7 @@ The cards work on top of the integrations you already use — [Roborock](https:/
 | <img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/images/switchbot.png" alt="" width="16"> [SwitchBot Bluetooth](https://www.home-assistant.io/integrations/switchbot/) (core, `switchbot`) | SwitchBot K10+, K10+ Pro, K10+ Pro Combo, K11+, K20+ Pro, S10, S20 (Bluetooth) | Status, battery, controls (start, return to dock) |
 | <img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/images/switchbot.png" alt="" width="16"> [SwitchBot Cloud](https://www.home-assistant.io/integrations/switchbot_cloud/) (core, `switchbot_cloud`) | SwitchBot K10+, K10+ Pro, K10+ Pro Combo, K11+, K11+ Pro, K20+ Pro, S1, S1 Plus, S10, S20, S30 (the K11+ Pro and S30 as soon as the integration lists them) | Status, suction power (quiet / standard / strong / max), controls (start, pause, return to dock) |
 | <img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/images/narwal.png" alt="" width="16"> [Narwal](https://github.com/sjmotew/NarwalIntegration) (custom, `narwal`) | Narwal Flow, Flow 2, Freo Z10 Ultra, Freo Z10 Pro / Turbo, Freo X10 Pro, Freo Z Ultra, Freo 20, Freo 20 Edge, JX | Status, battery, current room and progress, cleaning mode, mopping humidity, error, current clean; station: empty / wash / dry tasks, water tanks, dust bin and bags, detergent, dust bag health |
+| <img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/images/eufy.png" alt="" width="16"> [Eufy Robovac MQTT](https://github.com/jeppesens/eufy-clean) (custom, `robovac_mqtt`) | RoboVac 11C / 11S, 15C MAX, 25C, 30C (MAX), 35C, G10 to G50 (Hybrid, Verge, +, SES), L60, L70, LR20 / LR30 / LR35, X8 (Pro, SES), X9 Pro, X10 Pro Omni, C10, Omni C20, C28, E25, E28, E35, S1, S1 Pro and S2 | Status, battery, current room, error, cleaning mode, mop water, current clean, **room selector**, map, maintenance with resets, statistics; station: empty / wash / dry buttons, status, clean and dirty water, on the models that have one |
 | <img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/images/valetudo.svg" alt="" width="16"> [Valetudo](https://valetudo.cloud) over [MQTT](https://www.home-assistant.io/integrations/mqtt/) (core, `mqtt`) | Robots that run Valetudo (Roborock, Dreame, Viomi…) | Status, battery, error, fan speed, controls, **room selector** (map segments); logo, color and picture from the model; map of [valetudo-map-card](https://github.com/Hypfer/lovelace-valetudo-map-card) (rooms, path, robot), or `map_entity` |
 | <img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/images/matter.svg" alt="" width="16"> [Matter](https://www.home-assistant.io/integrations/matter/) (core, `matter`) | Any Matter robot vacuum (SwitchBot K11+ Pro, Roborock, Dreame, Ecovacs, iRobot…) | Status, error, cleaning mode, battery when the robot reports one, controls (start, pause, stop, return to dock); logo, color and picture from the manufacturer |
 
@@ -512,6 +518,19 @@ Drawn Narwal models — white robots with the teal ring of the brand around thei
 
 <p align="center"><img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/images/models-narwal.svg" alt="Narwal device pictures" width="980"></p>
 
+### <img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/images/eufy.png" alt="" width="24"> Eufy
+
+Eufy Omni E25 renamed « Sunroom robot », set up with the [Eufy Robovac MQTT](https://github.com/jeppesens/eufy-clean) integration (`robovac_mqtt`, [#143](https://github.com/juju35/ha-vacuum-card/issues/143)): status, battery, cleaning mode and mop water, its station — what it is doing, the clean and dirty water, the empty, wash and dry buttons — and the maintenance with its resets; the mini card while it cleans the kitchen, its roller mop turning:
+
+| | Vacuum Card | Vacuum Mini Card |
+|---|---|---|
+| Light | <img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/screenshots/card-eufy.png" alt="card eufy" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/screenshots/mini-card-eufy.png" alt="mini card eufy" width="400"> |
+| Dark | <img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/screenshots/card-eufy-dark.png" alt="card eufy dark" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/screenshots/mini-card-eufy-dark.png" alt="mini card eufy dark" width="400"> |
+
+Every Eufy model of the integration is drawn, black by default (`color: white` for a white one): the slim RoboVac 11S and C series under their glass lid, the G series, the LR, L and X series with their LiDAR turret (the X8 with its two turbines), the squared S1 / S1 Pro / S2; the Hybrid models with their mopping cloth, the X9 Pro, X10 Pro Omni and C20 with two round pads, the C28, E and S series with their HydroJet roller. Each stands in front of its own station: the auto-empty tower of the + and SES, the low bin of the L60 SES and C10, the X9 Pro's wash station, and the all-in-one stations of the Omni models (the E28's with its portable deep cleaner on top):
+
+<p align="center"><img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/images/models-eufy.svg" alt="Eufy device pictures" width="980"></p>
+
 ### Valetudo
 
 Roborock S5 that runs Valetudo, renamed « Utility room robot », set up over MQTT: status, battery and fan speed, with the Roborock logo and picture of its model:
@@ -529,7 +548,7 @@ States and errors are shown with the card's own translations when available, oth
 
 ### Brands
 
-The brand comes from the model id of the device: `roborock.*` → Roborock, the Mi / Xiaomi / Mijia robots (`rockrobo.vacuum.v1`, `roborock.vacuum.m1s`, `xiaomi.*`, `mijia.*`, `ijai.*` and the Mi models built by Dreame or Viomi) → Xiaomi, other `dreame.*` → Dreame, `DEEBOT …` → Ecovacs, Dyson product types (`N223`, `276`, `277`) → Dyson, iRobot SKUs (`R980020`, `i755020`, `j755840`, `m611020`…) → iRobot, SwitchBot models (`K10+ Pro Vacuum` over Bluetooth, `Robot Vacuum Cleaner S10` from the Cloud…) → SwitchBot. A model of another brand gets the brand of its integration: Mi Home for Xiaomi Miio, Xiaomi for Xiaomi Home, Dreame for Dreame Vacuum, Ecovacs for Ecovacs, Dyson for Dyson, iRobot for iRobot, Roomba+ and Braava 240 BLE, SwitchBot for SwitchBot and SwitchBot Cloud, Narwal for Narwal. Over Matter, a protocol rather than a brand, the brand is the device's manufacturer (SwitchBot / Woan Technology, Roborock, Dreame, Ecovacs, iRobot, Dyson, Xiaomi, Narwal); another manufacturer gets the Matter mark and a neutral accent. Valetudo is a firmware, not a brand: its model name (`Roborock S5`, `Dreame L10S Ultra`) is matched to the model id of the same name (`roborock.vacuum.s5`), and a model the cards do not know gets the brand of the first word of its name. A Q5 Pro set up with Xiaomi Miio therefore shows the Roborock logo, an X10+ (built by Dreame, sold by Xiaomi) the Xiaomi one.
+The brand comes from the model id of the device: `roborock.*` → Roborock, the Mi / Xiaomi / Mijia robots (`rockrobo.vacuum.v1`, `roborock.vacuum.m1s`, `xiaomi.*`, `mijia.*`, `ijai.*` and the Mi models built by Dreame or Viomi) → Xiaomi, other `dreame.*` → Dreame, `DEEBOT …` → Ecovacs, Dyson product types (`N223`, `276`, `277`) → Dyson, iRobot SKUs (`R980020`, `i755020`, `j755840`, `m611020`…) → iRobot, SwitchBot models (`K10+ Pro Vacuum` over Bluetooth, `Robot Vacuum Cleaner S10` from the Cloud…) → SwitchBot, Eufy product codes (`T2351`, `T2080A`…) → Eufy. A model of another brand gets the brand of its integration: Mi Home for Xiaomi Miio, Xiaomi for Xiaomi Home, Dreame for Dreame Vacuum, Ecovacs for Ecovacs, Dyson for Dyson, iRobot for iRobot, Roomba+ and Braava 240 BLE, SwitchBot for SwitchBot and SwitchBot Cloud, Narwal for Narwal, Eufy for Eufy Robovac MQTT. Over Matter, a protocol rather than a brand, the brand is the device's manufacturer (SwitchBot / Woan Technology, Roborock, Dreame, Ecovacs, iRobot, Dyson, Xiaomi, Narwal, Eufy); another manufacturer gets the Matter mark and a neutral accent. Valetudo is a firmware, not a brand: its model name (`Roborock S5`, `Dreame L10S Ultra`) is matched to the model id of the same name (`roborock.vacuum.s5`), and a model the cards do not know gets the brand of the first word of its name. A Q5 Pro set up with Xiaomi Miio therefore shows the Roborock logo, an X10+ (built by Dreame, sold by Xiaomi) the Xiaomi one.
 
 The brand gives the logo and the color of the buttons, taken from the logo, with a darker shade in the light theme so that they stay readable on a white card:
 
@@ -544,14 +563,15 @@ The brand gives the logo and the color of the buttons, taken from the logo, with
 | <img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/images/irobot.png" alt="" width="16"> iRobot | `#4a8209` | `#64a70b` |
 | <img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/images/switchbot.png" alt="" width="16"> SwitchBot | `#b8292b` | `#e5484d` |
 | <img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/images/narwal.png" alt="" width="16"> Narwal | `#04788a` | `#06a8bf` |
+| <img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/images/eufy.png" alt="" width="16"> Eufy | `#005d8e` | `#2f9fd6` |
 | <img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/images/matter.svg" alt="" width="16"> Matter (other manufacturers) | `#475569` | `#94a3b8` |
 | <img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/images/valetudo.svg" alt="" width="16"> Valetudo (other brands) | `#0076ff` | `#52aeff` |
 
-The Ecovacs, Dyson, Matter and Valetudo logos are drawn on a white rounded tile, so that they stay visible on a dark card; the iRobot and SwitchBot logos are their green and red rounded tiles. Narwal shows the icon of its integration (a teal robot on a white tile).
+The Ecovacs, Dyson, Eufy, Matter and Valetudo logos are drawn on a white rounded tile, so that they stay visible on a dark card; the iRobot and SwitchBot logos are their green and red rounded tiles. Narwal shows the icon of its integration (a teal robot on a white tile).
 
 ### Device pictures
 
-The picture is drawn from the device name and the commercial name of its model id (`roborock.vacuum.a72` → Q5 Pro…), for about 130 models compatible with the integrations: Roborock E2 / S4 to S8, Q5 to Q10, the Qrevo range (Edge, Curv 2, S Pro…), Saros 10 / 20, G10 / G30, Dyad and F25; Xiaomi / Mijia Mi Robot Vacuum, 1S, Vacuum-Mop Essential / 1C / P / 2 / 2 Pro+ / 2 Ultra, X10 / X10+ / X20+, S10+, Omni 2, M40…; Dreame F9, D9 (Pro), Z10 Pro, W10 (Pro), L10 Pro / Ultra, D10 Plus, D10s Plus / Pro, L10s Pro / Ultra / Pro Ultra Heat, L20 / L40 Ultra, X30 / X40 / X50 Ultra, X40 Master, MOVA Z500 / S20 Ultra / P10 Pro Ultra; Ecovacs DEEBOT N8, OZMO, T8 to T30, X1 / X2 / X5 (Omni, Turbo); Dyson 360 Eye, 360 Heurist, 360 Vis Nav; iRobot Roomba 600 / 900, e5, i3 / i5 / i7, s9, j7 / j9, Combo j7+ / j9+ (with or without Clean Base) and Braava jet m6 — from their SKU, whatever the region (`…020` Europe, `…840` America…); SwitchBot K10+, K10+ Pro (Combo), K11+, K11+ Pro, K20+ Pro, S1, S1 Plus, S10, S20 and S30, from the Bluetooth model or the Cloud device type; Narwal Flow, Flow 2, Freo Z10 Ultra, Freo Z10 Pro / Turbo, Freo X10 Pro, Freo Z Ultra, Freo 20, Freo 20 Edge and JX, from the model the integration reports. A renamed device keeps the right picture. The full list is in [Recognized models](#recognized-models).
+The picture is drawn from the device name and the commercial name of its model id (`roborock.vacuum.a72` → Q5 Pro…), for about 180 models compatible with the integrations: Roborock E2 / S4 to S8, Q5 to Q10, the Qrevo range (Edge, Curv 2, S Pro…), Saros 10 / 20, G10 / G30, Dyad and F25; Xiaomi / Mijia Mi Robot Vacuum, 1S, Vacuum-Mop Essential / 1C / P / 2 / 2 Pro+ / 2 Ultra, X10 / X10+ / X20+, S10+, Omni 2, M40…; Dreame F9, D9 (Pro), Z10 Pro, W10 (Pro), L10 Pro / Ultra, D10 Plus, D10s Plus / Pro, L10s Pro / Ultra / Pro Ultra Heat, L20 / L40 Ultra, X30 / X40 / X50 Ultra, X40 Master, MOVA Z500 / S20 Ultra / P10 Pro Ultra; Ecovacs DEEBOT N8, OZMO, T8 to T30, X1 / X2 / X5 (Omni, Turbo); Dyson 360 Eye, 360 Heurist, 360 Vis Nav; iRobot Roomba 600 / 900, e5, i3 / i5 / i7, s9, j7 / j9, Combo j7+ / j9+ (with or without Clean Base) and Braava jet m6 — from their SKU, whatever the region (`…020` Europe, `…840` America…); SwitchBot K10+, K10+ Pro (Combo), K11+, K11+ Pro, K20+ Pro, S1, S1 Plus, S10, S20 and S30, from the Bluetooth model or the Cloud device type; Narwal Flow, Flow 2, Freo Z10 Ultra, Freo Z10 Pro / Turbo, Freo X10 Pro, Freo Z Ultra, Freo 20, Freo 20 Edge and JX, from the model the integration reports; Eufy RoboVac 11C / 11S, 15C MAX, 25C, 30C (MAX), 35C, G10 to G50 (Hybrid, Verge, +, SES), L60, L70, LR20 / LR30 / LR35, X8 (Pro, SES), X9 Pro, X10 Pro Omni, C10, Omni C20, C28, E25, E28, E35, S1, S1 Pro and S2, from their product code. A renamed device keeps the right picture. The full list is in [Recognized models](#recognized-models).
 
 Saros robots, the E / C1 series and the Mi Vacuum-Mop Essential / 1C have no LiDAR turret; the Q series (Q5…Q10, Qrevo), the Xiaomi, Dreame and Ecovacs robots are white, the other robots (S series…) are dark; the dock is drawn when the integration reports one or the name implies it (Ultra, Plus / +, Qrevo, Saros, Omni, Self-Cleaning, G10 / G30). Wet-dry vacuums (`roborock.wdv.*`, `roborock.wetdryvac.*`) show an upright vacuum, dark for the Dyad series. iRobot robots have their own drawing: Roombas dark (the s9 D-shaped, the j series with its front camera) and in front of their Clean Base for the "+" models, the Braava jet white. SwitchBot robots are white (the K11+ / K11+ Pro black on demand): the K10+ / K20+ in front of their auto-empty tower (the K20+ Pro under its FusionPlatform), the K11+ in front of its compact wooden-lid base, the S10 / S20 / S30 with their roller mop (the S10 with its water station, the S20 in its OmniStation, the S30 in its compact dock).
 
@@ -603,7 +623,8 @@ Home Assistant lets only admin users call `mqtt.publish`, so only they get the V
 - **Narwal** (`narwal`, custom): the vacuum (`vacuum` key: status, fan speed, controls; the current room and the progress from its `current_room` / `progress` attributes while it cleans), the battery sensor (by its device class), the current clean (`cleaning_area`, `cleaning_time`), the cleaning mode (`work_mode`) and mopping humidity (`water`) as tags, and the error (`error` binary sensor, with its error code). Its station is a separate "… Dock" device, attached to its robot like Roborock's: the **Empty bin**, **Wash mop** and **Dry mop** task switches (`empty_dustbin`, `wash_mop`, `dry_mop`), the clean and dirty water tanks (`clean_water_tank`, `sewage_tank`), the dust bin and bags (`dust_box`, `dust_bag`, `station_bag`), the detergent left (`detergent_remaining`) and the dust bag health (`dust_bag_health`, as a maintenance line in percent). No room selection the cards know yet, no maintenance reset.
 - **Matter** (`matter`): the vacuum (`vacuum` key: status, Start, Pause, Stop, Return to dock), the operational state (`operational_state`: stopped, running, paused, error, seeking charger, charging, docked), the operational error (`operational_error`, an alert unless `no_error`), the cleaning mode (`clean_mode` select) and the battery sensor when there is one (by its device class). Only the Matter devices with a vacuum are listed (no light, plug…). The Identify button is not shown as a routine, whatever the integration.
 - **Valetudo** (over `mqtt`): only the MQTT devices whose manufacturer is `Valetudo` are read. The cards show the vacuum (status, fan speed, controls, locate), the battery sensor (by its device class) and the error sensor, found by its attributes (`severity`, `subsystem`): an alert while its severity is not `none`, with the message of the robot. The room selector lists the map segments and cleans them over MQTT, for admin users only (see [Room selection](#room-selection)). Valetudo's map camera is a placeholder picture that holds the map data for map cards, so the cards do not show it as a picture: they show the map of valetudo-map-card when it is installed (see [Valetudo map](#valetudo-map)), or the camera or image set in `map_entity`. Its buttons (locate sound…) are not shown as routines. The model name Valetudo gives (`Roborock S5`, `Dreame X40 Ultra`, `Dreame 1C`…) is read as the model id it detects the robot by, for the logo and the picture; a brand the cards have no logo for (Viomi, Eureka…) shows the Valetudo logo. No maintenance and no statistics yet.
-- Xiaomi Home, Ecovacs, Dyson, iRobot (core, Roomba+ and Braava 240), SwitchBot, Narwal and Matter have no room cleaning the cards know: the Start button starts a full cleaning (no room selector). Roborock and Narwal have the dock section; Roborock has the routine section, as does Roomba+ (its favorites).
+- **Eufy** (`robovac_mqtt`, custom): its entities have no translation key, they are found by their English name in the registry, or by the end of their entity id once renamed (`…_rolling_brush_remaining`): keep that end if you rename an entity id. The vacuum (status, fan speed, controls), the battery, the current room, the current clean, the cleaning mode and the mop water as tags, the error message, the map camera (not the live video one), the totals, and the time left before each part is replaced or cleaned, against the full life the integration gives, with its reset button. Room selection from the `segments` of the vacuum (`room_clean` command). The station's status, water levels and **Empty bin**, **Wash mop** and **Dry mop** buttons (dry again to stop) show only on the models whose station does it: the integration gives them to every robot. A model the cards do not know shows everything it reports.
+- Xiaomi Home, Ecovacs, Dyson, iRobot (core, Roomba+ and Braava 240), SwitchBot, Narwal and Matter have no room cleaning the cards know: the Start button starts a full cleaning (no room selector). Roborock, Narwal and Eufy have the dock section; Roborock has the routine section, as does Roomba+ (its favorites).
 
 Each maintenance line has a reset button when the integration exposes the matching reset button, and asks for confirmation before resetting the counter. The remaining time turns orange under 10 % of the part lifetime (or under 10 h when the lifetime is unknown), and red when it reaches 0; a percentage (Ecovacs, Roborock wet-dry vacuums) turns orange under 10 % and red at 0 %. Bars use the robot lifetimes: main brush 300 h, side brush 200 h, filter 150 h, sensors 30 h.
 
@@ -836,6 +857,59 @@ Models the cards recognize from the model id the integration reports (drawn pict
 | Freo Z10 Pro / Turbo | `freo z10 pro / turbo` |
 | Freo Z10 Ultra | `freo z10 ultra` |
 | JX | `jx` |
+
+</details>
+
+<details><summary>Eufy (46)</summary>
+
+| Model | Model id |
+|---|---|
+| Auto-Empty C10 | `t2292` |
+| Omni C20 | `t2280` |
+| Omni C28 | `t211a` |
+| Omni E25 | `t2353` |
+| Omni E28 | `t2352` |
+| Omni E35 | `t210m` |
+| Omni S1 | `t2080` |
+| Omni S1 Pro | `t2080a` |
+| Omni S2 | `t2081` |
+| RoboVac 11C | `t2103` |
+| RoboVac 11S | `t2119` |
+| RoboVac 15C MAX | `t2120`, `t2128` |
+| RoboVac 25C | `t2123`, `t2132` |
+| RoboVac 30C | `t2118` |
+| RoboVac 30C MAX | `t2130` |
+| RoboVac 35C | `t1250`, `t2117` |
+| RoboVac G10 Hybrid | `t2150` |
+| RoboVac G20 | `t2257` |
+| RoboVac G20 Hybrid | `t2258` |
+| RoboVac G30 | `t2250`, `t2251` |
+| RoboVac G30 Hybrid | `t2253` |
+| RoboVac G30 Verge | `t2252` |
+| RoboVac G30+ SES | `t2272` |
+| RoboVac G32 | `t2259` |
+| RoboVac G35 | `t2254` |
+| RoboVac G35+ | `t2270` |
+| RoboVac G40 | `t2255` |
+| RoboVac G40 Hybrid | `t2256` |
+| RoboVac G40 Hybrid+ | `t2273` |
+| RoboVac G50 | `t2210` |
+| RoboVac L60 | `t2267` |
+| RoboVac L60 Hybrid | `t2268` |
+| RoboVac L60 Hybrid SES | `t2278` |
+| RoboVac L60 SES | `t2277` |
+| RoboVac L70 Hybrid | `t2190` |
+| RoboVac LR20 | `t2192` |
+| RoboVac LR30 Hybrid | `t2193` |
+| RoboVac LR30 Hybrid+ | `t2181` |
+| RoboVac LR35 Hybrid | `t2194` |
+| RoboVac LR35 Hybrid+ | `t2182` |
+| RoboVac X8 | `t2262` |
+| RoboVac X8 Hybrid | `t2261` |
+| RoboVac X8 Pro | `t2266` |
+| RoboVac X8 Pro SES | `t2276` |
+| X9 Pro | `t2320` |
+| X10 Pro Omni | `t2351` |
 
 </details>
 <!-- models:end -->

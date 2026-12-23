@@ -1,7 +1,8 @@
 // Consumables: [translation_key, label, icon, lifetime in hours for the robot ("pct" when the sensor is a percentage),
 //               translation_key of the integration's reset button]
 import { DREAME_DOCK_KEYS, KEY_MAPS, PLATFORMS, VALETUDO_SKIPPED, roombaPlusKey, roombaPlusMapRank, valetudoPlatform } from "./integrations.js";
-import { valetudoModel } from "./models.js";
+import { MODEL_NAMES, valetudoModel } from "./models.js";
+import { eufyKey, eufyLook, eufyModel, eufyTrim } from "./eufy.js";
 import { ICONS } from "./icons.js";
 import { STRINGS } from "./i18n/strings.js";
 
@@ -12,7 +13,7 @@ export const CONSUMABLES = [
   ["side_brush_time_left", "side_brush", ICONS.brush, 200, "reset_side_brush_consumable"],
   ["filter_time_left", "filter", ICONS.filter, 150, "reset_air_filter_consumable"],
   ["sensor_time_left", "sensors", ICONS.sensor, 30, "reset_sensor_consumable"],
-  ["mop_life_time_left", "mop", ICONS.water, null],
+  ["mop_life_time_left", "mop", ICONS.water, null, "reset_mop_consumable"],
   ["brush_remaining", "roller", ICONS.brush, null],
   ["main_brush_life", "main_brush", ICONS.brush, "pct", "reset_main_brush_consumable"],
   ["side_brush_life", "side_brush", ICONS.brush, "pct", "reset_side_brush_consumable"],
@@ -23,6 +24,8 @@ export const CONSUMABLES = [
   ["cleaning_brush_time_left", "cleaning_brush", ICONS.brush, null, "reset_dock_cleaning_brush_consumable"],
   // Roomba+: the Clean Base bag, hours left
   ["dust_bag_time_left", "dust_bag", ICONS.bin, null, "reset_dust_bag_consumable"],
+  // Eufy: the station's cleaning tray, hours before its next cleaning
+  ["cleaning_tray_time_left", "cleaning_tray", ICONS.brush, null, "reset_cleaning_tray_consumable"],
   // Narwal: health of the station's dust bag, in percent
   ["dust_bag_life", "dust_bag", ICONS.bin, "pct"],
 ];
@@ -202,6 +205,16 @@ export const resolve = (hass) => {
     if (platform === "valetudo" && VALETUDO_SKIPPED.includes(domain)) continue;
     const item = byDevice.get(e.device_id) || { platform, entities: {}, extra: {} };
     let key = e.platform === "roomba_plus" ? roombaPlusKey(e.entity_id, e.translation_key) : KEY_MAPS[e.platform]?.[e.translation_key] || e.translation_key;
+    // Eufy: no translation keys; an entity the cards do not read is left out (its Start / Pause buttons are no routines).
+    if (e.platform === "robovac_mqtt") {
+      key = eufyKey(e);
+      if (!key) continue;
+      if (key.startsWith("dock:")) {
+        (item.dock ||= {})[key.slice(5)] ??= e.entity_id;
+        byDevice.set(e.device_id, item);
+        continue;
+      }
+    }
     if (e.platform === "dreame_vacuum" && domain === "button" && DREAME_DOCK_KEYS.includes(`${key}_button`)) key = `${key}_button`;
     if (key && key !== "map") {
       if (!(key in item.entities)) item.entities[key] = e.entity_id;
@@ -232,18 +245,20 @@ export const resolve = (hass) => {
       const kind = vacuum?.startsWith("vacuum.") ? "robot" : /\.(wdv|wetdryvac)\./.test(d.model || "") ? "wetdry" : "other";
       // Vacuums only: no washing machine (Roborock Zeo), fan, purifier or air conditioner.
       if (kind === "other") continue;
+      const model = item.platform === "valetudo" ? valetudoModel(d.model) : item.platform === "robovac_mqtt" ? eufyModel(d.model) : d.model;
+      if (item.platform === "robovac_mqtt") eufyTrim(item.entities, (item.dock ||= {}), eufyLook(MODEL_NAMES[model]));
       devices.push({
         id,
         name: devName(d),
         rawName: d.name,
-        model: item.platform === "valetudo" ? valetudoModel(d.model) : d.model,
+        model,
         manufacturer: d.manufacturer,
         platform: item.platform,
         kind,
         vacuum,
         entities: item.entities,
         extra: item.extra,
-        dock: item.platform === "dreame_vacuum" ? dreameDock(item.entities) : {},
+        dock: item.platform === "dreame_vacuum" ? dreameDock(item.entities) : item.dock || {},
       });
     }
   }

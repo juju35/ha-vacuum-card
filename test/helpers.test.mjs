@@ -174,7 +174,7 @@ test("every language has exactly the English keys and placeholders, and no empty
 
 test("Serbian: the Cyrillic and Latin blocks keep to their script", () => {
   // Brand names, Home Assistant, units and placeholders stay in Latin letters in the Cyrillic block.
-  const latin = (s) => String(s).replace(/\{\w+\}|Home Assistant|Roborock|Xiaomi Cloud Map Extractor|Vacuum Map|valetudo-map-card|Xiaomi|Dreame|Ecovacs|Dyson|iRobot|SwitchBot|Narwal|Valetudo|SmartPlan|px/g, "");
+  const latin = (s) => String(s).replace(/\{\w+\}|Home Assistant|Roborock|Xiaomi Cloud Map Extractor|Vacuum Map|valetudo-map-card|Xiaomi|Dreame|Ecovacs|Dyson|iRobot|SwitchBot|Narwal|Eufy|Valetudo|SmartPlan|px/g, "");
   for (const [k, v] of Object.entries(vc.STRINGS.sr)) assert.doesNotMatch(latin(v), /[A-Za-z]/, `Latin letter in sr.${k}`);
   for (const [k, v] of Object.entries(vc.STRINGS["sr-Latn"])) assert.doesNotMatch(v, /[\u0400-\u04FF]/, `Cyrillic letter in sr-Latn.${k}`);
 });
@@ -436,4 +436,63 @@ test("Narwal: every model of the integration gets its own drawing, robot and sta
   assert.equal(modelBrand("flow 2"), "narwal");
   assert.equal(vc.brandOf("Flow 2"), null);
   assert.ok(MODEL_PRESETS.some((p) => p.label === "Narwal Freo 20 Edge"));
+});
+
+test("Eufy: every model has its drawing: body, mop and station (#143)", () => {
+  const { autoSvg, eufySvg, eufyLook, eufyModel, eufyPicture, modelBrand, deviceTypeOf, EUFY_MODELS, MODEL_PRESETS } = vc;
+  const look = (name) => JSON.parse(JSON.stringify(eufyLook(name)));
+  for (const [id, name] of Object.entries(EUFY_MODELS)) {
+    assert.ok(eufyLook(name), name);
+    assert.equal(modelBrand(id), "eufy");
+    assert.equal(autoSvg({ kind: "robot", model: id, dock: {} }), eufySvg(eufyLook(name)), name);
+    assert.doesNotMatch(eufyPicture(name), /NaN|undefined/);
+    assert.ok(MODEL_PRESETS.some((p) => p.label === `Eufy ${name}`), name);
+  }
+  assert.deepEqual(look("RoboVac 11S"), { body: "glass", mop: null, base: null, ring: null });
+  assert.deepEqual(look("RoboVac 30C MAX"), { body: "glass", mop: null, base: null, ring: "max" });
+  assert.deepEqual(look("RoboVac G40 Hybrid+"), { body: "gyro", mop: "cloth", base: "tower", ring: null });
+  assert.deepEqual(look("RoboVac L60 SES"), { body: "lidar", mop: null, base: "bin", ring: null });
+  assert.deepEqual(look("RoboVac X8 Pro SES"), { body: "twin", mop: null, base: "tower", ring: null });
+  assert.deepEqual(look("Auto-Empty C10"), { body: "flat", mop: null, base: "bin", ring: null });
+  assert.deepEqual(look("X9 Pro"), { body: "lidar", mop: "pads", base: "wash", ring: null });
+  assert.deepEqual(look("X10 Pro Omni"), { body: "lidar", mop: "pads", base: "omni_x10", ring: null });
+  assert.deepEqual(look("Omni S1 Pro"), { body: "square", mop: "roller", base: "omni_s", ring: null });
+  assert.equal(eufyLook("Kitchen robot"), null);
+  // A full product code, a model of no table.
+  assert.equal(eufyModel("T2352V11"), "t2352");
+  assert.equal(eufyModel("T2080A"), "t2080a");
+  assert.equal(eufyModel("T9999"), "T9999");
+  assert.match(autoSvg({ kind: "robot", model: "T9999", platform: "robovac_mqtt", name: "New one", dock: {} }), /^<svg/);
+  // The name of a robot of no table counts when it reads like a product, not once renamed.
+  const unknown = (name) => ({ kind: "robot", model: "T9999", platform: "robovac_mqtt", name, entities: { mop_intensity: "x" }, dock: {} });
+  assert.equal(autoSvg(unknown("eufy Omni C28")), eufyPicture("Omni C28"));
+  assert.equal(autoSvg(unknown("Robot C3")), autoSvg(unknown("Upstairs")));
+  assert.equal(deviceTypeOf(unknown("Robot C3")), "robot_mop", "what it reports");
+  // Animations: what the robot and its station do; a robot without a mop only vacuums.
+  assert.match(eufyPicture("Omni E25", "mop"), /class="roll"/);
+  assert.match(eufyPicture("X10 Pro Omni", "vacmop"), /<g class="spin"><ellipse/);
+  assert.doesNotMatch(eufyPicture("RoboVac L60", "vacmop"), /class="wet"/);
+  assert.match(eufyPicture("Omni C28", "washing"), /class="bub/);
+  assert.match(eufyPicture("X9 Pro", "drying"), /class="heat/);
+  assert.match(eufyPicture("Auto-Empty C10", "emptying"), /class="evac/);
+  assert.match(eufyPicture("Omni S2", "returning"), /class="home"/);
+  assert.notEqual(eufyPicture("Omni E25", null, true), eufyPicture("Omni E25"));
+  assert.equal(deviceTypeOf({ kind: "robot", model: "t2267", platform: "robovac_mqtt", entities: { mop_intensity: "x" }, dock: {} }), "robot_vacuum");
+  assert.equal(deviceTypeOf({ kind: "robot", model: "t2353", platform: "robovac_mqtt", entities: {}, dock: {} }), "robot_mop");
+});
+
+test("Eufy: entities found by their name, else by the end of their id (#143)", () => {
+  const key = (entity_id, name) => vc.eufyKey({ entity_id, name });
+  assert.equal(key("vacuum.attic"), "_vacuum");
+  assert.equal(key("sensor.attic_total_cleaning_time"), "total_cleaning_time");
+  assert.equal(key("sensor.attic_cleaning_time"), "cleaning_time");
+  assert.equal(key("sensor.attic_clean_water_level"), "dock:eufy_clean_level");
+  assert.equal(key("sensor.attic_water_level"), "dock:eufy_clean_percent");
+  assert.equal(key("select.attic_water_level"), "mop_intensity");
+  assert.equal(key("sensor.brosse", "Rolling Brush Remaining"), "main_brush_time_left");
+  assert.equal(key("button.attic_stop_dry_mop"), "dock:eufy_stop_drying_button");
+  assert.equal(key("button.attic_dry_mop"), "dock:manual_drying_button");
+  assert.equal(key("button.attic_start_cleaning"), null);
+  assert.equal(key("camera.attic_camera"), null);
+  assert.equal(key("camera.attic_map"), "map");
 });

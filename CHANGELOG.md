@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.28.0 - 2026-12-23
+
+### Features
+- **Eufy** (#143): robots of the [Eufy Robovac MQTT](https://github.com/jeppesens/eufy-clean) integration (`robovac_mqtt`) are found and read — status (washing, drying, emptying the bin and charging included), battery, current room, current clean, cleaning mode, mop water, error, map, totals, and each maintenance part against its full life, with its reset button — with the Eufy logo and its blue. The room selector lists the rooms of the current map. The station shows what it is doing, its clean and dirty water, and **Empty bin**, **Wash mop** and **Dry mop** buttons, on the models whose station does it.
+- **Eufy pictures**: a drawing for all 46 models, from the RoboVac 11S to the Omni S2 — slim, LiDAR, twin-turbine or squared body, mopping cloth, round pads or HydroJet roller — each in front of its own station, animated while it cleans, returns, or while its station washes, dries or empties the bin. The models are in the `image` presets and the README model list.
+- Eufy robots over Matter get the Eufy logo and color.
+
 ## 2.27.0 - 2026-12-22
 
 ### Features

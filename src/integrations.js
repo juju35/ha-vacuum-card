@@ -2,7 +2,7 @@
 // header and the accent color of the buttons, from the logo: [light theme, dark theme]. The light-theme shades are
 // darker so that the tinted buttons keep at least the contrast of the Roborock red (≈ 3.5:1) on a white card;
 // the dark-theme ones are the logo colors.
-import { IMG_LOGO, IMG_LOGO_DREAME, IMG_LOGO_DYSON, IMG_LOGO_ECOVACS, IMG_LOGO_IROBOT, IMG_LOGO_MATTER, IMG_LOGO_MIHOME, IMG_LOGO_NARWAL, IMG_LOGO_SWITCHBOT, IMG_LOGO_VALETUDO, IMG_LOGO_XIAOMI } from "./constants.js";
+import { IMG_LOGO, IMG_LOGO_DREAME, IMG_LOGO_DYSON, IMG_LOGO_ECOVACS, IMG_LOGO_EUFY, IMG_LOGO_IROBOT, IMG_LOGO_MATTER, IMG_LOGO_MIHOME, IMG_LOGO_NARWAL, IMG_LOGO_SWITCHBOT, IMG_LOGO_VALETUDO, IMG_LOGO_XIAOMI } from "./constants.js";
 import { brandOf } from "./models.js";
 
 export const BRANDS = {
@@ -16,6 +16,8 @@ export const BRANDS = {
   switchbot: { logo: IMG_LOGO_SWITCHBOT, name: "SwitchBot", site: "https://www.switch-bot.com", accent: ["#b8292b", "#e5484d"] },
   // Narwal (sjmotew/NarwalIntegration): the integration's icon, its teal for the accent.
   narwal: { logo: IMG_LOGO_NARWAL, name: "Narwal", site: "https://www.narwal.com", accent: ["#04788a", "#06a8bf"] },
+  // Eufy (jeppesens/eufy-clean): the blue of its logo, on a white tile.
+  eufy: { logo: IMG_LOGO_EUFY, name: "Eufy", site: "https://www.eufy.com", accent: ["#005d8e", "#2f9fd6"] },
   // A Matter robot of a manufacturer the cards do not know: the Matter mark and a neutral slate accent.
   matter: { logo: IMG_LOGO_MATTER, name: "Matter", site: "https://csa-iot.org/all-solutions/matter/", accent: ["#475569", "#94a3b8"] },
   // A Valetudo robot of a brand the cards do not know (Viomi, Eureka…): the Valetudo mark and its blue.
@@ -38,6 +40,7 @@ export const PLATFORMS = {
   switchbot: "switchbot",
   switchbot_cloud: "switchbot",
   narwal: "narwal",
+  robovac_mqtt: "eufy",
   // Matter is a protocol, not a brand: the brand comes from the device's manufacturer (platformBrand).
   matter: null,
   // Valetudo (https://valetudo.cloud), over MQTT: a firmware, not a brand. The brand comes from its model name
@@ -63,6 +66,7 @@ export const MATTER_MANUFACTURERS = [
   [/dyson/i, "dyson"],
   [/xiaomi|mijia/i, "xiaomi"],
   [/narwal/i, "narwal"],
+  [/eufy|anker/i, "eufy"],
 ];
 // Brand of the integration of a device: the one of PLATFORMS, the manufacturer's over Matter ("matter" when unknown),
 // the one of the model name over Valetudo ("valetudo" when unknown).
