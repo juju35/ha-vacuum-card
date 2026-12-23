@@ -3,7 +3,7 @@
 ## 2.28.1 - 2026-12-23
 
 ### Fixes
-- Eufy: with Vacuum Map 1.13.0 or later, a robot without a map (older RoboVacs, robots followed through Tuya's cloud) gets no empty map section. The live map is shown for the robots whose integration has a map camera.
+- Eufy and Ecovacs: with Vacuum Map 1.13.0 (Eufy) or 1.14.0 (Ecovacs) or later, a robot without a map gets no empty map section. The live map is shown for the robots whose integration has a map camera (Eufy) or a map image (Ecovacs).
 
 ## 2.28.0 - 2026-12-23
 

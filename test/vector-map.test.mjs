@@ -107,6 +107,14 @@ test("a Eufy robot gets the Vacuum Map only when its integration has a map camer
   assert.equal(vc.vectorMapOn(eufy(vacuum, ["camera.eufy_camera", "Camera"]), {}), false);
 });
 
+test("an Ecovacs robot gets the Vacuum Map only with a map image", () => {
+  defineVectorMap();
+  vc.window.customElements.get("vacuum-map-card").platforms = ["ecovacs", "narwal"];
+  assert.equal(vc.vectorMapOn({ platform: "ecovacs", extra: { image: ["image.deebot_map"] } }, {}), true);
+  assert.equal(vc.vectorMapOn({ platform: "ecovacs", extra: {} }, {}), false);
+  assert.equal(vc.vectorMapOn({ platform: "narwal", extra: {} }, {}), true);
+});
+
 // valetudo-map-card: the map section of a Valetudo robot. It reads the map of camera.<object id>_map_data.
 const valetudoHass = {
   ...hass,
