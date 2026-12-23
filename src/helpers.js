@@ -305,8 +305,11 @@ export const VECTOR_MAP = "vacuum-map-card";
 // older Vacuum Map does not take the place of a map it cannot draw.
 export const vectorMapPlatform = (platform) =>
   platform === "roborock" || !!customElements.get?.(VECTOR_MAP)?.platforms?.includes?.(platform);
+// Some robots have no map (older RoboVacs, Eufy robots followed through Tuya's cloud, some DEEBOTs): their integration
+// then gives no map entity, and there is nothing to draw.
+const MAP_ENTITY = { robovac_mqtt: "camera", ecovacs: "image" };
 export const vectorMapOn = (dev, config) =>
-  vectorMapPlatform(dev.platform) && !config.map_entity && config.vector_map !== false && !!customElements.get?.(VECTOR_MAP);
+  vectorMapPlatform(dev.platform) && (!MAP_ENTITY[dev.platform] || !!dev.extra?.[MAP_ENTITY[dev.platform]]?.length) && !config.map_entity && config.vector_map !== false && !!customElements.get?.(VECTOR_MAP);
 // valetudo-map-card (https://github.com/Hypfer/lovelace-valetudo-map-card) draws the map that Valetudo sends in its
 // MapData camera. It finds that camera by name only: camera.<object id of the vacuum>_map_data.
 export const VALETUDO_MAP = "valetudo-map-card";
