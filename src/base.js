@@ -1,3 +1,4 @@
+import { eufyErrorText, eufyStatus } from "./eufy.js";
 import { IMAGES, colorOf } from "./illustrations.js";
 import { MODEL_NAMES, activityOf, autoSvg, deviceTypeOf, presetDevice, svgUri } from "./models.js";
 import { PENDING_MS, brandFor, isRoomba } from "./integrations.js";
@@ -640,6 +641,9 @@ export class VacuumBase extends HTMLElement {
     const irobot =
       isRoomba(dev) && vac && { "Emptying Bin": "emptying_the_bin", Emptying: "emptying_the_bin", Charging: "charging", Recharging: "charging" }[vac.attributes?.status];
     if (irobot && vac.state !== "unavailable") return { state: irobot, text: this._fmt(null, "s_", irobot), entity: vac.entity_id };
+    // Eufy: what its station does, the battery charging and the way to the wash are in other entities.
+    const eufy = dev.platform === "robovac_mqtt" && vac && eufyStatus(vac.state, { dock: this._s(dev.dock.eufy_dock_status)?.state, task: this._s(e.eufy_task)?.state, charging: this._s(e.eufy_charging)?.state === "on" });
+    if (eufy) return { state: eufy, text: this._fmt(null, "s_", eufy), entity: vac.entity_id };
     if (vac && (vac.state === "unavailable" || !valid(s))) return { state: vac.state, text: this._fmt(vac, "s_"), entity: vac.entity_id };
     if (s) return { state: s.state, text: this._fmt(s, "s_"), entity: s.entity_id };
     return null;
@@ -672,6 +676,9 @@ export class VacuumBase extends HTMLElement {
       const codes = Array.isArray(nerr.attributes?.codes) ? nerr.attributes.codes : [];
       return { entity: nerr.entity_id, text: codes.length ? `${this._t("e_narwal")} (${codes.join(", ")})` : this._t("e_narwal") };
     }
+    // Eufy: the message of the current error, empty (or « NONE ») without one.
+    const eerr = this._s(dev.entities.eufy_error);
+    if (valid(eerr) && !/^none$/i.test(eerr.state)) return { entity: eerr.entity_id, text: eufyErrorText(eerr.state) };
     // Valetudo: an error of any kind but "none", with the robot's own message (in English).
     const verr = dev.platform === "valetudo" ? valetudoSensor(dev, this._hass?.states, isValetudoError) : null;
     if (valid(verr) && verr.attributes.severity.kind !== "none") return { entity: verr.entity_id, text: verr.state };
@@ -743,8 +750,8 @@ export class VacuumBase extends HTMLElement {
     if (base && !activity) activity = base;
     // Narwal: the station's task switches, on while it washes or dries the mops or empties the bin.
     if (dev.platform === "narwal" && !activity) activity = this._isOn(d.mop_washing) ? "washing" : this._isOn(d.mop_drying) ? "drying" : this._isOn(d.dust_emptying) ? "emptying" : activity;
-    // iRobot: the Clean Base emptying the bin (only drawn by the iRobot picture).
-    if (status?.state === "emptying_the_bin" && isRoomba(dev)) activity = "emptying";
+    // iRobot, Eufy: the base emptying the bin.
+    if (status?.state === "emptying_the_bin" && (isRoomba(dev) || dev.platform === "robovac_mqtt")) activity = "emptying";
     const white = colorOf(this._config.color);
     return svgUri(preset ? IMAGES[img](activity, white) : autoSvg(model ? presetDevice(img) : dev, activity, white));
   }

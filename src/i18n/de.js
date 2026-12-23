@@ -47,6 +47,7 @@ export default {
   roller: "Walze",
   strainer: "Filter der Ladestation",
   cleaning_brush: "Stationsbürste",
+  cleaning_tray: "Reinigungswanne",
   dock_state: "Ladestation",
   clean_water: "Frischwasser",
   dirty_water: "Schmutzwasser",
@@ -62,7 +63,7 @@ export default {
   ok: "OK",
   empty: "Leer",
   full: "Voll",
-  no_device: "Kein Saugroboter gefunden. Ist eine unterstützte Integration (Roborock, Xiaomi, Dreame, Ecovacs, Dyson, iRobot, SwitchBot, Narwal, Valetudo) installiert?",
+  no_device: "Kein Saugroboter gefunden. Ist eine unterstützte Integration (Roborock, Xiaomi, Dreame, Ecovacs, Dyson, iRobot, SwitchBot, Narwal, Eufy, Valetudo) installiert?",
   unknown_device: "Saugroboter nicht gefunden",
   no_registry: "Diese Karte benötigt Home Assistant 2024.8 oder neuer.",
 

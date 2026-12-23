@@ -47,6 +47,7 @@ export default {
   roller: "Валяк",
   strainer: "Цедка на станцията",
   cleaning_brush: "Четка на станцията",
+  cleaning_tray: "Тава за почистване",
   dock_state: "Станция",
   clean_water: "Чиста вода",
   dirty_water: "Мръсна вода",
@@ -62,7 +63,7 @@ export default {
   ok: "OK",
   empty: "Празен",
   full: "Пълен",
-  no_device: "Не е намерена робот прахосмукачка. Инсталирана ли е поддържана интеграция (Roborock, Xiaomi, Dreame, Ecovacs, Dyson, iRobot, SwitchBot, Narwal, Valetudo)?",
+  no_device: "Не е намерена робот прахосмукачка. Инсталирана ли е поддържана интеграция (Roborock, Xiaomi, Dreame, Ecovacs, Dyson, iRobot, SwitchBot, Narwal, Eufy, Valetudo)?",
   unknown_device: "Робот прахосмукачката не е намерена",
   no_registry: "Тази карта изисква Home Assistant 2024.8 или по-нова версия.",
   // Editor

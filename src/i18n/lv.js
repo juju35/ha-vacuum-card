@@ -47,6 +47,7 @@ export default {
   roller: "Veltnis",
   strainer: "Stacijas siets",
   cleaning_brush: "Stacijas suka",
+  cleaning_tray: "Tīrīšanas paliktnis",
   dock_state: "Stacija",
   clean_water: "Tīrais ūdens",
   dirty_water: "Netīrais ūdens",
@@ -62,7 +63,7 @@ export default {
   ok: "OK",
   empty: "Tukša",
   full: "Pilna",
-  no_device: "Netika atrasts neviens robotputekļsūcējs. Vai ir instalēta atbalstīta integrācija (Roborock, Xiaomi, Dreame, Ecovacs, Dyson, iRobot, SwitchBot, Narwal, Valetudo)?",
+  no_device: "Netika atrasts neviens robotputekļsūcējs. Vai ir instalēta atbalstīta integrācija (Roborock, Xiaomi, Dreame, Ecovacs, Dyson, iRobot, SwitchBot, Narwal, Eufy, Valetudo)?",
   unknown_device: "Robotputekļsūcējs netika atrasts",
   no_registry: "Šai kartītei nepieciešams Home Assistant 2024.8 vai jaunāka versija.",
   // Editor

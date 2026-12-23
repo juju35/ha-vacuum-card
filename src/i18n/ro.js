@@ -47,6 +47,7 @@ export default {
   roller: "Rolă",
   strainer: "Sita stației",
   cleaning_brush: "Peria stației",
+  cleaning_tray: "Tavă de curățare",
   dock_state: "Stație",
   clean_water: "Apă curată",
   dirty_water: "Apă murdară",
@@ -62,7 +63,7 @@ export default {
   ok: "OK",
   empty: "Gol",
   full: "Plin",
-  no_device: "Niciun robot aspirator găsit. Este instalată o integrare compatibilă (Roborock, Xiaomi, Dreame, Ecovacs, Dyson, iRobot, SwitchBot, Narwal, Valetudo)?",
+  no_device: "Niciun robot aspirator găsit. Este instalată o integrare compatibilă (Roborock, Xiaomi, Dreame, Ecovacs, Dyson, iRobot, SwitchBot, Narwal, Eufy, Valetudo)?",
   unknown_device: "Robotul aspirator nu a fost găsit",
   no_registry: "Acest card necesită Home Assistant 2024.8 sau o versiune ulterioară.",
   // Editor

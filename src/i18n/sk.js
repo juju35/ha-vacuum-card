@@ -47,6 +47,7 @@ export default {
   roller: "Valec",
   strainer: "Sitko stanice",
   cleaning_brush: "Kefa stanice",
+  cleaning_tray: "Čistiaca vanička",
   dock_state: "Stanica",
   clean_water: "Čistá voda",
   dirty_water: "Špinavá voda",
@@ -62,7 +63,7 @@ export default {
   ok: "OK",
   empty: "Prázdna",
   full: "Plná",
-  no_device: "Nenašiel sa žiadny robotický vysávač. Je nainštalovaná podporovaná integrácia (Roborock, Xiaomi, Dreame, Ecovacs, Dyson, iRobot, SwitchBot, Narwal, Valetudo)?",
+  no_device: "Nenašiel sa žiadny robotický vysávač. Je nainštalovaná podporovaná integrácia (Roborock, Xiaomi, Dreame, Ecovacs, Dyson, iRobot, SwitchBot, Narwal, Eufy, Valetudo)?",
   unknown_device: "Robotický vysávač sa nenašiel",
   no_registry: "Táto karta vyžaduje Home Assistant 2024.8 alebo novší.",
   // Editor

@@ -3,6 +3,7 @@
 // (« DustBusters »). Sources: python-roborock (const.py, device_info.yaml), python-miio, the tested vacuums of
 // python-roborock's local server and the Mijia list of Tasshack/dreame-vacuum (Xiaomi Home).
 import { IROBOT_SKUS, NARWAL_MODELS, SWITCHBOT_MODELS, narwalPicture, dysonSvg, isSwitchbotModel, irobotName, robotSvg, roombaSvg, switchbotPicture, wetdrySvg } from "./illustrations.js";
+import { EUFY_MODELS, eufyLook, eufyPicture } from "./eufy.js";
 import { MATTER_MANUFACTURERS, platformBrand } from "./integrations.js";
 
 export const MODEL_NAMES = {
@@ -161,6 +162,8 @@ export const MODEL_NAMES = {
   ...SWITCHBOT_MODELS,
   // Narwal: the model the integration reports, in lower case.
   ...NARWAL_MODELS,
+  // Eufy: the product code the integration reports, in lower case.
+  ...EUFY_MODELS,
 };
 // Brand of a model id, for the logo: Xiaomi for the Mi / Xiaomi robots (built by Roborock for the first ones),
 // Roborock for the other Roborock models, null when unknown (the logo of the integration is shown).
@@ -175,6 +178,7 @@ export const brandOf = (model) => {
   if (DYSON_MODELS.has(m)) return "dyson";
   if (irobotName(m)) return "irobot";
   if (isSwitchbotModel(m)) return "switchbot";
+  if (Object.hasOwn(EUFY_MODELS, m)) return "eufy";
   return /^dreame\./.test(m) ? "dreame" : null;
 };
 // Valetudo names a model « <manufacturer> <model> » (« Roborock S5 », « Dreame L10S Ultra »). Its robot implementations
@@ -219,7 +223,7 @@ export const modelBrand = (id) => {
   const m = String(id).toLowerCase();
   return brandOf(id) || (Object.hasOwn(SWITCHBOT_MODELS, m) ? "switchbot" : Object.hasOwn(NARWAL_MODELS, m) ? "narwal" : null);
 };
-export const BRAND_LABELS = { roborock: "Roborock", xiaomi: "Xiaomi", dreame: "Dreame", ecovacs: "Ecovacs", dyson: "Dyson", irobot: "iRobot", switchbot: "SwitchBot", narwal: "Narwal" };
+export const BRAND_LABELS = { roborock: "Roborock", xiaomi: "Xiaomi", dreame: "Dreame", ecovacs: "Ecovacs", dyson: "Dyson", irobot: "iRobot", switchbot: "SwitchBot", narwal: "Narwal", eufy: "Eufy" };
 // Model presets of the `image` option (the model id as value), one per commercial name, by brand then name.
 export const MODEL_PRESETS = Object.entries(MODEL_NAMES)
   .filter(([, name], i, all) => all.findIndex(([, n]) => n === name) === i)
@@ -232,6 +236,9 @@ export const modelName = (dev) => {
   const m = String(dev.model || "").toLowerCase();
   return [dev.rawName || dev.name, MODEL_NAMES[m] || irobotName(m)].filter(Boolean).join(" ");
 };
+// Eufy: a robot of the integration, or a model of the table; its commercial name (the device name for another model).
+const isEufy = (dev) => brandOf(dev.model) === "eufy" || platformBrand(dev) === "eufy";
+const eufyName = (dev) => EUFY_MODELS[String(dev.model || "").toLowerCase()] || [dev.model, dev.rawName || dev.name].filter(Boolean).join(" ");
 // Automatic picture: Saros robots, the E / C1 series and the Mi Essential / 1C have no LiDAR turret, the Q series
 // (Q5…Q10, Qrevo), the Mi / Xiaomi and the Dreame robots are white, the dock is drawn when the integration reports one (or the
 // model name implies it: Ultra, Plus / +, Saros, Qrevo, Omni, Self-Cleaning, G10 / G30); Dyad wet-dry vacuums are dark.
@@ -260,6 +267,7 @@ export const autoSvg = (dev, activity = null, white = undefined) => {
   const nm = String(dev.model || "").toLowerCase();
   if (platformBrand(dev) === "narwal" || (!dev.platform && Object.hasOwn(NARWAL_MODELS, nm)))
     return narwalPicture(Object.hasOwn(NARWAL_MODELS, nm) ? NARWAL_MODELS[nm] : name, activity);
+  if (isEufy(dev)) return eufyPicture(eufyName(dev), activity, white);
   return robotSvg({
     turret: !/saros|essential|\b(e\d|c1|1c)\b/i.test(name),
     // Over Matter, the brand of an unknown model comes from the manufacturer.
@@ -287,6 +295,9 @@ export const activityOf = (status, mode, drying) => {
 export const MOP_KEYS = ["mop_life", "mop_life_time_left", "mop_intensity", "water_flow", "tank_level"];
 export const deviceTypeOf = (dev) => {
   if (dev.kind === "wetdry") return "wet_dry";
+  // Eufy: the integration gives every robot of a protocol the same mop entities, the model tells.
+  const eufy = isEufy(dev) && eufyLook(eufyName(dev));
+  if (eufy) return eufy.mop ? "robot_mop" : "robot_vacuum";
   if (MOP_KEYS.some((k) => dev.entities?.[k]) || Object.keys(dev.dock || {}).some((k) => /mop/.test(k))) return "robot_mop";
   const name = modelName(dev);
   // SwitchBot: the roller-mop S10 / S20 / S30 mop, the K10+ Pro "Combo" is a robot vacuum with a handheld vacuum — from the

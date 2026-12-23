@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { load } from "../test/load.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
-const { autoSvg, modelBrand, BRAND_LABELS, MODEL_NAMES } = load();
+const { autoSvg, modelBrand, BRAND_LABELS, EUFY_MODELS, MODEL_NAMES } = load();
 
 // [model id, label] per brand: a robot of each look (turret or not, dock or not, white or dark) and the wet-dry vacuums.
 const GALLERIES = {
@@ -80,21 +80,32 @@ const GALLERIES = {
     ["freo x10 pro", "Freo X10 Pro"],
     ["jx", "JX"],
   ],
+  // Every Eufy model, each name once.
+  eufy: Object.entries(EUFY_MODELS)
+    .filter(([, name], i, all) => all.findIndex(([, n]) => n === name) === i)
+    .map(([id, name]) => [id, name.replace(/^RoboVac /, "")])
+    .sort(([, a], [, b]) => a.localeCompare(b, "en", { numeric: true })),
 };
 
 const CELL = 140;
 const PIC = 90;
+// Pictures per row, for the brands with too many models for one.
+const PER_ROW = { eufy: 9 };
 for (const [brand, models] of Object.entries(GALLERIES)) {
+  const cols = Math.min(PER_ROW[brand] || models.length, models.length);
+  const rows = Math.ceil(models.length / cols);
   const cells = models.map(([model, label], i) => {
+    const x = (i % cols) * CELL;
+    const y = Math.floor(i / cols) * (PIC + 40);
     const kind = /\.(wdv|wetdryvac)\./.test(model) ? "wetdry" : "robot";
     // Nested pictures share one document: their ids (gradient "d") get a per-picture suffix.
     const svg = autoSvg({ kind, model, dock: {} })
       .replace(/id="(\w+)"/g, `id="$1${i}"`)
       .replace(/url\(#(\w+)\)/g, `url(#$1${i})`)
-      .replace("<svg ", `<svg x="${i * CELL + (CELL - PIC) / 2}" y="0" width="${PIC}" height="${PIC}" `);
-    return `${svg}<text x="${i * CELL + CELL / 2}" y="${PIC + 22}" text-anchor="middle">${label}</text>`;
+      .replace("<svg ", `<svg x="${x + (CELL - PIC) / 2}" y="${y}" width="${PIC}" height="${PIC}" `);
+    return `${svg}<text x="${x + CELL / 2}" y="${y + PIC + 22}" text-anchor="middle">${label}</text>`;
   });
-  const out = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${models.length * CELL} ${PIC + 30}"><style>text{font:12px -apple-system,Segoe UI,Roboto,sans-serif;fill:#8b949e}</style>${cells.join("")}</svg>\n`;
+  const out = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${cols * CELL} ${(rows - 1) * (PIC + 40) + PIC + 30}"><style>text{font:12px -apple-system,Segoe UI,Roboto,sans-serif;fill:#8b949e}</style>${cells.join("")}</svg>\n`;
   writeFileSync(`${root}images/models-${brand}.svg`, out);
   console.log(`images/models-${brand}.svg`);
 }

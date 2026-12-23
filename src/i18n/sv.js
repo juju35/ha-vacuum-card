@@ -47,6 +47,7 @@ export default {
   roller: "Vals",
   strainer: "Stationens sil",
   cleaning_brush: "Stationens borste",
+  cleaning_tray: "Rengöringsbricka",
   dock_state: "Station",
   clean_water: "Rent vatten",
   dirty_water: "Smutsvatten",
@@ -62,7 +63,7 @@ export default {
   ok: "OK",
   empty: "Tom",
   full: "Full",
-  no_device: "Ingen robotdammsugare hittades. Är en integration som stöds (Roborock, Xiaomi, Dreame, Ecovacs, Dyson, iRobot, SwitchBot, Narwal, Valetudo) installerad?",
+  no_device: "Ingen robotdammsugare hittades. Är en integration som stöds (Roborock, Xiaomi, Dreame, Ecovacs, Dyson, iRobot, SwitchBot, Narwal, Eufy, Valetudo) installerad?",
   unknown_device: "Robotdammsugaren hittades inte",
   no_registry: "Det här kortet kräver Home Assistant 2024.8 eller senare.",
   // Editor

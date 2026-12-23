@@ -1960,3 +1960,62 @@ test("Valetudo: the rooms are the map segments, cleaned through its MQTT command
   assert.equal(isValetudoSegments({ state: "-47", attributes: { ssid: "Home", signal: -47 } }), false);
   assert.equal(isValetudoSegments({ state: "2", attributes: { 1: "Kitchen", 2: "Hallway", friendly_name: "Robot Map segments" } }), true);
 });
+
+test("Eufy: status, station, maintenance, rooms and error read from entities with no translation key (#143)", () => {
+  const calls = [];
+  const setup = (over = {}, model = "T2353") => {
+    const st = { ...states };
+    for (const [id, o] of Object.entries(over)) st[id] = { ...st[id], ...o, attributes: { ...st[id].attributes, ...o.attributes } };
+    const hass = { ...makeHass(st), entities: { ...entities }, devices: { ...devices, ef1: { ...devices.ef1, model } } };
+    hass.callService = (...a) => {
+      calls.push(a);
+      return Promise.resolve();
+    };
+    const card = new vc.VacuumCard();
+    card.setConfig({ device: "Sunroom robot", show_map: "never", collapsed: [], language: "en" });
+    card.hass = hass;
+    return card;
+  };
+  const card = setup();
+  const html = card.shadowRoot.innerHTML;
+  assert.match(html, /title="Eufy"/);
+  assert.equal(card._status(card._dev).state, "charging");
+  assert.match(html, /Vacuum &amp; mop/);
+  assert.match(html, /Cleaning tray/);
+  assert.doesNotMatch(html, /button\.veranda_start_cleaning/, "not a routine");
+  for (const b of ["empty_dust_bin", "wash_mop", "dry_mop"]) assert.match(html, new RegExp(`data-action="dock_press" data-entity="button\\.veranda_${b}"`));
+  assert.doesNotMatch(html, /stop_dry_mop/);
+  // 214 h left of the 360 h the integration gives, not of the figure of the card.
+  const filter = card._consumableLevels(card._dev).find((c) => c.label === "filter");
+  assert.equal(Math.round(filter.pct), 59);
+  assert.equal(filter.resetKey && card._dev.entities[filter.resetKey], "button.veranda_reset_filter");
+
+  // The station at work; the dry button then stops it.
+  const drying = setup({ "sensor.veranda_dock_status": { state: "Drying" } });
+  assert.equal(drying._status(drying._dev).state, "drying");
+  assert.match(drying.shadowRoot.innerHTML, /btn running"[^>]*data-action="dock_press" data-entity="button\.veranda_stop_dry_mop"/);
+  assert.match(decodeURIComponent(drying._picture(drying._dev, drying._status(drying._dev))), /class="heat/);
+  const emptying = setup({ "sensor.veranda_dock_status": { state: "Emptying dust" } });
+  assert.match(decodeURIComponent(emptying._picture(emptying._dev, emptying._status(emptying._dev))), /class="evac/);
+
+  // An error and an empty clean water tank.
+  const bad = setup({ "sensor.veranda_error_message": { state: "WHEEL STUCK" }, "sensor.veranda_clean_water_level": { state: "Empty" } });
+  assert.match(bad.shadowRoot.innerHTML, /Wheel stuck/);
+  assert.equal(bad._dockProblem(bad._dev), true);
+  assert.ok(!card._dockProblem(card._dev));
+
+  // Rooms: from the vacuum's segments, cleaned by the integration's command.
+  card._roomAction("open_rooms", "vacuum.veranda");
+  assert.deepEqual(JSON.parse(JSON.stringify(card._rooms.list.map((r) => r.name))), ["Hallway", "Kitchen", "Office"]);
+  card._roomAction("toggle_room", "vacuum.veranda", card._rooms.list[1].id);
+  card._roomAction("clean_rooms", "vacuum.veranda");
+  assert.deepEqual(JSON.parse(JSON.stringify(calls.at(-1))).slice(0, 3), ["vacuum", "send_command", { entity_id: "vacuum.veranda", command: "room_clean", params: { room_ids: [1] } }]);
+
+  // A robot with no station nor mop (L60) keeps none of the entities the integration gives it all the same.
+  const l60 = setup({}, "T2267");
+  assert.doesNotMatch(l60.shadowRoot.innerHTML, /wash_mop|empty_dust_bin|mopping_cloth|cleaning_tray|dock_status/);
+  // An auto-empty one (L60 SES) only empties; an unknown model shows what it reports.
+  assert.match(setup({}, "T2277").shadowRoot.innerHTML, /empty_dust_bin/);
+  assert.doesNotMatch(setup({}, "T2277").shadowRoot.innerHTML, /wash_mop/);
+  assert.match(setup({}, "T9999").shadowRoot.innerHTML, /wash_mop/);
+});

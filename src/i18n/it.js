@@ -47,6 +47,7 @@ export default {
   roller: "Rullo",
   strainer: "Filtro della base",
   cleaning_brush: "Spazzola della base",
+  cleaning_tray: "Vaschetta di pulizia",
   dock_state: "Base",
   clean_water: "Acqua pulita",
   dirty_water: "Acqua sporca",
@@ -62,7 +63,7 @@ export default {
   ok: "OK",
   empty: "Da riempire",
   full: "Da svuotare",
-  no_device: "Nessun robot aspirapolvere trovato. È installata un'integrazione supportata (Roborock, Xiaomi, Dreame, Ecovacs, Dyson, iRobot, SwitchBot, Narwal, Valetudo)?",
+  no_device: "Nessun robot aspirapolvere trovato. È installata un'integrazione supportata (Roborock, Xiaomi, Dreame, Ecovacs, Dyson, iRobot, SwitchBot, Narwal, Eufy, Valetudo)?",
   unknown_device: "Robot aspirapolvere non trovato",
   no_registry: "Questa scheda richiede Home Assistant 2024.8 o successivo.",
   // Editor

@@ -47,6 +47,7 @@ export default {
   roller: "Valj",
   strainer: "Sito postaje",
   cleaning_brush: "Krtača postaje",
+  cleaning_tray: "Čistilni pladenj",
   dock_state: "Postaja",
   clean_water: "Čista voda",
   dirty_water: "Umazana voda",
@@ -62,7 +63,7 @@ export default {
   ok: "OK",
   empty: "Prazen",
   full: "Poln",
-  no_device: "Ni najdenega robotskega sesalnika. Ali je nameščena podprta integracija (Roborock, Xiaomi, Dreame, Ecovacs, Dyson, iRobot, SwitchBot, Narwal, Valetudo)?",
+  no_device: "Ni najdenega robotskega sesalnika. Ali je nameščena podprta integracija (Roborock, Xiaomi, Dreame, Ecovacs, Dyson, iRobot, SwitchBot, Narwal, Eufy, Valetudo)?",
   unknown_device: "Robotskega sesalnika ni mogoče najti",
   no_registry: "Ta kartica zahteva Home Assistant 2024.8 ali novejši.",
   // Editor

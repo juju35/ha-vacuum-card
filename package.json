@@ -1,7 +1,7 @@
 {
   "name": "ha-vacuum-card",
-  "version": "2.27.0",
-  "description": "Lovelace cards for Home Assistant to monitor and control Roborock, Xiaomi, Dreame, Ecovacs, Dyson, iRobot, SwitchBot and Matter robot vacuums and wet-dry vacuums.",
+  "version": "2.28.0",
+  "description": "Lovelace cards for Home Assistant to monitor and control Roborock, Xiaomi, Dreame, Ecovacs, Dyson, iRobot, SwitchBot, Narwal, Eufy and Matter robot vacuums and wet-dry vacuums.",
   "private": true,
   "type": "module",
   "scripts": {

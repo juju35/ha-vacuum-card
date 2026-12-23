@@ -47,6 +47,7 @@ export default {
   roller: "Rol",
   strainer: "Zeef van het basisstation",
   cleaning_brush: "Borstel van het basisstation",
+  cleaning_tray: "Reinigingsbak",
   dock_state: "Basisstation",
   clean_water: "Schoon water",
   dirty_water: "Vuil water",
@@ -62,7 +63,7 @@ export default {
   ok: "OK",
   empty: "Leeg",
   full: "Vol",
-  no_device: "Geen robotstofzuiger gevonden. Is er een ondersteunde integratie (Roborock, Xiaomi, Dreame, Ecovacs, Dyson, iRobot, SwitchBot, Narwal, Valetudo) geïnstalleerd?",
+  no_device: "Geen robotstofzuiger gevonden. Is er een ondersteunde integratie (Roborock, Xiaomi, Dreame, Ecovacs, Dyson, iRobot, SwitchBot, Narwal, Eufy, Valetudo) geïnstalleerd?",
   unknown_device: "Robotstofzuiger niet gevonden",
   no_registry: "Deze kaart vereist Home Assistant 2024.8 of nieuwer.",
   // Editor

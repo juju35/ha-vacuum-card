@@ -47,6 +47,7 @@ export default {
   roller: "Валик",
   strainer: "Сетка станции",
   cleaning_brush: "Щётка станции",
+  cleaning_tray: "Поддон для очистки",
   dock_state: "Станция",
   clean_water: "Чистая вода",
   dirty_water: "Грязная вода",
@@ -62,7 +63,7 @@ export default {
   ok: "OK",
   empty: "Пусто",
   full: "Заполнен",
-  no_device: "Робот-пылесос не найден. Установлена ли поддерживаемая интеграция (Roborock, Xiaomi, Dreame, Ecovacs, Dyson, iRobot, SwitchBot, Narwal, Valetudo)?",
+  no_device: "Робот-пылесос не найден. Установлена ли поддерживаемая интеграция (Roborock, Xiaomi, Dreame, Ecovacs, Dyson, iRobot, SwitchBot, Narwal, Eufy, Valetudo)?",
   unknown_device: "Робот-пылесос не найден",
   no_registry: "Для этой карточки требуется Home Assistant 2024.8 или новее.",
   // Editor

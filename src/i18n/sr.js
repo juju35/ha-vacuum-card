@@ -47,6 +47,7 @@ export default {
   roller: "Ваљак",
   strainer: "Филтер базе",
   cleaning_brush: "Четка базе",
+  cleaning_tray: "Посуда за чишћење",
   dock_state: "База",
   clean_water: "Чиста вода",
   dirty_water: "Прљава вода",
@@ -62,7 +63,7 @@ export default {
   ok: "У реду",
   empty: "Празно",
   full: "Пуно",
-  no_device: "Није пронађен ниједан роботски усисивач. Да ли је инсталирана подржана интеграција (Roborock, Xiaomi, Dreame, Ecovacs, Dyson, iRobot, SwitchBot, Narwal, Valetudo)?",
+  no_device: "Није пронађен ниједан роботски усисивач. Да ли је инсталирана подржана интеграција (Roborock, Xiaomi, Dreame, Ecovacs, Dyson, iRobot, SwitchBot, Narwal, Eufy, Valetudo)?",
   unknown_device: "Роботски усисивач није пронађен",
   no_registry: "Ова картица захтева Home Assistant 2024.8 или новији.",
   // Editor

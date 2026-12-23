@@ -1,9 +1,10 @@
 // ---------------------------------------------------------------------------
 // Full card
 // ---------------------------------------------------------------------------
+import { eufyTankClass } from "./eufy.js";
 import { DEFAULT_COLLAPSED, accentStyle } from "./integrations.js";
 import { ICONS } from "./icons.js";
-import { CONSUMABLES, VALETUDO_MAP, DREAME_DOCK_TILES, NARWAL_DOCK_FLAGS, TIME_UNITS, WASH_SUFFIX, areaUnitOf, dreameDockClass, esc, findDevice, fitMap, fmtHours, fmtNum, historyKey, hours, lastHistoryUrl, mapIds, num, resolve, statusClass, svgIcon, tankClass, valid, embeddedMap, withQuery } from "./helpers.js";
+import { CONSUMABLES, VALETUDO_MAP, DREAME_DOCK_TILES, NARWAL_DOCK_FLAGS, TIME_UNITS, WASH_SUFFIX, areaUnitOf, dreameDockClass, esc, findDevice, fitMap, fmtHours, fmtNum, historyKey, hours, lastHistoryUrl, mapIds, num, pretty, resolve, statusClass, svgIcon, tankClass, valid, embeddedMap, withQuery } from "./helpers.js";
 import { BANNER_STYLE } from "./banner.js";
 import { BASE_STYLE } from "./styles.js";
 import { ZOOM_KEY } from "./actions.js";
@@ -213,7 +214,7 @@ export class VacuumCard extends VacuumBase {
       const tags = [];
       const tag = (id, icon, text) => (text ? `<span class="tag clickable" role="button" tabindex="0" data-entity="${esc(id)}">${svgIcon(icon)}<span>${esc(text)}</span></span>` : "");
       const mode = this._s(e.cleaning_mode);
-      if (valid(mode) && mode.state !== "not_available") tags.push(tag(mode.entity_id, ICONS.mode, this._fmt(mode)));
+      if (valid(mode) && mode.state !== "not_available") tags.push(tag(mode.entity_id, ICONS.mode, this._fmt(mode, "v_", dev.platform === "robovac_mqtt" && mode.state === "Vacuum and mop" ? "vac_and_mop" : undefined)));
       const vac = this._s(dev.vacuum);
       const fan = vac?.attributes?.fan_speed;
       if (fan) tags.push(tag(vac.entity_id, ICONS.fan, this._fmt(vac, "v_", fan)));
@@ -343,6 +344,21 @@ export class VacuumCard extends VacuumBase {
       const cls = dreameDockClass(key, s.state);
       if (cls) tiles.push(this._tile(s.entity_id, icon, this._t(label), cls === "ok" ? this._t("ok") : this._fmt(s), cls));
     }
+    // Eufy: what the station does, its two tanks (a level, or the clean one in percent).
+    const eufyDock = this._s(d.eufy_dock_status);
+    if (valid(eufyDock)) {
+      const idle = /^idle$/i.test(eufyDock.state);
+      const key = { washing: "s_washing", drying: "s_drying", "emptying dust": "s_emptying_the_bin", idle: "s_idle" }[eufyDock.state.toLowerCase()];
+      tiles.push(this._tile(eufyDock.entity_id, ICONS.dock, this._t("dock_state"), key ? this._t(key) : pretty(eufyDock.state), idle ? "ok" : "active"));
+    }
+    const eufyTank = (s, icon, label, dirty) => {
+      const text = /^empty$/i.test(s.state) ? this._t("empty") : this._fmt(s);
+      tiles.push(this._tile(s.entity_id, icon, this._t(label), text, eufyTankClass(s.state, dirty)));
+    };
+    const cleanPct = this._s(d.eufy_clean_percent);
+    if (valid(this._s(d.eufy_clean_level))) eufyTank(this._s(d.eufy_clean_level), ICONS.water, "clean_water", false);
+    else if (valid(cleanPct) && num(cleanPct) !== null) tiles.push(this._tile(cleanPct.entity_id, ICONS.water, this._t("clean_water"), `${Math.round(num(cleanPct))} %`, tankClass(num(cleanPct))));
+    if (valid(this._s(d.eufy_dirty_level))) eufyTank(this._s(d.eufy_dirty_level), ICONS.water_off, "dirty_water", true);
     // iRobot Combo j9+: water tank of the Clean Base, in percent.
     const dockTank = this._s(dev.entities.dock_tank_level);
     const tankPct = valid(dockTank) ? num(dockTank) : null;
@@ -375,6 +391,7 @@ export class VacuumCard extends VacuumBase {
     const err = this._s(d.dock_error);
     if (valid(err) && err.state !== "ok") return true;
     if (["clean_box_empty", "dirty_box_full", "clean_fluid_empty", ...NARWAL_DOCK_FLAGS.map(([k]) => k)].some((k) => this._s(d[k])?.state === "on")) return true;
+    if (valid(this._s(d.eufy_clean_level)) && eufyTankClass(this._s(d.eufy_clean_level).state) === "crit") return true;
     if (DREAME_DOCK_TILES.some(([k]) => dreameDockClass(k, this._s(d[k])?.state) === "crit")) return true;
     const low = this._s(d.low_water_warning)?.state;
     return valid(this._s(d.low_water_warning)) && low !== "no_warning";
@@ -404,6 +421,13 @@ export class VacuumCard extends VacuumBase {
     ]) {
       const s = this._s(dev.dock[key]);
       if (!s || s.state === "unavailable") continue;
+      // Eufy: a second button stops the drying.
+      const stop = key === "manual_drying_button" && /^drying$/i.test(this._s(dev.dock.eufy_dock_status)?.state || "") ? this._s(dev.dock.eufy_stop_drying_button) : null;
+      if (stop && stop.state !== "unavailable") {
+        btns.push(`<button class="btn running" title="${esc(this._t("stop_action", { name: this._t(label) }))}"
+          data-action="dock_press" data-entity="${esc(stop.entity_id)}">${svgIcon(ICONS.stop)}<span>${esc(this._t(label))}</span></button>`);
+        continue;
+      }
       btns.push(`<button class="btn" title="${esc(this._t("start_action", { name: this._t(label) }))}"
           data-action="dock_press" data-entity="${esc(s.entity_id)}">${svgIcon(icon)}<span>${esc(this._t(label))}</span></button>`);
     }
@@ -431,8 +455,8 @@ export class VacuumCard extends VacuumBase {
         cls = left === null ? "" : left <= 0 ? "crit" : "ok";
       } else {
         const h = hours(s);
-        // Roomba+ gives each part's full life (max_hours), from the robot
-        const maxHours = num({ state: s.attributes?.max_hours });
+        // Roomba+ (max_hours) and Eufy (total_life_hours) give each part's full life
+        const maxHours = num({ state: s.attributes?.max_hours ?? s.attributes?.total_life_hours });
         const lifetime = dev.kind === "robot" ? (maxHours > 0 ? maxHours : life) : null;
         if (lifetime && h !== null) pct = (100 * h) / lifetime;
         text = fmtHours(h, this._locale());

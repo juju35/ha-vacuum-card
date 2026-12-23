@@ -47,6 +47,7 @@ export default {
   roller: "Henger",
   strainer: "Az állomás szűrője",
   cleaning_brush: "Az állomás keféje",
+  cleaning_tray: "Tisztítótálca",
   dock_state: "Állomás",
   clean_water: "Tiszta víz",
   dirty_water: "Szennyezett víz",
@@ -62,7 +63,7 @@ export default {
   ok: "OK",
   empty: "Üres",
   full: "Tele",
-  no_device: "Nem található robotporszívó. Telepítve van egy támogatott integráció (Roborock, Xiaomi, Dreame, Ecovacs, Dyson, iRobot, SwitchBot, Narwal, Valetudo)?",
+  no_device: "Nem található robotporszívó. Telepítve van egy támogatott integráció (Roborock, Xiaomi, Dreame, Ecovacs, Dyson, iRobot, SwitchBot, Narwal, Eufy, Valetudo)?",
   unknown_device: "A robotporszívó nem található",
   no_registry: "Ehhez a kártyához Home Assistant 2024.8 vagy újabb szükséges.",
   // Editor

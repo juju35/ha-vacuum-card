@@ -44,6 +44,11 @@ export const ROOM_ADAPTERS = {
       return ["mqtt", "publish", { topic: `${prefix}/${identifier}/MapSegmentationCapability/clean/set`, payload: JSON.stringify(payload) }];
     },
   },
+  // Eufy: `segments` (or `rooms`) is the list of the current map's rooms, cleaned with the settings of the robot.
+  robovac_mqtt: {
+    attribute: (vac) => [vac?.attributes?.segments, vac?.attributes?.rooms].find((l) => Array.isArray(l) && l.length) || [],
+    clean: (entity_id, room_ids) => ["vacuum", "send_command", { entity_id, command: "room_clean", params: { room_ids } }],
+  },
   xiaomi_miio: { clean: (entity_id, segments) => ["xiaomi_miio", "vacuum_clean_segment", { entity_id, segments }] },
   // Dreame Vacuum: `rooms` is { map name: [{ id, name, … }] }, the current map being `selected_map`.
   dreame_vacuum: {

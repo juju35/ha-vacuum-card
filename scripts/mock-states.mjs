@@ -271,6 +271,39 @@ entity("binary_sensor.grenier_sac", "nw1d", "station_bag", "off", { device_class
 entity("sensor.grenier_sac_sante", "nw1d", "dust_bag_health", "82", { unit_of_measurement: "%" }, "narwal");
 entity("sensor.grenier_detergent", "nw1d", "detergent_remaining", "64", { unit_of_measurement: "%" }, "narwal");
 
+// Eufy Omni E25 renamed « Sunroom robot », set up with Eufy Robovac MQTT (jeppesens/eufy-clean): its product code as model,
+// one device for the robot and its station, no translation keys (the entities are found by their English names, which end
+// their entity ids). The Start Cleaning button is no routine, the live camera no map.
+device("ef1", "Sunroom robot", "T2353", "ef1", "robovac_mqtt");
+devices.ef1.manufacturer = "Eufy";
+const eufy = (id, state, attributes) => entity(id, "ef1", null, state, attributes, "robovac_mqtt");
+eufy("vacuum.veranda", "docked", {
+  fan_speed: "Turbo",
+  fan_speed_list: ["Quiet", "Standard", "Turbo", "Max", "Boost_IQ"],
+  supported_features: 14204,
+  segments: [{ id: 1, name: "Kitchen" }, { id: 2, name: "Hallway" }, { id: 3, name: "Office" }],
+  friendly_name: "Sunroom robot",
+});
+eufy("sensor.veranda_battery", "100", { device_class: "battery", unit_of_measurement: "%" });
+eufy("sensor.veranda_task_status", "Completed");
+eufy("sensor.veranda_error_message", "");
+eufy("sensor.veranda_current_room", "unknown");
+eufy("sensor.veranda_cleaning_time", "41", { device_class: "duration", unit_of_measurement: "min" });
+eufy("sensor.veranda_cleaning_area", "46", { unit_of_measurement: "m²" });
+eufy("sensor.veranda_total_cleaning_time", "88.5", { device_class: "duration", unit_of_measurement: "h" });
+eufy("sensor.veranda_total_cleaning_area", "5120", { unit_of_measurement: "m²" });
+eufy("sensor.veranda_total_cleaning_count", "134");
+eufy("binary_sensor.veranda_charging", "on", { device_class: "battery_charging" });
+eufy("select.veranda_cleaning_mode", "Vacuum and mop", { options: ["Vacuum", "Mop", "Vacuum and mop", "Mopping after sweeping"] });
+eufy("select.veranda_water_level", "Medium", { options: ["Low", "Medium", "High"] });
+eufy("sensor.veranda_dock_status", "Idle");
+eufy("sensor.veranda_clean_water_level", "High");
+eufy("sensor.veranda_dirty_water_level", "Low");
+for (const [name, left, life] of [["filter", 214, 360], ["rolling_brush", 301, 360], ["side_brush", 96, 180], ["sensor", 21, 60], ["mopping_cloth", 122, 180], ["cleaning_tray", 12, 30]])
+  eufy(`sensor.veranda_${name}_remaining`, left, { device_class: "duration", unit_of_measurement: "h", total_life_hours: life });
+for (const name of ["start_cleaning", "empty_dust_bin", "wash_mop", "dry_mop", "stop_dry_mop", "reset_filter", "reset_rolling_brush", "reset_side_brush", "reset_sensors", "reset_mopping_cloth", "reset_cleaning_tray"])
+  eufy(`button.veranda_${name}`, "unknown");
+
 // Roborock S5 running Valetudo, renamed « Utility room robot », over MQTT: a device made by « Valetudo », its model as
 // « <brand> <name> », entities without translation_key (vacuum, battery, fan, error and map segments sensors, its map
 // placeholder camera and a button the cards leave out). Its name sorts after « Roborock Saros 20 ».
@@ -407,6 +440,15 @@ export const narwalCleaning = {
   "sensor.grenier_batterie": { state: "71" },
   "sensor.grenier_surface": { state: "16" },
   "sensor.grenier_duree": { state: "960" },
+};
+// The Eufy Omni E25 vacuuming and mopping the kitchen: its HydroJet roller turning.
+export const eufyCleaning = {
+  "vacuum.veranda": { state: "cleaning" },
+  "binary_sensor.veranda_charging": { state: "off" },
+  "sensor.veranda_current_room": { state: "Kitchen" },
+  "sensor.veranda_battery": { state: "68" },
+  "sensor.veranda_cleaning_time": { state: "17" },
+  "sensor.veranda_cleaning_area": { state: "19" },
 };
 export const switchbotS10Cleaning = { "vacuum.salon_s10": { state: "cleaning" } };
 

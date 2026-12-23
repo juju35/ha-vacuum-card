@@ -47,6 +47,7 @@ export default {
   roller: "Valse",
   strainer: "Stationens si",
   cleaning_brush: "Stationens børste",
+  cleaning_tray: "Rengøringsbakke",
   dock_state: "Station",
   clean_water: "Rent vand",
   dirty_water: "Snavset vand",
@@ -62,7 +63,7 @@ export default {
   ok: "OK",
   empty: "Tom",
   full: "Fuld",
-  no_device: "Ingen robotstøvsuger fundet. Er en understøttet integration (Roborock, Xiaomi, Dreame, Ecovacs, Dyson, iRobot, SwitchBot, Narwal, Valetudo) installeret?",
+  no_device: "Ingen robotstøvsuger fundet. Er en understøttet integration (Roborock, Xiaomi, Dreame, Ecovacs, Dyson, iRobot, SwitchBot, Narwal, Eufy, Valetudo) installeret?",
   unknown_device: "Robotstøvsuger ikke fundet",
   no_registry: "Dette kort kræver Home Assistant 2024.8 eller nyere.",
   // Editor

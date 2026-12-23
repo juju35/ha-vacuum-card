@@ -47,6 +47,7 @@ export default {
   roller: "Roller",
   strainer: "Dock strainer",
   cleaning_brush: "Dock brush",
+  cleaning_tray: "Cleaning tray",
   dock_state: "Dock",
   clean_water: "Clean water",
   dirty_water: "Dirty water",
@@ -62,7 +63,7 @@ export default {
   ok: "OK",
   empty: "Empty",
   full: "Full",
-  no_device: "No robot vacuum found. Is a supported integration (Roborock, Xiaomi, Dreame, Ecovacs, Dyson, iRobot, SwitchBot, Narwal, Valetudo) installed?",
+  no_device: "No robot vacuum found. Is a supported integration (Roborock, Xiaomi, Dreame, Ecovacs, Dyson, iRobot, SwitchBot, Narwal, Eufy, Valetudo) installed?",
   unknown_device: "Robot vacuum not found",
   no_registry: "This card needs Home Assistant 2024.8 or later.",
   // Editor

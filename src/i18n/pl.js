@@ -47,6 +47,7 @@ export default {
   roller: "Wałek",
   strainer: "Sitko stacji",
   cleaning_brush: "Szczotka stacji",
+  cleaning_tray: "Taca czyszcząca",
   dock_state: "Stacja",
   clean_water: "Czysta woda",
   dirty_water: "Brudna woda",
@@ -62,7 +63,7 @@ export default {
   ok: "OK",
   empty: "Brak",
   full: "Do opróżnienia",
-  no_device: "Nie znaleziono robota sprzątającego. Czy zainstalowano obsługiwaną integrację (Roborock, Xiaomi, Dreame, Ecovacs, Dyson, iRobot, SwitchBot, Narwal, Valetudo)?",
+  no_device: "Nie znaleziono robota sprzątającego. Czy zainstalowano obsługiwaną integrację (Roborock, Xiaomi, Dreame, Ecovacs, Dyson, iRobot, SwitchBot, Narwal, Eufy, Valetudo)?",
   unknown_device: "Nie znaleziono robota sprzątającego",
   no_registry: "Ta karta wymaga Home Assistant 2024.8 lub nowszego.",
   // Editor
