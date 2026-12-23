@@ -1995,6 +1995,14 @@ test("Eufy: status, station, maintenance, rooms and error read from entities wit
   assert.equal(drying._status(drying._dev).state, "drying");
   assert.match(drying.shadowRoot.innerHTML, /btn running"[^>]*data-action="dock_press" data-entity="button\.veranda_stop_dry_mop"/);
   assert.match(decodeURIComponent(drying._picture(drying._dev, drying._status(drying._dev))), /class="heat/);
+  const dockTile = (state, language = "fr") => {
+    const c = setup({ "sensor.veranda_dock_status": { state } });
+    c.setConfig({ device: "Sunroom robot", show_map: "never", collapsed: [], language });
+    return c.shadowRoot.innerHTML;
+  };
+  assert.match(dockTile("Adding clean water"), /Remplissage d&#39;eau propre/);
+  assert.match(dockTile("Cutting hair"), /Découpe des cheveux/);
+  assert.match(dockTile("Self checking"), /Self checking/, "a status of a later version, as is");
   const emptying = setup({ "sensor.veranda_dock_status": { state: "Emptying dust" } });
   assert.match(decodeURIComponent(emptying._picture(emptying._dev, emptying._status(emptying._dev))), /class="evac/);
 

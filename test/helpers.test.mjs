@@ -463,6 +463,11 @@ test("Eufy: every model has its drawing: body, mop and station (#143)", () => {
   assert.equal(eufyModel("T2080A"), "t2080a");
   assert.equal(eufyModel("T9999"), "T9999");
   assert.match(autoSvg({ kind: "robot", model: "T9999", platform: "robovac_mqtt", name: "New one", dock: {} }), /^<svg/);
+  // The name of a robot of no table counts when it reads like a product, not once renamed.
+  const unknown = (name) => ({ kind: "robot", model: "T9999", platform: "robovac_mqtt", name, entities: { mop_intensity: "x" }, dock: {} });
+  assert.equal(autoSvg(unknown("eufy Omni C28")), eufyPicture("Omni C28"));
+  assert.equal(autoSvg(unknown("Robot C3")), autoSvg(unknown("Upstairs")));
+  assert.equal(deviceTypeOf(unknown("Robot C3")), "robot_mop", "what it reports");
   // Animations: what the robot and its station do; a robot without a mop only vacuums.
   assert.match(eufyPicture("Omni E25", "mop"), /class="roll"/);
   assert.match(eufyPicture("X10 Pro Omni", "vacmop"), /<g class="spin"><ellipse/);

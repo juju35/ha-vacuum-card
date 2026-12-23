@@ -88,7 +88,7 @@ export const eufyStation = (look) =>
 
 // ----- Entities ------------------------------------------------------------
 // The integration gives its entities no translation key. Their names are in English whatever Home Assistant's language:
-// each is found by the original name the registry gives, else (renamed) by the end of its entity id. « domain.slug of
+// each is found by the name the registry gives, else (renamed) by the end of its entity id. « domain.slug of
 // the name » → the card's key; « dock: » ones belong to the station.
 export const EUFY_KEYS = {
   "sensor.battery": "battery",
@@ -130,14 +130,11 @@ export const EUFY_KEYS = {
 const slug = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
 // Longest names first: « total_cleaning_time » is no « cleaning_time », nor « clean_water_level » a « water_level ».
 const EUFY_ENDS = Object.keys(EUFY_KEYS).sort((a, b) => b.length - a.length);
-// Names the cards leave out, so that they are not taken for a shorter one of the table.
-const EUFY_SKIPPED = /^(sensor|select)\.\w+_(dock_error|off_peak_charging\w*)$/;
 export const eufyKey = (e) => {
   const [domain, id] = e.entity_id.split(".");
   if (domain === "vacuum") return "_vacuum";
-  const byName = EUFY_KEYS[`${domain}.${slug(e.original_name || e.name)}`];
+  const byName = EUFY_KEYS[`${domain}.${slug(e.name)}`];
   if (byName) return byName;
-  if (EUFY_SKIPPED.test(e.entity_id)) return null;
   const end = EUFY_ENDS.find((k) => k.startsWith(`${domain}.`) && id.endsWith(`_${k.slice(domain.length + 1)}`));
   return end ? EUFY_KEYS[end] : null;
 };
@@ -164,6 +161,8 @@ export const eufyStatus = (state, { dock, task, charging } = {}) => {
   }
   return state === "cleaning" && task === "Returning to Wash" ? "going_to_wash_the_mop" : null;
 };
+// String of a station status (« Emptying dust », « Adding clean water »); a status the cards do not know is shown as is.
+export const eufyDockKey = (status) => (/^emptying dust$/i.test(status) ? "s_emptying_the_bin" : `s_${slug(status)}`);
 // Error messages are in capitals (« WHEEL STUCK »), but the S1 Pro's.
 export const eufyErrorText = (s) => (s === s.toUpperCase() ? s.charAt(0) + s.slice(1).toLowerCase() : s);
 // Level of a station tank → class of its tile: the clean one runs out, the dirty one fills up.

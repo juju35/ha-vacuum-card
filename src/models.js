@@ -236,9 +236,10 @@ export const modelName = (dev) => {
   const m = String(dev.model || "").toLowerCase();
   return [dev.rawName || dev.name, MODEL_NAMES[m] || irobotName(m)].filter(Boolean).join(" ");
 };
-// Eufy: a robot of the integration, or a model of the table; its commercial name (the device name for another model).
+// Eufy: a robot of the integration, or a model of the table; its commercial name. For another model, the reported
+// model, with the device name only when it reads like a product (« eufy Omni C28 »), not a robot renamed « Robot C3 ».
 const isEufy = (dev) => brandOf(dev.model) === "eufy" || platformBrand(dev) === "eufy";
-const eufyName = (dev) => EUFY_MODELS[String(dev.model || "").toLowerCase()] || [dev.model, dev.rawName || dev.name].filter(Boolean).join(" ");
+const eufyName = (dev) => EUFY_MODELS[String(dev.model || "").toLowerCase()] || [dev.model, dev.rawName || dev.name].filter((n, i) => n && (i === 0 || /\b(eufy|robovac|omni)\b/i.test(n))).join(" ");
 // Automatic picture: Saros robots, the E / C1 series and the Mi Essential / 1C have no LiDAR turret, the Q series
 // (Q5…Q10, Qrevo), the Mi / Xiaomi and the Dreame robots are white, the dock is drawn when the integration reports one (or the
 // model name implies it: Ultra, Plus / +, Saros, Qrevo, Omni, Self-Cleaning, G10 / G30); Dyad wet-dry vacuums are dark.

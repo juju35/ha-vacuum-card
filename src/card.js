@@ -1,7 +1,7 @@
 // ---------------------------------------------------------------------------
 // Full card
 // ---------------------------------------------------------------------------
-import { eufyTankClass } from "./eufy.js";
+import { eufyDockKey, eufyTankClass } from "./eufy.js";
 import { DEFAULT_COLLAPSED, accentStyle } from "./integrations.js";
 import { ICONS } from "./icons.js";
 import { CONSUMABLES, VALETUDO_MAP, DREAME_DOCK_TILES, NARWAL_DOCK_FLAGS, TIME_UNITS, WASH_SUFFIX, areaUnitOf, dreameDockClass, esc, findDevice, fitMap, fmtHours, fmtNum, historyKey, hours, lastHistoryUrl, mapIds, num, pretty, resolve, statusClass, svgIcon, tankClass, valid, embeddedMap, withQuery } from "./helpers.js";
@@ -348,8 +348,9 @@ export class VacuumCard extends VacuumBase {
     const eufyDock = this._s(d.eufy_dock_status);
     if (valid(eufyDock)) {
       const idle = /^idle$/i.test(eufyDock.state);
-      const key = { washing: "s_washing", drying: "s_drying", "emptying dust": "s_emptying_the_bin", idle: "s_idle" }[eufyDock.state.toLowerCase()];
-      tiles.push(this._tile(eufyDock.entity_id, ICONS.dock, this._t("dock_state"), key ? this._t(key) : pretty(eufyDock.state), idle ? "ok" : "active"));
+      const key = eufyDockKey(eufyDock.state);
+      const label = this._t(key);
+      tiles.push(this._tile(eufyDock.entity_id, ICONS.dock, this._t("dock_state"), label === key ? pretty(eufyDock.state) : label, idle ? "ok" : "active"));
     }
     const eufyTank = (s, icon, label, dirty) => {
       const text = /^empty$/i.test(s.state) ? this._t("empty") : this._fmt(s);
