@@ -93,6 +93,20 @@ test("a Roomba+ robot gets the Vacuum Map only when Vacuum Map lists Roomba+ (1.
   assert.equal(vc.vectorMapOn({ platform: "roomba_plus" }, { vector_map: false }), false);
 });
 
+test("a Eufy robot gets the Vacuum Map only when its integration has a map camera", () => {
+  defineVectorMap();
+  vc.window.customElements.get("vacuum-map-card").platforms = ["roborock", "robovac_mqtt"];
+  const eufy = (...ids) => {
+    const entities = Object.fromEntries(ids.map(([id, name]) => [id, { entity_id: id, name, device_id: "e", platform: "robovac_mqtt" }]));
+    return vc.resolve({ states: {}, entities, devices: { e: { name: "Eufy", model: "T2080A", identifiers: [["robovac_mqtt", "e"]] } } }).devices[0];
+  };
+  const vacuum = ["vacuum.eufy", null];
+  assert.equal(vc.vectorMapOn(eufy(vacuum, ["camera.eufy_map", "Map"]), {}), true);
+  // An older RoboVac, or a robot followed through Tuya's cloud; its live camera is no map
+  assert.equal(vc.vectorMapOn(eufy(vacuum), {}), false);
+  assert.equal(vc.vectorMapOn(eufy(vacuum, ["camera.eufy_camera", "Camera"]), {}), false);
+});
+
 // valetudo-map-card: the map section of a Valetudo robot. It reads the map of camera.<object id>_map_data.
 const valetudoHass = {
   ...hass,
