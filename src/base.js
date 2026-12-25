@@ -13,6 +13,19 @@ import { FOCUS_SELECTOR, ROOM_ADAPTERS, ROOM_PASSES, VACUUM_ACTIONS, VACUUM_FEAT
 // A map frame still not loaded after this long no longer holds back the next one (see _syncMaps).
 const MAP_TIMEOUT_MS = 15000;
 
+// vacuum-map-card or valetudo-map-card may be defined after a card's first render (resources load in any order): the
+// cards on the page are then drawn again. Waited for once per page, not per card: the promise of a map card that is not
+// installed never settles, and would keep in memory every card that waits on it.
+export const MAP_CARDS_ON_PAGE = new Set();
+const mapWaits = new Set();
+const waitMapCard = (tag) => {
+  if (mapWaits.has(tag) || customElements.get?.(tag) || !customElements.whenDefined) return;
+  mapWaits.add(tag);
+  customElements.whenDefined(tag).then(() => {
+    for (const card of [...MAP_CARDS_ON_PAGE]) card._update();
+  });
+};
+
 export class VacuumBase extends HTMLElement {
   constructor() {
     super();
@@ -92,6 +105,7 @@ export class VacuumBase extends HTMLElement {
   // A click elsewhere on the page folds the sections back to their defaults (as in ha-carburants-france).
   // Folded on the release, not on the press: folding on press would shift the layout under the pointer before the click.
   connectedCallback() {
+    MAP_CARDS_ON_PAGE.add(this);
     Promise.resolve().then(() => this._fitAfterCard());
     // Clicks inside a dialog (the more-info opened from the card) leave the card as it is.
     this._onOutside ??= (ev) => {
@@ -136,6 +150,7 @@ export class VacuumBase extends HTMLElement {
   }
 
   disconnectedCallback() {
+    MAP_CARDS_ON_PAGE.delete(this);
     clearInterval(this._tick);
     this._mapFit?.disconnect();
     this._mapFitFor = null;
@@ -173,15 +188,8 @@ export class VacuumBase extends HTMLElement {
     this.toggleAttribute?.("hide-subtitle", config.show_subtitle === false);
     this._html = "";
     this._lastDeps = null;
-    // vacuum-map-card or valetudo-map-card may be defined after this card's first render (resources load in any order)
-    this._mapWaits ??= {};
-    for (const [tag, option] of [
-      [VECTOR_MAP, "vector_map"],
-      [VALETUDO_MAP, "valetudo_map"],
-    ]) {
-      if (this._mapWaits[tag] || config[option] === false || customElements.get?.(tag) || !customElements.whenDefined) continue;
-      this._mapWaits[tag] = customElements.whenDefined(tag).then(() => this._update());
-    }
+    if (config.vector_map !== false) waitMapCard(VECTOR_MAP);
+    if (config.valetudo_map !== false) waitMapCard(VALETUDO_MAP);
     this._update();
   }
 
