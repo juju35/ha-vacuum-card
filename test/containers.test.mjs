@@ -5,7 +5,7 @@
 // like the other browser tests); skipped otherwise (the CI test job has no browser: the CSS rules themselves are checked in narrow.test.mjs).
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { devices, entities, maps, states } from "../scripts/mock-states.mjs";
+import { NOW, devices, entities, maps, states } from "../scripts/mock-states.mjs";
 import { source } from "./source.mjs";
 
 let chromium;
@@ -30,6 +30,8 @@ for (const type of ["vacuum-card", "vacuum-mini-card"]) {
   test(`${type} keeps a width and stays inside shrink-to-fit, grid and flex parents`, { skip: !browser && "no Chromium" }, async () => {
     const page = await browser.newPage({ viewport: { width: 1000, height: 800 } });
     try {
+      // The mock's clock, as in the captures: "20 hours ago" does not grow with the days.
+      await page.clock.setFixedTime(NOW);
       await page.setContent('<!doctype html><body style="margin:0;font-family:Arial,sans-serif"></body>');
       await page.addScriptTag({ content: HA_CARD });
       await page.addScriptTag({ content: source });
@@ -68,7 +70,11 @@ for (const type of ["vacuum-card", "vacuum-mini-card"]) {
                 for (const e of card.shadowRoot.querySelectorAll("ha-card *")) {
                   if (e.closest("svg") || e.tagName === "STYLE") continue;
                   const r = e.getBoundingClientRect();
-                  if (r.width) inside = Math.max(inside, Math.round(r.right - haCard.right));
+                  // What a parent cuts (a subtitle ending with "…") is only seen up to the edge of that parent.
+                  let right = r.right;
+                  for (let p = e.parentElement; p && p.localName !== "ha-card"; p = p.parentElement)
+                    if (getComputedStyle(p).overflowX !== "visible") right = Math.min(right, p.getBoundingClientRect().right);
+                  if (r.width) inside = Math.max(inside, Math.round(right - haCard.right));
                 }
                 return { width: Math.round(haCard.width), overflow: Math.round(haCard.right - box.right), inside };
               }),
@@ -92,5 +98,37 @@ for (const type of ["vacuum-card", "vacuum-mini-card"]) {
     }
   });
 }
+
+test("vacuum-card: the names of the consumables are readable on a very narrow card", { skip: !browser && "no Chromium" }, async () => {
+  const page = await browser.newPage({ viewport: { width: 1000, height: 1600 } });
+  try {
+    await page.setContent('<!doctype html><body style="margin:0;font-family:Arial,sans-serif"></body>');
+    await page.addScriptTag({ content: HA_CARD });
+    await page.addScriptTag({ content: source });
+    const cut = await page.evaluate(
+      async ({ states, entities, devices }) => {
+        const out = [];
+        for (const language of ["en", "fr", "de"])
+          for (const show_controls of [true, false])
+            for (const width of [156, 180, 200, 220]) {
+              const card = document.createElement("vacuum-card");
+              card.style.cssText = `display:block;width:${width}px`;
+              card.setConfig({ device: "saros", show_map: "never", show_controls });
+              card.hass = { states, entities, devices, language, locale: { language }, themes: {}, callService() {} };
+              document.body.replaceChildren(card);
+              await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+              const labels = [...card.shadowRoot.querySelectorAll(".cons .lbl")];
+              if (!labels.length) out.push(`${width}: no consumable`);
+              for (const e of labels) if (e.scrollWidth > e.clientWidth || e.clientWidth < 60) out.push(`${language} ${width}: ${e.textContent}`);
+            }
+        return out;
+      },
+      { states, entities, devices },
+    );
+    assert.deepEqual(cut, []);
+  } finally {
+    await page.close();
+  }
+});
 
 test.after(() => browser?.close());

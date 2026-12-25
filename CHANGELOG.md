@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.28.2 - 2026-12-25
+
+### Fixes
+- Narwal: the map picture of the integration follows the robot while it cleans, in the card and enlarged (#137). It only changed when the page was reloaded or the camera's access token renewed.
+- Map picture: on a slow connection, a frame that takes longer to load than the next one to come is shown, instead of being dropped each time, which left the map on its first picture.
+- Maintenance: on a very narrow card (two columns on a phone), the name of each part takes its own line, above its remaining life, instead of being cut to its first letter.
+
 ## 2.28.1 - 2026-12-23
 
 ### Fixes

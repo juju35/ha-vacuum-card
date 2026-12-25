@@ -115,6 +115,8 @@ test("the full card at narrow widths: consumable bars give way to the labels, st
   assert.match(rule(sheet, ".cons .bar, .cons .nobar", "(max-width: 360px)"), /display:\s*none/);
   assert.match(rule(sheet, ".cons", "(max-width: 360px)"), /grid-template-columns:\s*18px minmax\(0, 1fr\) auto/);
   assert.match(rule(sheet, ".cons.with-reset", "(max-width: 360px)"), /grid-template-columns:\s*18px minmax\(0, 1fr\) auto 28px/);
+  assert.match(rule(sheet, ".cons .lbl", "(max-width: 230px)"), /grid-column:\s*2 \/ -1/);
+  assert.match(rule(sheet, ".cons .v", "(max-width: 230px)"), /grid-column:\s*2 \/ 4/);
   assert.match(rule(sheet, ".tiles.two", "(max-width: 300px)"), /grid-template-columns:\s*minmax\(0, 1fr\)/);
   // Below its 9 columns (a "1fr 1fr" layout-card on a phone, ~156-176 px), "100 %" was cut to "10" (+28 px).
   assert.match(rule(sheet, ".picture", "(max-width: 200px)"), /width:\s*48px/);

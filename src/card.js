@@ -83,6 +83,11 @@ export const FULL_STYLE = `
     .hero { gap: 10px; }
     .tiles.two { grid-template-columns: minmax(0, 1fr); }
   }
+  /* Too narrow for a consumable's name beside its value and reset button (a few letters left): on its own line. */
+  @container (max-width: 230px) {
+    .cons .lbl { grid-column: 2 / -1; white-space: normal; overflow-wrap: anywhere; }
+    .cons .v { grid-column: 2 / 4; text-align: left; }
+  }
   /* Below its 9 columns (a "1fr 1fr" layout-card or grid on a phone, ~156-200 px): the battery keeps its "100 %". */
   @container (max-width: 200px) {
     .picture { width: 48px; height: 56px; }
@@ -617,7 +622,11 @@ export class VacuumCard extends VacuumBase {
 
   // Picture URL of a map key: the entity's picture, or the wash map of its last job (`<entity>#wash`).
   _mapUrl(key) {
-    if (!key?.endsWith(WASH_SUFFIX)) return this._s(key)?.attributes?.entity_picture;
+    if (!key?.endsWith(WASH_SUFFIX)) {
+      // Narwal: the camera keeps its URL from one frame to the next and counts them in `render_count`.
+      const { entity_picture: url, render_count: frame } = this._s(key)?.attributes || {};
+      return url && frame != null ? withQuery(url, "frame", frame) : url;
+    }
     const info = this._washInfo(this._s(key.slice(0, -WASH_SUFFIX.length)));
     return info?.found ? withQuery(info.url, "cleaning", "1") : undefined;
   }

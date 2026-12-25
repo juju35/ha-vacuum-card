@@ -785,22 +785,82 @@ test("a render while a map frame is loading moves the same <img>, which still ha
   assert.equal(img.getAttribute("src"), "/map?v=2");
 });
 
-test("a map frame overtaken by a newer one is dropped, and a failed one leaves the picture shown", async () => {
+test("slow link: a map frame still loading is shown once decoded, then only the latest one is loaded", async () => {
+  const m = mapCard();
+  const img = m.nodes[0];
+  const first = img.getAttribute("src");
+  for (const v of [2, 3, 4]) m.frame(`/map?v=${v}`);
+  assert.equal(m.decoding.length, 1, "one frame loaded at a time");
+  assert.equal(img.getAttribute("src"), first);
+  m.decoding[0].resolve();
+  await settled();
+  assert.equal(img.getAttribute("src"), "/map?v=2");
+  assert.equal(m.decoding.length, 2, "v=3 is skipped");
+  m.decoding[1].resolve();
+  await settled();
+  assert.equal(img.getAttribute("src"), "/map?v=4");
+  assert.equal(m.decoding.length, 2, "nothing more to load");
+});
+
+test("a failed map frame leaves the picture shown, is not asked again, and does not hold back the next one", async () => {
   const m = mapCard();
   const img = m.nodes[0];
   const first = img.getAttribute("src");
   m.frame("/map?v=2");
-  m.frame("/map?v=3");
-  m.decoding[0].resolve();
+  m.decoding[0].reject(new Error("broken"));
   await settled();
-  assert.equal(img.getAttribute("src"), first, "v=2 was overtaken");
+  m.frame("/map?v=2");
+  assert.equal(img.getAttribute("src"), first);
+  assert.equal(m.decoding.length, 1, "v=2 is not asked again");
+  m.frame("/map?v=3");
+  m.frame("/map?v=4");
   m.decoding[1].reject(new Error("broken"));
   await settled();
-  assert.equal(img.getAttribute("src"), first, "v=3 failed");
-  m.frame("/map?v=4");
+  assert.equal(m.decoding.length, 3, "the latest frame is loaded right after the failure");
   m.decoding[2].resolve();
   await settled();
   assert.equal(img.getAttribute("src"), "/map?v=4");
+});
+
+test("a map frame that never ends loading gives way to the next one after a while", async () => {
+  const { now } = vc.window.Date;
+  try {
+    const m = mapCard();
+    const img = m.nodes[0];
+    m.frame("/map?v=2");
+    vc.window.Date.now = () => now() + 14000;
+    m.frame("/map?v=3");
+    assert.equal(m.decoding.length, 1);
+    vc.window.Date.now = () => now() + 16000;
+    m.frame("/map?v=4");
+    assert.equal(m.decoding.length, 2);
+    m.decoding[1].resolve();
+    await settled();
+    assert.equal(img.getAttribute("src"), "/map?v=4");
+    m.decoding[0].resolve();
+    await settled();
+    assert.equal(img.getAttribute("src"), "/map?v=4", "the late one does not come back over it");
+  } finally {
+    vc.window.Date.now = now;
+  }
+});
+
+test("Narwal: a new frame of the map camera is loaded in the card though its picture keeps its URL", async () => {
+  const m = mapCard();
+  const url = "/api/camera_proxy/camera.dustbusters_map?token=1";
+  const frame = (n) => {
+    const st = m.hass.states[CAM];
+    m.hass = { ...m.hass, states: { ...m.hass.states, [CAM]: { ...st, attributes: { ...st.attributes, entity_picture: url, render_count: n } } } };
+    m.card.hass = m.hass;
+  };
+  for (const n of [0, 1]) {
+    frame(n);
+    m.decoding[n].resolve();
+    await settled();
+    assert.equal(m.nodes[0].getAttribute("src"), `${url}&frame=${n}`);
+  }
+  frame(1);
+  assert.equal(m.decoding.length, 2, "the same frame is not loaded twice");
 });
 
 test("no map frame is loaded while the card is off-screen; the latest one is once it is back in view", async () => {
@@ -1534,6 +1594,31 @@ test("the enlarged map shows the new map frames", async () => {
   vc.window.fire("keydown", { key: "Escape" });
   // Closed: no frame is loaded for it any more.
   assert.equal(card._zoomImg, null);
+  delete vc.window.Image;
+});
+
+test("Narwal: the enlarged map shows a new frame of the map camera though its picture keeps its URL", async () => {
+  vc.window.Image = class {
+    getAttribute(name) {
+      return name === "src" ? this.src : null;
+    }
+    decode() {
+      return Promise.resolve();
+    }
+  };
+  const hass = makeHass();
+  const url = "/api/camera_proxy/camera.dustbusters_map?token=1";
+  const frame = (n) => ({ ...hass, states: { ...states, [MAP_ID]: { ...states[MAP_ID], attributes: { entity_picture: url, render_count: n } } } });
+  const card = new vc.VacuumCard();
+  card.setConfig({ device: "q5", show_map: "always", map_entity: MAP_ID });
+  card.hass = frame(0);
+  card._zoomMap(MAP_ID);
+  const img = vc.document.body.children.at(-1).children[0].children[0];
+  assert.equal(img.getAttribute("src"), `${url}&frame=0`);
+  card.hass = frame(1);
+  await new Promise((r) => setTimeout(r));
+  assert.equal(img.getAttribute("src"), `${url}&frame=1`);
+  vc.window.fire("keydown", { key: "Escape" });
   delete vc.window.Image;
 });
 

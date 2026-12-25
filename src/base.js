@@ -10,6 +10,9 @@ import { BASE_STYLE, DIALOG_STYLE } from "./styles.js";
 import { CONFIRM_GUARD_MS, DATA_IMGS, imgTag, isOutside, morph, watchOutside } from "./dom.js";
 import { FOCUS_SELECTOR, ROOM_ADAPTERS, ROOM_PASSES, VACUUM_ACTIONS, VACUUM_FEATURES, ZOOM_KEY, focusKey, roomItems, sortRooms } from "./actions.js";
 
+// A map frame still not loaded after this long no longer holds back the next one (see _syncMaps).
+const MAP_TIMEOUT_MS = 15000;
+
 export class VacuumBase extends HTMLElement {
   constructor() {
     super();
@@ -420,6 +423,9 @@ export class VacuumBase extends HTMLElement {
 
   // The map URL can change on every frame and is left out of the HTML: the next picture is loaded aside and only given
   // to the <img> once decoded, as an <img> still loading would show nothing if a render moved it (see _placeMaps).
+  // A frame still loading is left to finish, then the latest one is loaded: on a slow link, where a frame takes longer
+  // to load than the next one to come, dropping it each time would leave the map on its first picture. One that never
+  // ends gives way after MAP_TIMEOUT_MS; a failed one is not asked again, only the next.
   // The enlarged map (see _zoomMap) follows the frames the same way, under its own key.
   _syncMaps() {
     if (this._mapsPaused()) return;
@@ -438,15 +444,23 @@ export class VacuumBase extends HTMLElement {
       // keep_last_map: a frozen map keeps the frame it shows; only a picture never loaded yet gets one. The wash map
       // (a past job) is not frozen: it only changes with its URL's access token or with the next job.
       if (this._mapFrozen && !id.endsWith(WASH_SUFFIX)) continue;
-      if (this._mapNext.get(key)?.getAttribute("src") === url) continue;
-      const next = new Image();
-      next.src = url;
+      const loading = this._mapNext.get(key);
+      if (loading && (loading.url === url || Date.now() < loading.until)) continue;
+      const next = { img: new Image(), url, until: Date.now() + MAP_TIMEOUT_MS };
+      next.img.src = url;
       this._mapNext.set(key, next);
-      next.decode().then(
+      next.img.decode().then(
         () => {
-          if (this._mapNext.get(key) === next) nodeOf(key, id)?.setAttribute("src", url);
+          if (this._mapNext.get(key) !== next) return;
+          this._mapNext.delete(key);
+          nodeOf(key, id)?.setAttribute("src", url);
+          this._syncMaps();
         },
-        () => {},
+        () => {
+          if (this._mapNext.get(key) !== next) return;
+          next.until = 0;
+          this._syncMaps();
+        },
       );
     }
   }
