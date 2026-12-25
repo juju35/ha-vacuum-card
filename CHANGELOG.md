@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.28.2 - 2026-12-25
+
+### Fixes
+- Narwal: the map picture of the integration follows the robot while it cleans, in the card and enlarged (#137). It only changed when the page was reloaded or the camera's access token renewed.
+
 ## 2.28.1 - 2026-12-23
 
 ### Fixes

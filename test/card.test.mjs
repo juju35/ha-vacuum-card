@@ -1537,6 +1537,31 @@ test("the enlarged map shows the new map frames", async () => {
   delete vc.window.Image;
 });
 
+test("Narwal: a new frame of the map camera is loaded though its picture keeps its URL", async () => {
+  vc.window.Image = class {
+    getAttribute(name) {
+      return name === "src" ? this.src : null;
+    }
+    decode() {
+      return Promise.resolve();
+    }
+  };
+  const hass = makeHass();
+  const url = "/api/camera_proxy/camera.dustbusters_map?token=1";
+  const frame = (n) => ({ ...hass, states: { ...states, [MAP_ID]: { ...states[MAP_ID], attributes: { entity_picture: url, render_count: n } } } });
+  const card = new vc.VacuumCard();
+  card.setConfig({ device: "q5", show_map: "always", map_entity: MAP_ID });
+  card.hass = frame(0);
+  card._zoomMap(MAP_ID);
+  const img = vc.document.body.children.at(-1).children[0].children[0];
+  assert.equal(img.getAttribute("src"), `${url}&frame=0`);
+  card.hass = frame(1);
+  await new Promise((r) => setTimeout(r));
+  assert.equal(img.getAttribute("src"), `${url}&frame=1`);
+  vc.window.fire("keydown", { key: "Escape" });
+  delete vc.window.Image;
+});
+
 test("the header icon takes the worst of the status, the water tanks and the consumables", () => {
   const icon = (st) => newCard(makeHass(st)).shadowRoot.innerHTML.match(/class="logo-link type-icon( [a-z]+)?"/)?.[1]?.trim();
   // The mock's sensors are nearly due (2.5 h of 30 h).

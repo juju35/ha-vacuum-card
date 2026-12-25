@@ -617,7 +617,11 @@ export class VacuumCard extends VacuumBase {
 
   // Picture URL of a map key: the entity's picture, or the wash map of its last job (`<entity>#wash`).
   _mapUrl(key) {
-    if (!key?.endsWith(WASH_SUFFIX)) return this._s(key)?.attributes?.entity_picture;
+    if (!key?.endsWith(WASH_SUFFIX)) {
+      // Narwal: the camera keeps its URL from one frame to the next and counts them in `render_count`.
+      const { entity_picture: url, render_count: frame } = this._s(key)?.attributes || {};
+      return url && frame != null ? withQuery(url, "frame", encodeURIComponent(frame)) : url;
+    }
     const info = this._washInfo(this._s(key.slice(0, -WASH_SUFFIX.length)));
     return info?.found ? withQuery(info.url, "cleaning", "1") : undefined;
   }
