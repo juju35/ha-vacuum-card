@@ -99,4 +99,36 @@ for (const type of ["vacuum-card", "vacuum-mini-card"]) {
   });
 }
 
+test("vacuum-card: the names of the consumables are readable on a very narrow card", { skip: !browser && "no Chromium" }, async () => {
+  const page = await browser.newPage({ viewport: { width: 1000, height: 1600 } });
+  try {
+    await page.setContent('<!doctype html><body style="margin:0;font-family:Arial,sans-serif"></body>');
+    await page.addScriptTag({ content: HA_CARD });
+    await page.addScriptTag({ content: source });
+    const cut = await page.evaluate(
+      async ({ states, entities, devices }) => {
+        const out = [];
+        for (const language of ["en", "fr", "de"])
+          for (const show_controls of [true, false])
+            for (const width of [156, 180, 200, 220]) {
+              const card = document.createElement("vacuum-card");
+              card.style.cssText = `display:block;width:${width}px`;
+              card.setConfig({ device: "saros", show_map: "never", show_controls });
+              card.hass = { states, entities, devices, language, locale: { language }, themes: {}, callService() {} };
+              document.body.replaceChildren(card);
+              await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+              const labels = [...card.shadowRoot.querySelectorAll(".cons .lbl")];
+              if (!labels.length) out.push(`${width}: no consumable`);
+              for (const e of labels) if (e.scrollWidth > e.clientWidth || e.clientWidth < 60) out.push(`${language} ${width}: ${e.textContent}`);
+            }
+        return out;
+      },
+      { states, entities, devices },
+    );
+    assert.deepEqual(cut, []);
+  } finally {
+    await page.close();
+  }
+});
+
 test.after(() => browser?.close());

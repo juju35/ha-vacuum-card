@@ -83,6 +83,11 @@ export const FULL_STYLE = `
     .hero { gap: 10px; }
     .tiles.two { grid-template-columns: minmax(0, 1fr); }
   }
+  /* Too narrow for a consumable's name beside its value and reset button (a few letters left): on its own line. */
+  @container (max-width: 230px) {
+    .cons .lbl { grid-column: 2 / -1; white-space: normal; overflow-wrap: anywhere; }
+    .cons .v { grid-column: 2 / 4; text-align: left; }
+  }
   /* Below its 9 columns (a "1fr 1fr" layout-card or grid on a phone, ~156-200 px): the battery keeps its "100 %". */
   @container (max-width: 200px) {
     .picture { width: 48px; height: 56px; }
