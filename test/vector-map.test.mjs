@@ -183,3 +183,31 @@ test("valetudo-map-card gets every hass update, to load its new map frames", () 
   card.hass = next;
   assert.equal(card._vectorMap.hass, next);
 });
+
+test("map cards defined later: waited for once per page, and only the cards still on it are drawn again", async () => {
+  const waits = {};
+  const asked = [];
+  vc.window.customElements.whenDefined = (tag) => {
+    asked.push(tag);
+    return new Promise((resolve) => {
+      waits[tag] = resolve;
+    });
+  };
+  const make = () => {
+    const card = new vc.VacuumCard();
+    card.setConfig({ device: "saros" });
+    card.connectedCallback();
+    card.updates = 0;
+    card._update = () => card.updates++;
+    return card;
+  };
+  const gone = make();
+  const shown = make();
+  assert.deepEqual(asked, ["vacuum-map-card", "valetudo-map-card"]);
+  gone.disconnectedCallback();
+  waits["vacuum-map-card"]();
+  await new Promise((r) => setTimeout(r, 0));
+  assert.equal(gone.updates, 0);
+  assert.equal(shown.updates, 1);
+  shown.disconnectedCallback();
+});

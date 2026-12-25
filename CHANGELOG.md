@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.28.3 - 2026-12-25
+
+### Fixes
+- Cards that left the page are freed from the browser's memory. Without `valetudo-map-card` (or Vacuum Map) installed, every card ever shown was kept until the page was reloaded.
+
 ## 2.28.2 - 2026-12-25
 
 ### Fixes
