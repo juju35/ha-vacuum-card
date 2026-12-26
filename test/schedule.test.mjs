@@ -115,19 +115,23 @@ test("a start missed says so; one made in Scheduler is shown without the card's 
   assert.match(off.html(), /Planned · 1/);
 });
 
-test("a start is removed once confirmed", () => {
-  const { card, hass, html } = mount({ planned: true });
+const SLOT = { start: "10:00:00", stop: null, conditions: [], actions: [{ service: "button.press", entity_id: KITCHEN, service_data: {} }] };
+const SINGLE = { entity_id: "switch.schedule_kitchen", repeat_type: "single", timeslots: [SLOT] };
+
+test("a start is removed once confirmed", async () => {
+  const { card, hass, html } = mount({ planned: true, ws: [SINGLE] });
   click(card, { action: "plan_remove", entity: "switch.schedule_kitchen", label: "Kitchen" });
   assert.match(html(), /Remove the planned start of Kitchen\?/);
   assert.equal(hass.calls.length, 0);
   click(card, { action: "confirm_ok" });
+  await new Promise((r) => setTimeout(r));
   assert.deepEqual(plain(hass.calls), [["scheduler", "remove", { entity_id: "switch.schedule_kitchen" }]]);
 });
 
 test("a start is moved: its conditions, changed in Scheduler, are kept", async () => {
   const conditions = [{ entity_id: "alarm_control_panel.home", value: "armed_away", match_type: "is", attribute: null }];
   const slot = { start: "10:00:00", stop: null, conditions, condition_type: "or", track_conditions: false, actions: [{ service: "button.press", entity_id: KITCHEN, service_data: {} }] };
-  const { card, hass, html } = mount({ planned: true, ws: [{ entity_id: "switch.schedule_kitchen", timeslots: [slot] }] });
+  const { card, hass, html } = mount({ planned: true, ws: [{ ...SINGLE, timeslots: [slot] }] });
   click(card, { action: "plan_edit", entity: "switch.schedule_kitchen", label: "Kitchen" });
   assert.match(html(), /value="2025-12-01"[\s\S]*value="11:00"/);
   assert.doesNotMatch(html(), /when_now/);
@@ -140,6 +144,32 @@ test("a start is moved: its conditions, changed in Scheduler, are kept", async (
   assert.equal(data.timeslots[0].condition_type, "or");
   assert.equal("stop" in data.timeslots[0], false);
   assert.deepEqual(data.timeslots[0].conditions, [{ entity_id: "alarm_control_panel.home", value: "armed_away", match_type: "is" }]);
+});
+
+test("a start changed in Scheduler into more than a single one has no buttons", () => {
+  const id = "switch.schedule_kitchen";
+  const s = schedules.states[id];
+  for (const more of [{ weekdays: ["mon"] }, { timeslots: ["10:00:00", "18:00:00"] }, { entities: [KITCHEN, "light.hall"] }]) {
+    const { html } = mount({ planned: true, patch: { [id]: { ...s, attributes: { ...s.attributes, ...more } } } });
+    assert.match(html(), /Planned · 2/);
+    assert.equal(html().match(/data-action="plan_edit"/g).length, 1, JSON.stringify(more));
+    assert.equal(html().match(/data-action="plan_remove"/g).length, 1, JSON.stringify(more));
+  }
+});
+
+test("a start that repeats, or is gone, is left as it is, and the card says so", async () => {
+  const two = { ...SLOT, actions: [...SLOT.actions, ...SLOT.actions] };
+  for (const ws of [[], [{ ...SINGLE, repeat_type: "repeat" }], [{ ...SINGLE, timeslots: [two] }]])
+    for (const action of ["plan_edit", "plan_remove"]) {
+      const { card, hass } = mount({ planned: true, ws });
+      const said = [];
+      card.dispatchEvent = (ev) => said.push(ev);
+      click(card, { action, entity: SINGLE.entity_id, label: "Kitchen" });
+      click(card, { action: "confirm_ok" });
+      await new Promise((r) => setTimeout(r));
+      assert.equal(hass.calls.length, 0);
+      assert.equal(said.filter((ev) => ev.type === "hass-notification").length, 1);
+    }
 });
 
 test("a new planned start redraws the card, another schedule of the house does not", () => {

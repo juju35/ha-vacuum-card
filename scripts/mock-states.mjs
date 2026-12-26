@@ -515,7 +515,7 @@ export const historyResponse = (url) => {
 // Two starts of the Saros's routines, planned with the Scheduler integration, for a card where it is installed.
 const planned = (id, button, at) => [
   id,
-  { entity_id: id, state: "on", attributes: { timeslots: [`${at.slice(11, 16)}:00`], entities: [button], next_trigger: at, tags: ["vacuum-card"] } },
+  { entity_id: id, state: "on", attributes: { weekdays: ["daily"], timeslots: [`${at.slice(11, 16)}:00`], entities: [button], next_trigger: at, tags: ["vacuum-card"] } },
 ];
 export const schedules = {
   states: Object.fromEntries([

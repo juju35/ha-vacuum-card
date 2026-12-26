@@ -25,13 +25,19 @@ export const scheduleStates = (hass, buttons) =>
     .map((id) => hass.states[id])
     .filter((s) => s?.attributes.entities?.some((id) => buttons.includes(id)));
 
+// Still what the card makes, one press on one day: changed in Scheduler since (every Monday, a second action…), it is
+// Scheduler's to edit, as moving it here would lose the rest. The entity tells its days, times and entities;
+// `isSingleStart` reads the schedule itself, which also tells whether it repeats.
+const looksSingle = ({ weekdays, timeslots, entities }) => weekdays?.join() === "daily" && timeslots?.length === 1 && entities.length === 1;
+export const isSingleStart = (s) => s?.repeat_type === "single" && s.timeslots?.length === 1 && s.timeslots[0].actions?.length === 1;
+
 // The starts to come, the soonest first, and the ones missed (Home Assistant was off): a single start that has run is
 // removed by Scheduler, a minute later.
 export const plannedStarts = (hass, buttons, now = Date.now()) =>
   scheduleStates(hass, buttons)
     .map((s) => {
       const at = Date.parse(s.attributes.next_trigger);
-      const own = !!s.attributes.tags?.includes(SCHEDULE_TAG);
+      const own = !!s.attributes.tags?.includes(SCHEDULE_TAG) && looksSingle(s.attributes);
       return { id: s.entity_id, button: s.attributes.entities.find((id) => buttons.includes(id)), at, own, missed: own && s.state === "completed" && at < now, on: s.state === "on" && at >= now };
     })
     .filter((p) => p.on || p.missed)

@@ -7,7 +7,7 @@ import { STRINGS } from "./i18n/strings.js";
 import { VALETUDO_MAP, VECTOR_MAP, WASH_SUFFIX, ago, esc, findDevice, fitMap, hours, intlLocale, isValetudoError, lang, num, pretty, statusClass, svgIcon, t, tankClass, valetudoSensor, valid } from "./helpers.js";
 import { fitScene, vcIsNight, vcPlace, vcSceneSvg, vcSignSvg } from "./banner.js";
 import { BASE_STYLE, DIALOG_STYLE } from "./styles.js";
-import { SCHEDULE_TAG, canSchedule, firstChoice, homeTime, isPast, plannedStarts, scheduleData, scheduleStates } from "./schedule.js";
+import { SCHEDULE_TAG, canSchedule, firstChoice, homeTime, isPast, isSingleStart, plannedStarts, scheduleData, scheduleStates } from "./schedule.js";
 import { CONFIRM_GUARD_MS, DATA_IMGS, imgTag, isOutside, morph, watchOutside } from "./dom.js";
 import { FOCUS_SELECTOR, ROOM_ADAPTERS, ROOM_PASSES, VACUUM_ACTIONS, VACUUM_FEATURES, ZOOM_KEY, focusKey, roomItems, sortRooms } from "./actions.js";
 
@@ -615,18 +615,19 @@ export class VacuumBase extends HTMLElement {
       return;
     }
     this._closeConfirm();
-    if (remove) this._call("scheduler", "remove", { entity_id: remove });
-    else if (planned) this._moveStart(planned, entity, when);
+    if (remove) this._changeStart(remove, () => this._call("scheduler", "remove", { entity_id: remove }));
+    else if (planned) this._changeStart(planned, (slot) => this._call("scheduler", "edit", { entity_id: planned, ...scheduleData(entity, when, null, slot) }));
     else if (when) this._call("scheduler", "add", { ...scheduleData(entity, when, this._config.schedule_conditions), name: `${this._dev?.name || ""} ${name}`.trim(), tags: [SCHEDULE_TAG] });
     else this._call("button", "press", { entity_id: entity });
   }
 
-  // Its conditions, perhaps changed in Scheduler's own card, are read first and kept. Not read: nothing is changed.
-  async _moveStart(id, button, when) {
+  // A planned start is read first: its conditions, perhaps changed in Scheduler's own card, are kept. Gone, not read, or
+  // made more than a single start there: nothing is changed, and the card says so.
+  async _changeStart(id, change) {
     try {
-      const all = await this._hass.callWS({ type: "scheduler" });
-      const slot = all.find((s) => s.entity_id === id)?.timeslots?.[0];
-      if (slot) await this._call("scheduler", "edit", { entity_id: id, ...scheduleData(button, when, null, slot) });
+      const plan = (await this._hass.callWS({ type: "scheduler" })).find((s) => s.entity_id === id);
+      if (!isSingleStart(plan)) throw new Error("not a single start");
+      await change(plan.timeslots[0]);
     } catch (_e) {
       this.dispatchEvent(new CustomEvent("hass-notification", { detail: { message: this._t("schedule_failed") }, bubbles: true, composed: true }));
     }

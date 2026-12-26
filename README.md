@@ -247,7 +247,7 @@ language: fr
 
 With the [Scheduler](https://github.com/nielsfaber/scheduler-component) integration installed, a tap on a routine offers **Now** or **Later**. Later asks for the day and the time, on Home Assistant's clock, and plans a single start: tomorrow at 10:00, once, without an automation. Home Assistant starts the routine, whether the card is open or not. Without Scheduler, the confirmation is as before.
 
-The starts to come show under the routines, in **Planned**, the soonest first, each with a button to move it and one to remove it. They are in Scheduler too, with the tag `vacuum-card`; a schedule made there that presses one of the routines shows in the card as well, without the buttons. Once done, a start removes itself. If Home Assistant was off at that time, it stays with *Missed*, to be moved or removed.
+The starts to come show under the routines, in **Planned**, the soonest first, each with a button to move it and one to remove it. They are in Scheduler too, with the tag `vacuum-card`; a schedule made there that presses one of the routines shows in the card as well, without the buttons, and so does a start made more than a single one in Scheduler (every Monday, a second action…): it is edited there. Once done, a start removes itself. If Home Assistant was off at that time, it stays with *Missed*, to be moved or removed.
 
 To start only if nobody is home, say, list the conditions; all of them must be true at the time planned, or the start is skipped:
 
