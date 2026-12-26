@@ -7,6 +7,7 @@ import { STRINGS } from "./i18n/strings.js";
 import { VALETUDO_MAP, VECTOR_MAP, WASH_SUFFIX, ago, esc, findDevice, fitMap, hours, intlLocale, isValetudoError, lang, num, pretty, statusClass, svgIcon, t, tankClass, valetudoSensor, valid } from "./helpers.js";
 import { fitScene, vcIsNight, vcPlace, vcSceneSvg, vcSignSvg } from "./banner.js";
 import { BASE_STYLE, DIALOG_STYLE } from "./styles.js";
+import { SCHEDULE_TAG, canSchedule, firstChoice, homeTime, isPast, isSingleStart, plannedStarts, scheduleData, scheduleStates } from "./schedule.js";
 import { CONFIRM_GUARD_MS, DATA_IMGS, imgTag, isOutside, morph, watchOutside } from "./dom.js";
 import { FOCUS_SELECTOR, ROOM_ADAPTERS, ROOM_PASSES, VACUUM_ACTIONS, VACUUM_FEATURES, ZOOM_KEY, focusKey, roomItems, sortRooms } from "./actions.js";
 
@@ -32,6 +33,11 @@ export class VacuumBase extends HTMLElement {
     this.attachShadow({ mode: "open" });
     this._html = "";
     this.shadowRoot.addEventListener("click", (ev) => this._onClick(ev));
+    // The day and the time as they are typed: read at OK, no redraw meanwhile.
+    this.shadowRoot.addEventListener("input", (ev) => {
+      const key = /^when_(date|time)$/.exec(ev.target?.dataset?.action || "")?.[1];
+      if (key && this._confirm?.when) this._confirm.when = { ...this._confirm.when, [key]: ev.target.value };
+    });
     // No rewrite of the card between the press and the release: Home Assistant updates the card several times a
     // second, and a rewrite under the pointer replaces the element pressed, so that the click lands on the card itself
     // and does nothing. The pending render is done once released (after the click). The focus is only kept across
@@ -95,7 +101,7 @@ export class VacuumBase extends HTMLElement {
     if (!dev) return null;
     // map_entity (Xiaomi Cloud Map Extractor, Valetudo…) belongs to no device: its new map / rotated token re-renders too.
     const ids = [dev.vacuum, ...Object.values(dev.entities), ...Object.values(dev.dock), ...Object.values(dev.extra).flat(), this._config.map_entity];
-    return [h.entities, h.devices, h.language, h.locale, h.localize, h.formatEntityState, h.themes?.darkMode, h.config?.unit_system?.length, this._lastClean(dev), ...ids.map((id) => h.states[id])];
+    return [h.entities, h.devices, h.language, h.locale, h.localize, h.formatEntityState, h.themes?.darkMode, h.config?.unit_system?.length, this._lastClean(dev), canSchedule(h), ...ids.map((id) => h.states[id]), ...scheduleStates(h, dev.extra.button || [])];
   }
 
   get hass() {
@@ -215,7 +221,7 @@ export class VacuumBase extends HTMLElement {
     this._trackJob();
     let html = this._render();
     if (this._confirm) {
-      html = html.replace(/<ha-card>([\s\S]*)<\/ha-card>\s*$/, (_, inner) => `<ha-card class="dialog-open">${inner}${this._confirmHtml()}</ha-card>`);
+      html = html.replace(/<ha-card>([\s\S]*)<\/ha-card>\s*$/, (_, inner) => `<ha-card class="dialog-open${this._confirm.later || this._confirm.when ? " tall" : ""}">${inner}${this._confirmHtml()}</ha-card>`);
     }
     if (html !== this._html) {
       // The popup keeps its focus across the rewrite (OK, or Cancel when the user moved to it).
@@ -231,7 +237,7 @@ export class VacuumBase extends HTMLElement {
       this._placeVectorMap();
       if (kept) this._restoreFocus(kept);
       if (this._confirm) {
-        const sel = focused === "confirm_cancel" ? '[data-action="confirm_cancel"]' : ".modal .primary";
+        const sel = focused && focused !== "confirm_ok" && focused !== "confirm_backdrop" ? `.modal [data-action="${focused}"], .modal .primary` : ".modal .primary";
         // preventScroll: an update while the popup is open must not bring a scrolled page back to the card.
         this.shadowRoot.querySelector(sel)?.focus({ preventScroll: true });
       }
@@ -542,9 +548,12 @@ export class VacuumBase extends HTMLElement {
       ev.stopPropagation();
       const action = el?.dataset.action;
       if (action === "confirm_ok") {
-        const { entity } = this._confirm;
-        this._closeConfirm();
-        this._call("button", "press", { entity_id: entity });
+        this._confirmed();
+      } else if (action === "when_now" || action === "when_later") {
+        const later = action === "when_later";
+        this._confirm.when = later ? this._confirm.when || firstChoice(this._hass) : null;
+        this._confirm.past = false;
+        this._update();
       } else if (action === "confirm_cancel" || (action === "confirm_backdrop" && path[0] === el)) {
         this._closeConfirm();
       }
@@ -584,12 +593,49 @@ export class VacuumBase extends HTMLElement {
     if (action === "reset") {
       this._openConfirm({ entity, text: this._t("confirm_reset", { name: label }), ok: this._t("reset") });
     } else if (action === "routine") {
-      this._openConfirm({ entity, text: this._t("run_routine", { name: label }), ok: this._t("start") });
+      this._openConfirm({ entity, name: label, text: this._t("run_routine", { name: label }), ok: this._t("start"), later: canSchedule(this._hass) });
+    } else if (action === "plan_edit" || action === "plan_remove") {
+      const plan = this._planned(this._dev).find((p) => p.id === entity);
+      if (!plan) return;
+      if (action === "plan_remove") this._openConfirm({ remove: entity, text: this._t("remove_start", { name: label }), ok: this._t("remove") });
+      else this._openConfirm({ entity: plan.button, planned: entity, name: label, text: this._t("run_routine", { name: label }), when: plan.missed ? firstChoice(this._hass) : homeTime(this._hass, plan.at) });
     } else if (action) {
       this._call("vacuum", action, { entity_id: entity });
     } else if (entity) {
       this.dispatchEvent(new CustomEvent("hass-more-info", { detail: { entityId: entity }, bubbles: true, composed: true }));
     }
+  }
+
+  // OK in the popup: the button is pressed now or planned, a planned start is moved or removed.
+  _confirmed() {
+    const { entity, name, when, planned, remove } = this._confirm;
+    if (when && isPast(this._hass, when)) {
+      this._confirm.past = true;
+      this._update();
+      return;
+    }
+    this._closeConfirm();
+    if (remove) this._changeStart(remove, () => this._call("scheduler", "remove", { entity_id: remove }));
+    else if (planned) this._changeStart(planned, (slot) => this._call("scheduler", "edit", { entity_id: planned, ...scheduleData(entity, when, null, slot) }));
+    else if (when) this._call("scheduler", "add", { ...scheduleData(entity, when, this._config.schedule_conditions), name: `${this._dev?.name || ""} ${name}`.trim(), tags: [SCHEDULE_TAG] });
+    else this._call("button", "press", { entity_id: entity });
+  }
+
+  // A planned start is read first: its conditions, perhaps changed in Scheduler's own card, are kept. Gone, not read, or
+  // made more than a single start there: nothing is changed, and the card says so.
+  async _changeStart(id, change) {
+    try {
+      const plan = (await this._hass.callWS({ type: "scheduler" })).find((s) => s.entity_id === id);
+      if (!isSingleStart(plan)) throw new Error("not a single start");
+      await change(plan.timeslots[0]);
+    } catch (_e) {
+      this.dispatchEvent(new CustomEvent("hass-notification", { detail: { message: this._t("schedule_failed") }, bubbles: true, composed: true }));
+    }
+  }
+
+  // The planned starts of the routines of a device.
+  _planned(dev) {
+    return plannedStarts(this._hass, dev.extra.button || []);
   }
 
   // Confirmation before pressing a button entity (routine, consumable reset): Cancel does nothing.
@@ -613,12 +659,24 @@ export class VacuumBase extends HTMLElement {
     return `<style>${DIALOG_STYLE}</style><div class="backdrop" data-action="confirm_backdrop">
       <div class="modal" role="dialog" aria-modal="true">
         <div class="msg">${esc(c.text)}</div>
+        ${this._whenHtml(c)}
         <div class="modal-actions">
           <button class="btn" data-action="confirm_cancel"><span>${esc(this._t("cancel"))}</span></button>
-          <button class="btn primary" data-action="confirm_ok"><span>${esc(c.ok)}</span></button>
+          <button class="btn primary" data-action="confirm_ok"><span>${esc(c.when ? this._t("schedule") : c.ok)}</span></button>
         </div>
       </div>
     </div>`;
+  }
+
+  // Now or later (with Scheduler), then the day and the time.
+  _whenHtml(c) {
+    const pick = (action, icon, key, on) => `<button class="btn${on ? " on" : ""}" data-action="${action}" aria-pressed="${on}">${svgIcon(icon)}<span>${esc(this._t(key))}</span></button>`;
+    const field = (key, value, extra = "") => `<input class="when${this._hass.themes?.darkMode ? " dark" : ""}" type="${key}" data-action="when_${key}" value="${esc(value)}" aria-label="${esc(this._t(`when_${key}`))}"${extra} required>`;
+    return [
+      c.later ? `<div class="when-row">${pick("when_now", ICONS.play, "now", !c.when)}${pick("when_later", ICONS.clock, "later", !!c.when)}</div>` : "",
+      c.when ? `<div class="when-row">${field("date", c.when.date, ` min="${homeTime(this._hass, Date.now()).date}"`)}${field("time", c.when.time)}</div>` : "",
+      c.when && c.past ? `<div class="when-past" role="alert">${esc(this._t("past_time"))}</div>` : "",
+    ].join("");
   }
 
   // Translated state: card strings first (they follow the language option), then Home Assistant's

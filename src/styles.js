@@ -130,4 +130,14 @@ export const DIALOG_STYLE = `
            box-sizing: border-box; border-radius: 14px; padding: 16px; box-shadow: 0 8px 30px rgba(0,0,0,.4); display: flex; flex-direction: column; gap: 12px; }
   .modal .msg { font-size: 14px; line-height: 1.4; }
   .modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
+  ha-card.dialog-open.tall { min-height: 260px; }
+  .when-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .when-row > * { flex: 1 1 110px; box-sizing: border-box; min-width: 0; }
+  /* 16px: Safari on a phone zooms the page in on a smaller field */
+  .when { font: inherit; font-size: 16px; height: 40px; padding: 0 10px; border-radius: 10px; color: var(--primary-text-color); background: transparent;
+          border: 1px solid color-mix(in srgb, var(--primary-text-color, #212121) 30%, transparent); -webkit-appearance: none; appearance: none; }
+  /* The browser's own calendar and clock marks, and its pickers */
+  .when.dark { color-scheme: dark; }
+  .when:focus-visible { outline: 2px solid var(--primary-color, var(--vc-accent)); outline-offset: 1px; }
+  .when-past { font-size: 13px; color: color-mix(in srgb, var(--vc-crit) 60%, var(--primary-text-color)); }
 `;
