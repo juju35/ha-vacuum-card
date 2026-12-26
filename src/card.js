@@ -1,6 +1,7 @@
 // ---------------------------------------------------------------------------
 // Full card
 // ---------------------------------------------------------------------------
+import { fmtStart } from "./schedule.js";
 import { eufyDockKey, eufyTankClass } from "./eufy.js";
 import { DEFAULT_COLLAPSED, accentStyle } from "./integrations.js";
 import { ICONS } from "./icons.js";
@@ -40,6 +41,11 @@ export const FULL_STYLE = `
   .routines { display: flex; flex-wrap: wrap; gap: 6px; }
   .routines .btn { font-weight: 400; padding: 5px 11px 5px 7px; }
   .routines .btn .icon { color: var(--vc-accent); }
+  .plans { display: flex; flex-direction: column; gap: 6px; }
+  .plan { display: flex; align-items: center; gap: 6px; min-width: 0; padding: 6px 6px 6px 10px; border-radius: 10px; background: var(--secondary-background-color, rgba(127,127,127,.08)); }
+  .plan-text { flex: 1; min-width: 0; font-size: 13px; }
+  .plan-text > div { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .plan-text .muted { font-size: 12px; }
   .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 6px; }
   .tiles.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .tile { display: flex; flex-direction: column; gap: 2px; padding: 6px 10px; border-radius: 10px; min-width: 0;
@@ -168,7 +174,7 @@ export class VacuumCard extends VacuumBase {
     const status = this._status(dev);
     const parts = [this._hero(dev)];
     if (dev.vacuum && c.show_controls !== false) parts.push(`<div class="controls">${this._controls(dev)}</div>`, this._roomPanel(dev));
-    if (c.show_routines !== false) parts.push(this._routines(dev));
+    if (c.show_routines !== false) parts.push(this._routines(dev), this._schedules(dev));
     if (c.show_dock !== false) parts.push(this._dock(dev));
     if (c.show_consumables !== false) parts.push(this._consumables(dev));
     if (c.show_stats !== false) parts.push(this._stats(dev));
@@ -251,15 +257,36 @@ export class VacuumCard extends VacuumBase {
     </div>`;
   }
 
+  // The name of a routine: its button's, without the device's.
+  _routineName(dev, s) {
+    let name = s.attributes?.friendly_name || s.entity_id;
+    for (const p of [dev.rawName || dev.name, dev.name]) if (p && name.startsWith(`${p} `)) name = name.slice(p.length + 1);
+    return name;
+  }
+
+  // The starts planned for the routines, in this card or in Scheduler; only the card's own are moved or removed here.
+  _schedules(dev) {
+    const plans = this._planned(dev);
+    if (!plans.length) return "";
+    const rows = plans.map((p) => {
+      const s = this._s(p.button);
+      const name = s ? this._routineName(dev, s) : p.button;
+      const at = fmtStart(this._hass, this._locale(), p.at);
+      const btn = (action, icon, key) => `<button class="btn round" data-action="${action}" data-entity="${esc(p.id)}" data-label="${esc(name)}" title="${esc(this._t(key))}" aria-label="${esc(`${this._t(key)}: ${name}, ${at}`)}">${svgIcon(icon)}</button>`;
+      return `<div class="plan" data-key="${esc(p.id)}"><div class="plan-text clickable" role="button" tabindex="0" data-entity="${esc(p.id)}"><div>${esc(name)}</div><div class="muted">${esc(at)}${p.missed ? ` · ${esc(this._t("missed"))}` : ""}</div></div>${p.own ? btn("plan_edit", ICONS.edit, "edit") + btn("plan_remove", ICONS.bin, "remove") : ""}</div>`;
+    });
+    return `<div>
+      ${this._sectionTitle("schedules", ICONS.clock, `${this._t("schedules")} · ${plans.length}`)}
+      ${this._isCollapsed("schedules") ? "" : `<div class="plans">${rows.join("")}</div>`}
+    </div>`;
+  }
+
   _routines(dev) {
-    const prefix = dev.rawName || dev.name;
     // An Identify button (blinks / beeps the device) is no routine, whatever the integration.
     const buttons = (dev.extra.button || []).map((id) => this._s(id)).filter((s) => s && s.state !== "unavailable" && s.attributes?.device_class !== "identify");
     if (!buttons.length) return "";
     const items = buttons.map((s) => {
-      let name = s.attributes?.friendly_name || s.entity_id;
-      for (const p of [prefix, dev.name]) if (p && name.startsWith(`${p} `)) name = name.slice(p.length + 1);
-      return { id: s.entity_id, name };
+      return { id: s.entity_id, name: this._routineName(dev, s) };
     });
     items.sort((a, b) => a.name.localeCompare(b.name));
     // A routine runs on the robot: none while it is unavailable.

@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.29.0 - 2026-12-27
+
+### Features
+- **Start a routine later**: with the Scheduler integration installed, the confirmation of a routine offers **Now** or **Later**, then the day and the time. Home Assistant starts it once, the card closed or not. The starts to come show under the routines, in **Planned**, where they are moved or removed; one missed because Home Assistant was off says so. `schedule_conditions` (YAML) lists what must be true at that time: nobody home, the alarm off… Without Scheduler, nothing changes (#150).
+
 ## 2.28.3 - 2026-12-25
 
 ### Fixes

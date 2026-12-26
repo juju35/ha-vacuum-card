@@ -67,7 +67,7 @@ The cards work on top of the integrations you already use — [Roborock](https:/
 - Statistics: last clean, number of cleanings, total area and time
 - Map of the current floor while the robot is cleaning (or always, always folded when idle, or never), with optional cropping, enlarged full screen on click; any camera or image entity can be used (`map_entity`); with Valetudo, the map of [valetudo-map-card](https://github.com/Hypfer/lovelace-valetudo-map-card) when it is installed; with Dreame, the wash map of the last job (mopped areas and stains washed again) next to the live map
 - Room selector on the Start button: Roborock, Dreame Vacuum, Valetudo, and Xiaomi Miio with the `rooms` option (see [Room selection](#room-selection))
-- Roborock: routines of the Roborock app as one-tap buttons, dock (water tanks, detergent, auto-empty mode, mop drying, Empty bin / Wash mop / Dry mop buttons)
+- Roborock: routines of the Roborock app as one-tap buttons, or started [later](#planned-starts) with Scheduler, dock (water tanks, detergent, auto-empty mode, mop drying, Empty bin / Wash mop / Dry mop buttons)
 - Collapsible sections (statistics and dock folded by default)
 - Sections view: the full card takes 12 columns by default and at least 9, the mini card 6; narrow widths get their own layout (see [Screenshots](#screenshots))
 - Command buttons disabled while the vacuum is unavailable, and left out when the vacuum does not support them (no Pause or Dock on a robot without them)
@@ -226,14 +226,15 @@ language: fr
 | `valetudo_topic_prefix` | both | `valetudo` | Valetudo only: the MQTT topic prefix set in Valetudo (**Connectivity → MQTT**). The room selector sends its commands under this prefix. Change it only if you changed it in Valetudo. YAML only |
 | `zoom` | mini | `true` | Detail button at the top right of the mini card: it shows the full card's content (with the same options, so `show_modes`, `show_dock`, `show_map`, `collapsed`, `map_entity`, `crop`… can be set on the mini card too, in YAML or in its visual editor) and switches back to the compact view; a click outside the card also brings the compact view back. `false` removes the button |
 | `show_modes` | both | `true` | Cleaning mode, suction power, mop intensity and route |
-| `show_routines` | both | `true` | Routines buttons (Roborock integration; the favorites of the iRobot app with Roomba+) |
+| `show_routines` | both | `true` | Routines buttons (Roborock integration; the favorites of the iRobot app with Roomba+), and their [planned starts](#planned-starts) |
+| `schedule_conditions` | both | — | *YAML only.* What must be true for a planned routine to start (see [Planned starts](#planned-starts)) |
 | `show_dock` | both | `true` | Dock status (Roborock integration; the station sensors and buttons of Dreame Vacuum — self-wash base, auto-empty, clean / dirty water tanks, dust bag, detergent, drying; the Clean Base water tank of the iRobot Combo j9+) |
 | `show_consumables` | both | `true` | Maintenance (remaining time of brushes, filter, sensors…) |
 | `show_stats` | both | `true` | Cleaning statistics |
 | `show_map` | both | `cleaning` | Map of the current floor: `cleaning` (only while the robot is cleaning), `always` (or `true`), `always_folded` (always shown, as a collapsible **Map** section that is folded while the robot is idle and unfolds while it cleans — fold or unfold it by hand anytime) or `never` (or `false`). On the mini card, under the robot in the compact view |
 | `keep_last_map` | both | `false` | Once a cleaning job ends, the map keeps its last frame of the job — with the cleaned path — instead of the integration's next picture (Dreame and other integrations clear the path when the robot docks), until the next job starts. With `show_map: cleaning`, the map then also stays on screen after the job. Kept in the browser only: after a page reload, the integration's current picture is shown. Not used by the Vacuum Map live map (`vector_map`) |
 | `wash_map` | both | `true` | Dreame Vacuum: when the last job of the cleaning history has a wash map (the second map of the record in the Dreame app: mopped areas and the stains washed again), a **Live / Wash map** switch above the map shows it; a click enlarges it full screen. `false` hides the switch. See [Dreame wash map](#dreame-wash-map) |
-| `collapsed` | both | `[stats, dock]` | Sections folded by default, among `routines`, `dock`, `consumables` and `stats` (`[]` to unfold everything). Click a section title (or Tab to it and press Enter or Space) to fold or unfold it. The dock section unfolds on its own when the dock reports a problem |
+| `collapsed` | both | `[stats, dock]` | Sections folded by default, among `routines`, `schedules`, `dock`, `consumables` and `stats` (`[]` to unfold everything). Click a section title (or Tab to it and press Enter or Space) to fold or unfold it. The dock section unfolds on its own when the dock reports a problem |
 | `vector_map` | both | `true` | Roborock, Roomba+ (Vacuum Map 1.8.0 or later), Dreame (1.10.0 or later) Eufy (1.13.0 or later, robots with a map camera), Narwal and Ecovacs (1.14.0 or later; Ecovacs robots with a map image): the live map of [Vacuum Map](https://github.com/juju35/ha-vacuum-map) (rooms, path, robot, 2D / 3D, full screen) instead of the map picture, when it is installed |
 | `vector_map_options` | both | — | Options of the Vacuum Map card, e.g. `{view: 3d, rotation: 90}` (see its [options](https://github.com/juju35/ha-vacuum-map#card)). YAML only (the visual editor keeps it) |
 | `valetudo_map` | both | `true` | Valetudo: the map of [valetudo-map-card](https://github.com/Hypfer/lovelace-valetudo-map-card) (rooms, path, robot) instead of the map picture, when it is installed (see [Valetudo map](#valetudo-map)) |
@@ -241,6 +242,29 @@ language: fr
 | `map_entity` | both | — | Camera or image entity to show as the map instead of the integration's map, e.g. the camera of [Xiaomi Cloud Map Extractor](https://github.com/PiotrMachowski/Home-Assistant-custom-components-Xiaomi-Cloud-Map-Extractor) |
 | `crop` | both | — | Crop the map, in pixels of the map image: `top`, `bottom`, `left` and/or `right` (see below) |
 | `language` | both | Auto | Force language: `fr`, `en`, `de`, `es`, `sr`, `sr-Latn`, `it`, `nl`, `pt`, `pl`, `ro`, `da`, `sv`, `bg`, `ru`, `uk`, `hu`, `sk`, `cs`, `sl`, `lv` or `el` (auto-detects from HA settings) |
+
+### Planned starts
+
+With the [Scheduler](https://github.com/nielsfaber/scheduler-component) integration installed, a tap on a routine offers **Now** or **Later**. Later asks for the day and the time, on Home Assistant's clock, and plans a single start: tomorrow at 10:00, once, without an automation. Home Assistant starts the routine, whether the card is open or not. Without Scheduler, the confirmation is as before.
+
+The starts to come show under the routines, in **Planned**, the soonest first, each with a button to move it and one to remove it. They are in Scheduler too, with the tag `vacuum-card`; a schedule made there that presses one of the routines shows in the card as well, without the buttons. Once done, a start removes itself. If Home Assistant was off at that time, it stays with *Missed*, to be moved or removed.
+
+To start only if nobody is home, say, list the conditions; all of them must be true at the time planned, or the start is skipped:
+
+```yaml
+type: custom:vacuum-card
+schedule_conditions:
+  - entity_id: zone.home        # nobody home
+    value: 0
+  - entity_id: alarm_control_panel.home
+    value: disarmed
+    match_type: not             # is (default), not, below or above
+```
+
+They go with the starts planned from then on. To change those of a start already planned, edit it in Scheduler: moving it in the card keeps them.
+
+> [!NOTE]
+> A start also needs the robot at that time: if its routine is unavailable, it is skipped.
 
 ### Vacuum Map
 
@@ -357,6 +381,8 @@ Room selector (opened by the Start button):
 | Light | Dark |
 |---|---|
 | <img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/screenshots/card-rooms.png" alt="room selector" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/screenshots/card-rooms-dark.png" alt="room selector dark" width="400"> |
+| <img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/screenshots/card-schedule.png" alt="a routine started later" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/screenshots/card-schedule-dark.png" alt="a routine started later dark" width="400"> |
+| <img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/screenshots/card-planned.png" alt="planned starts" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/screenshots/card-planned-dark.png" alt="planned starts dark" width="400"> |
 
 Wet-dry vacuum (F25 Ultra):
 

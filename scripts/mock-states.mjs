@@ -511,3 +511,16 @@ export const historyResponse = (url) => {
   if (q.get("data") === "1") return { contentType: "application/json", body: JSON.stringify({ cleaning_map_data: { size: [0, 0] } }) };
   return { contentType: "image/svg+xml", body: q.get("cleaning") === "1" ? WASH_MAP : MAP };
 };
+
+// Two starts of the Saros's routines, planned with the Scheduler integration, for a card where it is installed.
+const planned = (id, button, at) => [
+  id,
+  { entity_id: id, state: "on", attributes: { timeslots: [`${at.slice(11, 16)}:00`], entities: [button], next_trigger: at, tags: ["vacuum-card"] } },
+];
+export const schedules = {
+  states: Object.fromEntries([
+    planned("switch.schedule_kitchen", "button.aspirateur_cuisine", "2025-12-01T10:00:00+00:00"),
+    planned("switch.schedule_bedrooms", "button.aspirateur_chambres", "2025-12-02T20:30:00+00:00"),
+  ]),
+  entities: Object.fromEntries(["switch.schedule_kitchen", "switch.schedule_bedrooms"].map((id) => [id, { entity_id: id, platform: "scheduler" }])),
+};

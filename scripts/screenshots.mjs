@@ -65,7 +65,7 @@ const page_html = (theme, width) => `<!doctype html><html><head><meta charset="u
 
 // Opens a card on a fresh page (its script declares top-level names, which cannot be evaluated twice in one page)
 // and mounts it with the mock hass; `overrides` patch the mock states for this shot only.
-async function openCard(browser, { file, type, config, theme, width, overrides }) {
+async function openCard(browser, { file, type, config, theme, width, overrides, schedules }) {
   // Same clock, time zone and locale on every run: the mock timestamps are relative to NOW (mock-states.mjs), so
   // "20 hours ago" and any formatted time read the same whenever and wherever the captures are rendered.
   const page = await browser.newPage({ deviceScaleFactor: 2, viewport: { width: 1000, height: 2000 }, timezoneId: "UTC", locale: "en-US" });
@@ -83,17 +83,17 @@ async function openCard(browser, { file, type, config, theme, width, overrides }
   await page.addScriptTag({ content: cardJs });
   await page.addScriptTag({ content: `window.inlinePictures = ${inlinePictures};` });
   await page.evaluate(
-    ({ type, config, states, entities, devices, overrides, maps, theme }) => {
+    ({ type, config, states, entities, devices, overrides, maps, theme, schedules }) => {
       for (const [id, o] of Object.entries(overrides || {})) states[id] = { ...states[id], ...o };
       const el = document.createElement(type);
       el.setConfig({ type: `custom:${type}`, ...config });
       el.hass = {
-        states, entities, devices, language: "en", locale: { language: "en" }, themes: { darkMode: theme === "dark" }, callService: () => {},
+        states, entities, devices, language: "en", locale: { language: "en" }, themes: { darkMode: theme === "dark" }, config: { time_zone: "UTC" }, services: schedules ? { scheduler: { add: {} } } : {}, callService: () => {},
         callWS: async () => ({ response: maps }),
       };
       document.getElementById("root").appendChild(el);
     },
-    { type, config, states, entities, devices, overrides, maps, theme }
+    { type, config, states: { ...states, ...schedules?.states }, entities: { ...entities, ...schedules?.entities }, devices, overrides, maps, theme, schedules: !!schedules }
   );
   return page;
 }

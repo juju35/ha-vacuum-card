@@ -230,6 +230,7 @@ export class VacuumCardEditor extends VacuumEditorBase {
             mode: "list",
             options: [
               ["routines", "routines"],
+              ["schedules", "schedules"],
               ["dock", "station"],
               ["consumables", "consumables"],
               ["stats", "statistics"],

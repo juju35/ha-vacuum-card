@@ -1,11 +1,15 @@
 // The README screenshots (PNG) and animations (GIF) rendered by scripts/screenshots.mjs.
 // Every capture has a twin in the other theme ("-dark" for a light capture, "-light" for a dark one)
 // that shows exactly the same state: only the theme differs (checked by test/screenshots.test.mjs).
-import { cleaning, returning, washing, drying, f25Cleaning, ecovacsCleaning, ecovacsReturning, ecovacsWashing, ecovacsDrying, dysonCleaning, dysonReturning, irobotCleaning, irobotReturning, irobotEmptying, braavaMopping, switchbotCleaning, switchbotReturning, switchbotS10Cleaning, narwalCleaning, eufyCleaning, dreameHistory } from "./mock-states.mjs";
+import { schedules, cleaning, returning, washing, drying, f25Cleaning, ecovacsCleaning, ecovacsReturning, ecovacsWashing, ecovacsDrying, dysonCleaning, dysonReturning, irobotCleaning, irobotReturning, irobotEmptying, braavaMopping, switchbotCleaning, switchbotReturning, switchbotS10Cleaning, narwalCleaning, eufyCleaning, dreameHistory } from "./mock-states.mjs";
 
 export const shots = [
   { file: "card", type: "vacuum-card", theme: "light", width: 460, config: {} },
   { file: "card-dark", type: "vacuum-card", theme: "dark", width: 460, config: {} },
+  { file: "card-schedule", type: "vacuum-card", theme: "light", width: 460, config: { show_dock: false, show_consumables: false, show_stats: false }, schedules, clicks: ['[data-entity="button.aspirateur_cuisine"]', '[data-action="when_later"]'] },
+  { file: "card-schedule-dark", type: "vacuum-card", theme: "dark", width: 460, config: { show_dock: false, show_consumables: false, show_stats: false }, schedules, clicks: ['[data-entity="button.aspirateur_cuisine"]', '[data-action="when_later"]'] },
+  { file: "card-planned", type: "vacuum-card", theme: "light", width: 460, config: { show_dock: false, show_consumables: false, show_stats: false }, schedules },
+  { file: "card-planned-dark", type: "vacuum-card", theme: "dark", width: 460, config: { show_dock: false, show_consumables: false, show_stats: false }, schedules },
   { file: "card-rooms", type: "vacuum-card", theme: "light", width: 460, config: { show_routines: false, show_dock: false, show_consumables: false, show_stats: false },
     clicks: ['[data-action="open_rooms"]', '[data-room="2"]', '[data-room="11"]', '[data-room="9"]', '[data-passes="2"]'] },
   { file: "card-rooms-dark", type: "vacuum-card", theme: "dark", width: 460, config: { show_routines: false, show_dock: false, show_consumables: false, show_stats: false },
