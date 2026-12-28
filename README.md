@@ -226,7 +226,7 @@ language: fr
 | `rooms` | both | — | Rooms of the room selector, as a list of `id` (segment id) and `name`, in the order shown: needed with Xiaomi Miio, which cannot list them; with Roborock, Dreame Vacuum and Valetudo, replaces the rooms read from the robot. See [Room selection](#room-selection) |
 | `valetudo_topic_prefix` | both | `valetudo` | Valetudo only: the MQTT topic prefix set in Valetudo (**Connectivity → MQTT**). The room selector sends its commands under this prefix. Change it only if you changed it in Valetudo. YAML only |
 | `zoom` | mini | `true` | Detail button at the top right of the mini card: it shows the full card's content (with the same options, so `show_modes`, `show_dock`, `show_map`, `collapsed`, `map_entity`, `crop`… can be set on the mini card too, in YAML or in its visual editor) and switches back to the compact view; a click outside the card also brings the compact view back. `false` removes the button |
-| `show_modes` | both | `true` | Cleaning mode, suction power, mop intensity and route |
+| `show_modes` | both | `true` | Cleaning mode, suction power, mop intensity and route; a tap on one opens its choices in the card, or its details when it can only be read |
 | `show_routines` | both | `true` | Routines buttons (Roborock integration; the favorites of the iRobot app with Roomba+), and their [planned starts](#planned-starts) |
 | `schedule_conditions` | both | — | *YAML only.* What must be true for a planned routine to start (see [Planned starts](#planned-starts)) |
 | `show_dock` | both | `true` | Dock status (Roborock integration; the station sensors and buttons of Dreame Vacuum — self-wash base, auto-empty, clean / dirty water tanks, dust bag, detergent, drying; the Clean Base water tank of the iRobot Combo j9+) |
@@ -433,6 +433,12 @@ DEEBOT X1 Omni renamed « Studio robot », set up with the Ecovacs integration, 
 |---|---|---|
 | Light | <img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/screenshots/card-ecovacs.png" alt="card ecovacs" width="360"> | <img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/screenshots/mini-card-ecovacs.png" alt="mini card ecovacs" width="400"> |
 | Dark | <img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/screenshots/card-ecovacs-dark.png" alt="card ecovacs dark" width="360"> | <img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/screenshots/mini-card-ecovacs-dark.png" alt="mini card ecovacs dark" width="400"> |
+
+A tap on the cleaning mode, the suction power, the mop intensity or the route opens its choices in the card:
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/screenshots/card-settings.png" alt="cleaning modes in the card" width="360"> | <img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/screenshots/card-settings-dark.png" alt="cleaning modes in the card, dark" width="360"> |
 
 Drawn Ecovacs models:
 

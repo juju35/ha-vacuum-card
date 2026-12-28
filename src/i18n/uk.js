@@ -29,6 +29,7 @@ export default {
   start_action: "Запустити: {name}",
   stop_action: "Зупинити: {name}",
   choose_rooms: "Кімнати для прибирання",
+  suction: "Потужність всмоктування",
   clean_rooms: "Прибрати ({n})",
   whole_home: "Увесь дім",
   select_all: "Усі",

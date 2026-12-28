@@ -29,6 +29,7 @@ export default {
   start_action: "Indítás: {name}",
   stop_action: "Leállítás: {name}",
   choose_rooms: "Takarítandó helyiségek",
+  suction: "Szívóerő",
   clean_rooms: "Takarítás ({n})",
   whole_home: "Az egész otthon",
   select_all: "Mind",

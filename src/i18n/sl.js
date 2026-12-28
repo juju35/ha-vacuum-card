@@ -29,6 +29,7 @@ export default {
   start_action: "Zaženi: {name}",
   stop_action: "Ustavi: {name}",
   choose_rooms: "Prostori za čiščenje",
+  suction: "Moč sesanja",
   clean_rooms: "Očisti ({n})",
   whole_home: "Ves dom",
   select_all: "Vse",

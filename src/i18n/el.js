@@ -29,6 +29,7 @@ export default {
   start_action: "Έναρξη: {name}",
   stop_action: "Διακοπή: {name}",
   choose_rooms: "Δωμάτια για καθαρισμό",
+  suction: "Ισχύς αναρρόφησης",
   clean_rooms: "Καθαρισμός ({n})",
   whole_home: "Όλο το σπίτι",
   select_all: "Όλα",

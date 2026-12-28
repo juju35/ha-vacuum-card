@@ -29,6 +29,7 @@ export default {
   start_action: "Sākt: {name}",
   stop_action: "Apturēt: {name}",
   choose_rooms: "Uzkopjamās telpas",
+  suction: "Sūkšanas jauda",
   clean_rooms: "Uzkopt ({n})",
   whole_home: "Visa māja",
   select_all: "Visas",

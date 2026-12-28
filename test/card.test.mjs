@@ -2127,3 +2127,40 @@ test("room_type: another room behind the device, in place of the living room", (
   assert.doesNotMatch(banner({ room_type: "kitchen" }), /<div class="vc-ground"/);
   assert.doesNotMatch(banner({ room_type: "none" }), /<svg class="room-furniture"/);
 });
+
+test("a setting opens its choices in the card and sends the one chosen (#155)", () => {
+  const hass = makeHass();
+  const card = new vc.VacuumCard();
+  card.setConfig({ device: "x1" });
+  card.hass = hass;
+  const html = () => card.shadowRoot.innerHTML;
+  const select = "select.studio_mode";
+  assert.match(html(), new RegExp(`data-action="open_setting" data-entity="${select}" aria-expanded="false"`));
+  click(card, { action: "open_setting", entity: select });
+  assert.match(html(), /aria-expanded="true"/);
+  assert.match(html(), /class="room on" data-action="set_setting"[^>]*data-value="vacuum_and_mop" aria-pressed="true"/);
+  click(card, { action: "set_setting", entity: select, value: "mop" });
+  assert.doesNotMatch(html(), /set_setting/, "closed once chosen");
+  // The suction power is the vacuum's own; one setting is open at a time, and a second tap closes it.
+  click(card, { action: "open_setting", entity: select });
+  click(card, { action: "open_setting", entity: "vacuum.studio" });
+  assert.match(html(), />Suction power</);
+  assert.doesNotMatch(html(), /data-value="mop"/);
+  click(card, { action: "set_setting", entity: "vacuum.studio", value: "max+" });
+  assert.equal(
+    JSON.stringify(hass.calls),
+    JSON.stringify([
+      ["select", "select_option", { entity_id: select, option: "mop" }],
+      ["vacuum", "set_fan_speed", { entity_id: "vacuum.studio", fan_speed: "max+" }],
+    ]),
+  );
+  click(card, { action: "open_setting", entity: select });
+  click(card, { action: "open_setting", entity: select });
+  assert.doesNotMatch(html(), /set_setting/);
+  // An option's text is escaped; a mode that is only read (a sensor) opens its details.
+  hass.states[select] = { ...hass.states[select], attributes: { ...hass.states[select].attributes, options: ["vacuum", '<img src=x onerror="a">'] } };
+  card.hass = { ...hass };
+  click(card, { action: "open_setting", entity: select });
+  assert.doesNotMatch(html(), /<img src=x/);
+  assert.equal(card._settingOf({ entity_id: "sensor.mode", state: "mop", attributes: { options: ["mop", "vacuum"] } }), null);
+});
