@@ -5,6 +5,7 @@ import { MODEL_PRESETS } from "./models.js";
 import { DEFAULT_COLLAPSED } from "./integrations.js";
 import { findDevice, lang, listDevices, mapIds, sameDeps, t } from "./helpers.js";
 import { VacuumCard } from "./card.js";
+import { ROOM_TYPES } from "./room-scene.js";
 
 export class VacuumEditorBase extends HTMLElement {
   // [name, default]
@@ -61,6 +62,7 @@ export class VacuumEditorBase extends HTMLElement {
           select: { mode: "dropdown", options: ["auto", "day", "night"].map((v) => ({ value: v, label: tr(`theme_${v}`) })) },
         },
       },
+      { name: "room_type", selector: { select: { mode: "dropdown", options: ["default", ...ROOM_TYPES].map((v) => ({ value: v, label: tr(`room_${v}`) })) } } },
       ...this.constructor.extraFields(tr),
       {
         type: "grid",
@@ -111,7 +113,7 @@ export class VacuumEditorBase extends HTMLElement {
       this._form.addEventListener("value-changed", (ev) => {
         ev.stopPropagation();
         const config = { ...ev.detail.value };
-        const defaults = { ...Object.fromEntries(toggles), image: "auto", color: "auto", illustration_theme: "auto", ...this.constructor.selects };
+        const defaults = { ...Object.fromEntries(toggles), image: "auto", color: "auto", illustration_theme: "auto", room_type: "default", ...this.constructor.selects };
         for (let [k, v] of Object.entries(config)) {
           // Keep the YAML minimal: drop empty values and options left at their default.
           if (v && typeof v === "object" && !Array.isArray(v)) {
@@ -125,7 +127,7 @@ export class VacuumEditorBase extends HTMLElement {
       });
       this.appendChild(this._form);
     }
-    const data = { image: "auto", color: "auto", illustration_theme: "auto", ...this.constructor.selects, ...this._config };
+    const data = { image: "auto", color: "auto", illustration_theme: "auto", room_type: "default", ...this.constructor.selects, ...this._config };
     if (data.show_map === true) data.show_map = "always";
     if (data.show_map === false) data.show_map = "never";
     // The nested form of an expandable section needs an object, even when the option is not set.

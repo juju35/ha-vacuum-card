@@ -20,6 +20,8 @@ export const shots = [
   { file: "card-xiaomi-dark", type: "vacuum-card", theme: "dark", width: 460, config: { device: "Robot vacuum", show_map: "always", map_entity: "camera.dustbusters_map" } },
   { file: "mini-card", type: "vacuum-mini-card", theme: "light", width: 380, config: {} },
   { file: "mini-card-dark", type: "vacuum-mini-card", theme: "dark", width: 380, config: {} },
+  { file: "mini-card-room", type: "vacuum-mini-card", theme: "light", width: 380, config: { room_type: "kitchen" } },
+  { file: "mini-card-room-dark", type: "vacuum-mini-card", theme: "dark", width: 380, config: { room_type: "kitchen" } },
   { file: "mini-card-f25", type: "vacuum-mini-card", theme: "light", width: 380, config: { device: "Roborock F25 Ultra" } },
   { file: "mini-card-f25-dark", type: "vacuum-mini-card", theme: "dark", width: 380, config: { device: "Roborock F25 Ultra" } },
   { file: "mini-card-xiaomi", type: "vacuum-mini-card", theme: "light", width: 380, config: { device: "Robot vacuum" } },

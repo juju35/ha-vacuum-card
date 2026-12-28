@@ -219,6 +219,7 @@ language: fr
 | `color` | both | `auto` | Color of the drawn picture: `auto` (per model), `white` or `dark` — for models sold in both colors (F25 Ultra, S7, Q5…); SwitchBot robots are drawn white, but the K11+ / K11+ Pro (also sold in black) |
 | `illustration` | both | `true` | Illustrated header: the device's picture in a living room, on a parquet strip; `false` keeps the classic header (icon, title, status chip) with the picture beside the battery |
 | `illustration_theme` | both | `auto` | Day or night look of the illustrated header: `auto` (follows the Home Assistant theme: night with a dark theme, day with a light theme), `day` or `night` |
+| `room_type` | both | — | The room behind the device of the illustrated header. Not set: the living room. `none`: a plain wall; or a room, with its walls, its floor and its furniture: `living`, `kitchen`, `dining`, `bedroom`, `kids`, `nursery`, `teen`, `guest`, `bathroom`, `toilets`, `hallway`, `entry`, `office`, `laundry`, `garage`, `workshop`, `cellar`, `attic`, `cinema`, `gym`, `games`, `loggia`, `veranda`, `terrace`, `garden`, `pool` |
 | `show_logo` | both | `true` | Show the header icon of the kind of device, colored with the device state (running: state color, at rest: grey, warning: amber, error: red), with the brand logo (opens the brand's site in a new tab), see [Brands](#brands) |
 | `show_controls` | both | `true` | Start / pause, stop, dock and locate buttons (robot vacuums), dock actions (empty bin, wash and dry mop) and maintenance reset buttons |
 | `room_selection` | both | `true` | Roborock, Dreame Vacuum, Valetudo and Xiaomi Miio (with `rooms`): the Start button opens the room selector; `false` starts a full cleaning right away |
@@ -363,6 +364,7 @@ Saros 20 with its dock, set up with the Roborock integration:
 |---|---|
 | <img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/screenshots/card.png" alt="card" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/screenshots/card-dark.png" alt="card dark" width="400"> |
 | <img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/screenshots/mini-card.png" alt="mini card" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/screenshots/mini-card-dark.png" alt="mini card dark" width="400"> |
+| <img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/screenshots/mini-card-room.png" alt="a robot in the kitchen, room_type: kitchen" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/screenshots/mini-card-room-dark.png" alt="a robot in the kitchen, room_type: kitchen, dark" width="400"> |
 
 Mini card zoomed in with its detail button (top right, click it again or anywhere outside the card to go back):
 

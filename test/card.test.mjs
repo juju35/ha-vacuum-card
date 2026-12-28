@@ -2112,3 +2112,18 @@ test("Eufy: status, station, maintenance, rooms and error read from entities wit
   assert.doesNotMatch(setup({}, "T2277").shadowRoot.innerHTML, /wash_mop/);
   assert.match(setup({}, "T9999").shadowRoot.innerHTML, /wash_mop/);
 });
+
+test("room_type: another room behind the device, in place of the living room", () => {
+  const banner = (config) => {
+    const card = new vc.VacuumCard();
+    card.setConfig({ device: "saros", show_map: "never", ...config });
+    card.hass = makeHass(states);
+    return card.shadowRoot.innerHTML;
+  };
+  assert.match(banner({}), /<div class="vc-ground"/);
+  assert.doesNotMatch(banner({}), /<svg class="room-backdrop"/);
+  assert.match(banner({ room_type: "kitchen" }), /<svg class="room-furniture"/);
+  assert.match(banner({ room_type: "kitchen" }), /\.room-furniture \{ position: absolute/, "in its place");
+  assert.doesNotMatch(banner({ room_type: "kitchen" }), /<div class="vc-ground"/);
+  assert.doesNotMatch(banner({ room_type: "none" }), /<svg class="room-furniture"/);
+});
