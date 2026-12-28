@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.31.0 - 2026-12-28
+
+### Features
+- **Cleaning settings in the card**: a tap on the cleaning mode, the suction power, the mop intensity or the route opens its choices in the card, like the rooms, instead of Home Assistant's window. The title of the choices still opens that window, with the history (#155).
+
 ## 2.30.0 - 2026-12-28
 
 ### Features

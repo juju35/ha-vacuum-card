@@ -29,6 +29,7 @@ export default {
   start_action: "Pornește: {name}",
   stop_action: "Oprește: {name}",
   choose_rooms: "Camere de curățat",
+  suction: "Putere de aspirare",
   clean_rooms: "Curăță ({n})",
   whole_home: "Toată locuința",
   select_all: "Toate",

@@ -116,8 +116,9 @@ export class VacuumBase extends HTMLElement {
     Promise.resolve().then(() => this._fitAfterCard());
     // Clicks inside a dialog (the more-info opened from the card) leave the card as it is.
     this._onOutside ??= (ev) => {
-      if ((!this._toggled?.size && !this._confirm) || !isOutside(this, ev)) return;
+      if ((!this._toggled?.size && !this._confirm && !this._setting) || !isOutside(this, ev)) return;
       this._toggled = new Map();
+      this._setting = null;
       if (this._confirm) this._closeConfirm();
       else this._update();
     };
@@ -169,6 +170,7 @@ export class VacuumBase extends HTMLElement {
     // Left (another dashboard view, a conditional card hidden): back to the defaults, so that the card does not come
     // back unfolded or with its popup open.
     this._toggled = new Map();
+    this._setting = null;
     this._confirm = null;
     this._mapView = "live";
     window.removeEventListener("keydown", this._onKey);
@@ -190,6 +192,7 @@ export class VacuumBase extends HTMLElement {
   setConfig(config) {
     if (!config) throw new Error("Invalid configuration");
     this._config = { ...config };
+    this._setting = null;
     // show_title / show_subtitle: the header's title / subtitle, hidden by the stylesheet
     this.toggleAttribute?.("hide-title", config.show_title === false);
     this.toggleAttribute?.("hide-subtitle", config.show_subtitle === false);
@@ -579,6 +582,23 @@ export class VacuumBase extends HTMLElement {
     // reaches a button before the card re-renders).
     if ((VACUUM_ACTIONS.has(action) || (action === "routine" && this._dev?.vacuum)) && this._offline(this._dev)) return;
     if (this._roomAction(action, entity, el.dataset.passes ?? el.dataset.room)) return;
+    if (action === "open_setting") {
+      this._setting = this._setting === entity ? null : entity;
+      this._rooms = null;
+      return this._update();
+    }
+    if (action === "set_setting") {
+      this._setting = null;
+      this._update();
+      // From the keyboard: back on the tag, the choice being gone.
+      if (ev.detail === 0) [...this.shadowRoot.querySelectorAll('[data-action="open_setting"]')].find((n) => n.dataset.entity === entity)?.focus({ preventScroll: true });
+      // The choice in force is not sent again.
+      if (this._offline(this._dev) || el.getAttribute?.("aria-pressed") === "true") return;
+      const { value } = el.dataset;
+      return entity.startsWith("vacuum.")
+        ? this._call("vacuum", "set_fan_speed", { entity_id: entity, fan_speed: value })
+        : this._call("select", "select_option", { entity_id: entity, option: value });
+    }
     if (action === "zoom_map") return this._zoomMap(entity);
     if (action === "map_view") {
       this._mapView = el.dataset.view;
@@ -1028,6 +1048,7 @@ export class VacuumBase extends HTMLElement {
     const r = this._rooms;
     switch (action) {
       case "open_rooms": {
+        this._setting = null;
         const vac = this._s(entity);
         const adapter = ROOM_ADAPTERS[this._dev?.platform];
         const list = this._configRooms();

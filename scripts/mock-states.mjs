@@ -176,8 +176,8 @@ eco("sensor.studio_brosse_laterale", "lifespan_side_brush", "54", { unit_of_meas
 eco("sensor.studio_filtre", "lifespan_filter", "38", { unit_of_measurement: "%" });
 eco("sensor.studio_serpilliere", "lifespan_round_mop", "8", { unit_of_measurement: "%" });
 for (const k of ["brush", "side_brush", "filter", "round_mop"]) eco(`button.studio_reset_${k}`, `reset_lifespan_${k}`, "unknown");
-eco("select.studio_mode", "work_mode", "vacuum_and_mop", { options: ["vacuum", "mop", "vacuum_and_mop", "mop_after_vacuum"] });
-eco("select.studio_eau", "water_amount", "high", { options: ["low", "medium", "high", "ultrahigh"] });
+eco("select.studio_mode", "work_mode", "vacuum_and_mop", { friendly_name: "Studio robot Cleaning mode", options: ["vacuum", "mop", "vacuum_and_mop", "mop_after_vacuum"] });
+eco("select.studio_eau", "water_amount", "high", { friendly_name: "Studio robot Water flow", options: ["low", "medium", "high", "ultrahigh"] });
 eco("sensor.studio_station", "station_state", "idle", { device_class: "enum", options: ["idle", "emptying_dustbin", "washing_mop", "drying_mop"] });
 eco("image.studio_carte", "map", hoursAgo(2), { entity_picture: `data:image/svg+xml;base64,${Buffer.from(MAP).toString("base64")}` });
 

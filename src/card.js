@@ -5,10 +5,11 @@ import { fmtStart } from "./schedule.js";
 import { eufyDockKey, eufyTankClass } from "./eufy.js";
 import { DEFAULT_COLLAPSED, accentStyle } from "./integrations.js";
 import { ICONS } from "./icons.js";
-import { CONSUMABLES, VALETUDO_MAP, DREAME_DOCK_TILES, NARWAL_DOCK_FLAGS, TIME_UNITS, WASH_SUFFIX, areaUnitOf, dreameDockClass, esc, findDevice, fitMap, fmtHours, fmtNum, historyKey, hours, lastHistoryUrl, mapIds, num, pretty, resolve, statusClass, svgIcon, tankClass, valid, embeddedMap, withQuery } from "./helpers.js";
+import { CONSUMABLES, VALETUDO_MAP, DREAME_DOCK_TILES, NARWAL_DOCK_FLAGS, TIME_UNITS, WASH_SUFFIX, areaUnitOf, dreameDockClass, esc, findDevice, fitMap, fmtHours, fmtNum, historyKey, hours, lang, lastHistoryUrl, mapIds, num, pretty, resolve, statusClass, svgIcon, tankClass, valid, embeddedMap, withQuery } from "./helpers.js";
 import { BANNER_STYLE } from "./banner.js";
 import { BASE_STYLE } from "./styles.js";
-import { ZOOM_KEY } from "./actions.js";
+import { VACUUM_FEATURES, ZOOM_KEY } from "./actions.js";
+import { STRINGS } from "./i18n/strings.js";
 import { VacuumBase } from "./base.js";
 
 export const FULL_STYLE = `
@@ -27,6 +28,9 @@ export const FULL_STYLE = `
          background: var(--secondary-background-color, rgba(127,127,127,.12)); color: var(--primary-text-color); white-space: nowrap;
          max-width: 100%; min-width: 0; box-sizing: border-box; }
   .tag span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .tag.on { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--vc-accent) 60%, transparent); }
+  .tag .chev { margin-left: -2px; }
+  .tag.on .chev { transform: rotate(180deg); }
   .tag .icon { width: 14px; height: 14px; color: var(--secondary-text-color); }
   .controls { display: flex; flex-wrap: wrap; gap: 6px; }
   .controls .btn { flex: 1 1 auto; }
@@ -223,7 +227,14 @@ export class VacuumCard extends VacuumBase {
 
     if (this._config.show_modes !== false) {
       const tags = [];
-      const tag = (id, icon, text) => (text ? `<span class="tag clickable" role="button" tabindex="0" data-entity="${esc(id)}">${svgIcon(icon)}<span>${esc(text)}</span></span>` : "");
+      // A setting with choices opens them in the card, the others the details of their entity.
+      const tag = (id, icon, text) => {
+        if (!text) return "";
+        const st = this._s(id);
+        if (this._offline(dev) || !this._settingOf(st)) return `<span class="tag clickable" role="button" tabindex="0" data-entity="${esc(id)}">${svgIcon(icon)}<span>${esc(text)}</span></span>`;
+        const open = this._setting === id;
+        return `<span class="tag clickable${open ? " on" : ""}" role="button" tabindex="0" data-action="open_setting" data-entity="${esc(id)}" aria-expanded="${open}">${svgIcon(icon)}<span>${esc(text)}</span>${svgIcon(ICONS.chevron_down, "chev")}</span>`;
+      };
       const mode = this._s(e.cleaning_mode);
       if (valid(mode) && mode.state !== "not_available") tags.push(tag(mode.entity_id, ICONS.mode, this._fmt(mode, "v_", dev.platform === "robovac_mqtt" && mode.state === "Vacuum and mop" ? "vac_and_mop" : undefined)));
       const vac = this._s(dev.vacuum);
@@ -237,7 +248,7 @@ export class VacuumCard extends VacuumBase {
       if (valid(mop)) tags.push(tag(mop.entity_id, ICONS.water, this._fmt(mop)));
       const route = this._s(e.cleaning_route) || this._s(e.mop_mode);
       if (valid(route)) tags.push(tag(route.entity_id, ICONS.route, this._fmt(route)));
-      if (tags.length) lines.push(`<div class="tags">${tags.join("")}</div>`);
+      if (tags.length) lines.push(`<div class="tags">${tags.join("")}</div>`, this._settingPanel(dev));
     }
 
     return `<div class="hero">
@@ -254,6 +265,45 @@ export class VacuumCard extends VacuumBase {
         }
         ${lines.join("")}
       </div>
+    </div>`;
+  }
+
+  // The choices of a setting: the options of a select, or the suction powers of a vacuum that takes one. Null when there
+  // is nothing to choose (a sensor, a single choice).
+  _settingOf(st) {
+    if (!valid(st)) return null;
+    const domain = st.entity_id.split(".")[0];
+    const a = st.attributes || {};
+    if (domain === "select" && a.options?.length > 1) return { options: a.options, now: st.state };
+    if (domain === "vacuum" && (a.supported_features === undefined || a.supported_features & VACUUM_FEATURES.fan_speed) && a.fan_speed_list?.length > 1) return { options: a.fan_speed_list, now: a.fan_speed, fan: true };
+    return null;
+  }
+
+  // A choice, as its tag says it: the card's own words, then Home Assistant's, then the raw value made readable.
+  _choiceText(dev, st, fan, option) {
+    if (dev.platform === "robovac_mqtt" && option === "Vacuum and mop") return this._fmt(st, "v_", "vac_and_mop");
+    const own = STRINGS[lang(this._hass, this._config)][`v_${String(option).toLowerCase()}`];
+    if (own || fan || !this._hass.formatEntityState) return this._fmt(st, "v_", option);
+    try {
+      return this._hass.formatEntityState(st, option) || pretty(option);
+    } catch (_e) {
+      return pretty(option);
+    }
+  }
+
+  // The open setting: its choices as those of the room selector; its title opens the details of the entity.
+  _settingPanel(dev) {
+    const st = this._setting ? this._s(this._setting) : null;
+    const setting = st && !this._offline(dev) ? this._settingOf(st) : null;
+    if (!setting) return "";
+    const title = setting.fan ? this._t("suction") : this._routineName(dev, st);
+    const choice = (o) => {
+      const on = o === setting.now;
+      return `<button class="room${on ? " on" : ""}" data-action="set_setting" data-entity="${esc(st.entity_id)}" data-value="${esc(o)}" aria-pressed="${on}">${esc(this._choiceText(dev, st, setting.fan, o))}</button>`;
+    };
+    return `<div class="rooms setting" role="group" aria-label="${esc(title)}">
+      <div class="rooms-title clickable" role="button" tabindex="0" data-entity="${esc(st.entity_id)}">${esc(title)}</div>
+      <div class="room-list">${setting.options.map(choice).join("")}</div>
     </div>`;
   }
 

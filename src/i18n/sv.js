@@ -29,6 +29,7 @@ export default {
   start_action: "Starta: {name}",
   stop_action: "Stoppa: {name}",
   choose_rooms: "Rum att städa",
+  suction: "Sugeffekt",
   clean_rooms: "Städa ({n})",
   whole_home: "Hela hemmet",
   select_all: "Alla",

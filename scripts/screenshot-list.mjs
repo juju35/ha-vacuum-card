@@ -37,6 +37,9 @@ export const shots = [
   { file: "mini-card-xiaomi-dark", type: "vacuum-mini-card", theme: "dark", width: 380, config: { device: "Robot vacuum" } },
   { file: "card-ecovacs", type: "vacuum-card", theme: "light", width: 460, config: { device: "Studio robot", show_map: "always", collapsed: ["stats"] } },
   { file: "card-ecovacs-dark", type: "vacuum-card", theme: "dark", width: 460, config: { device: "Studio robot", show_map: "always", collapsed: ["stats"] } },
+  // The cleaning mode opened from its tag.
+  ...["light", "dark"].map((theme) => ({ file: `card-settings${theme === "dark" ? "-dark" : ""}`, type: "vacuum-card", theme, width: 460,
+    config: { device: "Studio robot", show_map: "never", show_consumables: false, show_stats: false, show_dock: false }, clicks: ['[data-action="open_setting"]'] })),
   { file: "mini-card-ecovacs", type: "vacuum-mini-card", theme: "light", width: 380, config: { device: "Studio robot" } },
   { file: "mini-card-ecovacs-dark", type: "vacuum-mini-card", theme: "dark", width: 380, config: { device: "Studio robot" } },
   { file: "card-dyson", type: "vacuum-card", theme: "dark", width: 460, config: { device: "Toy room robot" } },

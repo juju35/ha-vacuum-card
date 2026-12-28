@@ -29,6 +29,7 @@ export default {
   start_action: "Spustiť: {name}",
   stop_action: "Zastaviť: {name}",
   choose_rooms: "Miestnosti na upratanie",
+  suction: "Sací výkon",
   clean_rooms: "Upratať ({n})",
   whole_home: "Celá domácnosť",
   select_all: "Všetky",

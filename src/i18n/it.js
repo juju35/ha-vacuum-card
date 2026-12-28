@@ -29,6 +29,7 @@ export default {
   start_action: "Avvia: {name}",
   stop_action: "Ferma: {name}",
   choose_rooms: "Stanze da pulire",
+  suction: "Potenza di aspirazione",
   clean_rooms: "Pulisci ({n})",
   whole_home: "Tutta la casa",
   select_all: "Tutte",
