@@ -10,6 +10,7 @@ import { BASE_STYLE, DIALOG_STYLE } from "./styles.js";
 import { SCHEDULE_TAG, canSchedule, firstChoice, homeTime, isPast, isSingleStart, plannedStarts, scheduleData, scheduleStates } from "./schedule.js";
 import { CONFIRM_GUARD_MS, DATA_IMGS, imgTag, isOutside, morph, watchOutside } from "./dom.js";
 import { FOCUS_SELECTOR, ROOM_ADAPTERS, ROOM_PASSES, VACUUM_ACTIONS, VACUUM_FEATURES, ZOOM_KEY, focusKey, roomItems, sortRooms } from "./actions.js";
+import { fitRoom, roomBackdrop, roomTypeOf } from "./room-scene.js";
 
 // A map frame still not loaded after this long no longer holds back the next one (see _syncMaps).
 const MAP_TIMEOUT_MS = 15000;
@@ -306,6 +307,7 @@ export class VacuumBase extends HTMLElement {
       }
       if (cut || out) t.classList.replace("below", "dotonly");
     }
+    fitRoom(this.shadowRoot);
     fitScene(this.shadowRoot, ".htext :is(.name, .line2, .chip)", 0.4);
   }
 
@@ -879,6 +881,7 @@ export class VacuumBase extends HTMLElement {
   _banner(dev, status, sub) {
     const c = this._config;
     const night = vcIsNight(this._hass, c);
+    const room = roomTypeOf(c);
     const pic = this._picture(dev, status);
     const zoom = this._zoomButton();
     const error = (status && statusClass(status.state) === "crit") || !!this._error(dev) || !!this._dockProblem(dev);
@@ -892,8 +895,8 @@ export class VacuumBase extends HTMLElement {
       : "";
     return `
       <div class="banner${night ? " night" : ""}">
-        <div class="vc-ground" aria-hidden="true"></div>
-        <div class="vc-scene">${vcSceneSvg(night, { out: status?.state === "cleaning", error })}${art}${error && art ? vcSignSvg() : ""}</div>
+        ${room ? roomBackdrop(room, night, [386, 46, 70, 46]) : '<div class="vc-ground" aria-hidden="true"></div>'}
+        <div class="vc-scene">${vcSceneSvg(night, { bare: !!room, out: status?.state === "cleaning", error })}${art}${error && art ? vcSignSvg() : ""}</div>
         <div class="htext">
           ${c.show_logo !== false ? this._logo(dev, this._iconState(dev, status)) : ""}
           <div class="titles">
