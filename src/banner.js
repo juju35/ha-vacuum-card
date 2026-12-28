@@ -1,6 +1,7 @@
 // ---------------------------------------------------------------------------
 // Shared styles
 // ---------------------------------------------------------------------------
+import { ROOM_STYLE } from "./room-scene.js";
 
 // ---------------------------------------------------------------------------
 // Illustrated header ("banner", 90 px): the title on the wall of a living room at the left, the card's own picture of
@@ -84,7 +85,7 @@ export const fitScene = (root, text, limit) => {
   banner.style.setProperty("--sf0", `${from}px`);
   banner.style.setProperty("--sf1", `${from + Math.round(box.width * 0.15)}px`);
 };
-export const BANNER_STYLE = `
+export const BANNER_STYLE = `${ROOM_STYLE}
   .banner { position: relative; overflow: hidden; height: 90px; background: linear-gradient(#fff, #fff) 0 calc(100% - 10px) / 100% 6px no-repeat, linear-gradient(#fdf4e7, #f3e2ca); color: #0d2a45; --vc-scene-w: min(200px, 58%); }
   .banner.night { background: linear-gradient(#5d6580, #5d6580) 0 calc(100% - 10px) / 100% 6px no-repeat, linear-gradient(#3a3f52, #4b5168); color: #fff; }
   /* --vc-scene-w is the width the text leaves the picture, which fades in after it (--sf0, --sf1: see fitScene). */

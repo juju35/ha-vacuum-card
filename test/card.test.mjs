@@ -2123,6 +2123,7 @@ test("room_type: another room behind the device, in place of the living room", (
   assert.match(banner({}), /<div class="vc-ground"/);
   assert.doesNotMatch(banner({}), /<svg class="room-backdrop"/);
   assert.match(banner({ room_type: "kitchen" }), /<svg class="room-furniture"/);
+  assert.match(banner({ room_type: "kitchen" }), /\.room-furniture \{ position: absolute/, "in its place");
   assert.doesNotMatch(banner({ room_type: "kitchen" }), /<div class="vc-ground"/);
   assert.doesNotMatch(banner({ room_type: "none" }), /<svg class="room-furniture"/);
 });
