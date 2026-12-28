@@ -192,6 +192,7 @@ export class VacuumBase extends HTMLElement {
   setConfig(config) {
     if (!config) throw new Error("Invalid configuration");
     this._config = { ...config };
+    this._setting = null;
     // show_title / show_subtitle: the header's title / subtitle, hidden by the stylesheet
     this.toggleAttribute?.("hide-title", config.show_title === false);
     this.toggleAttribute?.("hide-subtitle", config.show_subtitle === false);
@@ -589,7 +590,10 @@ export class VacuumBase extends HTMLElement {
     if (action === "set_setting") {
       this._setting = null;
       this._update();
-      if (this._offline(this._dev)) return;
+      // From the keyboard: back on the tag, the choice being gone.
+      if (ev.detail === 0) [...this.shadowRoot.querySelectorAll('[data-action="open_setting"]')].find((n) => n.dataset.entity === entity)?.focus({ preventScroll: true });
+      // The choice in force is not sent again.
+      if (this._offline(this._dev) || el.getAttribute?.("aria-pressed") === "true") return;
       const { value } = el.dataset;
       return entity.startsWith("vacuum.")
         ? this._call("vacuum", "set_fan_speed", { entity_id: entity, fan_speed: value })

@@ -2162,5 +2162,19 @@ test("a setting opens its choices in the card and sends the one chosen (#155)", 
   card.hass = { ...hass };
   click(card, { action: "open_setting", entity: select });
   assert.doesNotMatch(html(), /<img src=x/);
+  // The choice in force is not sent again; a new configuration closes the setting.
+  const sent = hass.calls.length;
+  let pressed = null;
+  const chosen = { dataset: { action: "set_setting", entity: select, value: "vacuum" }, getAttribute: () => pressed };
+  const press = () => card._onClick({ detail: 1, composedPath: () => [chosen], stopPropagation() {} });
+  pressed = "true";
+  press();
+  assert.equal(hass.calls.length, sent);
+  pressed = "false";
+  press();
+  assert.equal(hass.calls.length, sent + 1);
+  click(card, { action: "open_setting", entity: select });
+  card.setConfig({ device: "x1" });
+  assert.doesNotMatch(html(), /set_setting/);
   assert.equal(card._settingOf({ entity_id: "sensor.mode", state: "mop", attributes: { options: ["mop", "vacuum"] } }), null);
 });
