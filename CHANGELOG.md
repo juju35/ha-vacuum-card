@@ -7,7 +7,7 @@
 - Its header is illustrated like the other cards' (`illustration: false` for the plain one), with how many robots work or are to check, and a button that sends them all to their dock when several are out.
 - A home with a **single robot** gets that robot's own header, with its buttons, rather than a list of one.
 - Its visual editor lists the robots: drag them in the order you want, tap a picture to choose another one or its colour, hide one with its eye.
-- The page never jumps: a card unfolds under the row of its tile, and the tiles keep their places for a minute after they moved or the card was touched.
+- The page never jumps: a card unfolds under the row of its tile, and the tiles keep their places for a minute after they moved or the card was touched (ten seconds for a new alert).
 
 ## 2.31.0 - 2026-12-28
 

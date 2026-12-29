@@ -119,6 +119,7 @@ export class VacuumOverviewCard extends OvCard {
       tone: TONES[cls] || REST,
       on: cls !== "rest",
       na,
+      urgent: !na && cls === "crit",
       rank: na ? 0 : RANKS[cls] || 0,
       whole: works,
       kindName: MODEL_PRESETS.find((m) => m.value === (conf.image && conf.image !== "auto" ? conf.image : dev.model))?.label || dev.model || "",
