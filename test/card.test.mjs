@@ -534,7 +534,7 @@ test("vacuum-card is the card; roborock-card and robot-vacuum-card stay as alias
     assert.match(card.shadowRoot.innerHTML, /title="Roborock"/);
   }
   for (const t of ["roborock-mini-card", "robot-vacuum-mini-card"]) assert.ok(new (get(t))() instanceof vc.VacuumMiniCard, t);
-  assert.equal(vc.window.customCards.map((c) => c.type).join(), "vacuum-card,vacuum-mini-card");
+  assert.equal(vc.window.customCards.map((c) => c.type).join(), "vacuum-card,vacuum-mini-card,vacuum-overview-card");
   assert.ok(get("vacuum-card-editor") && get("vacuum-mini-card-editor"));
 });
 

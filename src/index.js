@@ -18,6 +18,7 @@ import { pickerDefine } from "./picker.js";
 import { VERSION } from "./constants.js";
 import { VacuumCard } from "./card.js";
 import { VacuumMiniCard } from "./mini-card.js";
+import { VacuumOverviewCard, VacuumOverviewCardEditor } from "./overview-card.js";
 import { VacuumCardEditor, VacuumMiniCardEditor } from "./editor.js";
 
 // ---------------------------------------------------------------------------
@@ -29,6 +30,8 @@ const define = (name, cls) => {
 };
 define("vacuum-card", VacuumCard);
 define("vacuum-mini-card", VacuumMiniCard);
+define("vacuum-overview-card", VacuumOverviewCard);
+define("vacuum-overview-card-editor", VacuumOverviewCardEditor);
 // Former types, kept so that existing dashboards keep working: same cards under another name. A custom element class
 // can only be defined once, hence the subclasses. If another card already registered "vacuum-card" (such as
 // denysdovhan/vacuum-card, loaded first), these types are the way to use this one.
@@ -53,6 +56,11 @@ for (const card of [
     type: "vacuum-mini-card",
     name: "Vacuum Mini Card",
     description: "Compact Roborock, Xiaomi, Dreame, Ecovacs, Dyson, iRobot, SwitchBot, Narwal, Eufy, Valetudo or Matter robot vacuum overview: status, battery, current room and quick controls.",
+  },
+  {
+    type: "vacuum-overview-card",
+    name: "Vacuum Overview",
+    description: "The robot vacuums of a room or of the home, one tile each: what each one does, its battery, what needs a hand, its buttons, unfolded into its full card.",
   },
 ]) {
   if (!window.customCards.some((c) => c.type === card.type))

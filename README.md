@@ -77,6 +77,26 @@ The cards work on top of the integrations you already use — [Roborock](https:/
 - Light and dark mode, English, French, German, Spanish, Serbian (Cyrillic and Latin), Italian, Dutch, European Portuguese, Polish, Romanian, Danish, Swedish, Bulgarian, Russian, Ukrainian, Hungarian, Slovak, Czech, Slovenian, Latvian and Greek
 - Single file, no external dependency, the logos and pictures are embedded
 
+### Vacuum Overview
+
+`custom:vacuum-overview-card` — The robot vacuums of `entities`, else of `area`, else of the whole home, one tile each.
+
+- **On a tile**: a robot at work takes the whole row, with its room, how far it is and its pause / dock buttons; the others are small, with their battery; what needs a hand (an error, a dock to see to, a worn part) is written on the tile, in red or amber; a tap on the rest unfolds the **full card** under its row, folded back by its cross, Escape, a second tap or a click elsewhere; a long press opens the device's dialog
+- **Illustrated header**, like the other cards': the robot that needs a hand, else the one at work, in what it does, how many work, and a button that sends them all to their dock; `illustration: false` for the plain header
+- **Robots** are found through the registries, as on the full card; lawn mowers are left out
+- **A single device** gets a header of its own, with its buttons, rather than a list of one
+- **Its visual editor** lists the devices: drag them in the order you want (or move them with ↑ and ↓), tap a picture to choose another one, hide one with its eye
+
+| Overview | Unfolded |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/screenshots/overview-tiles.png" alt="The overview" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/screenshots/overview-open.png" alt="A device unfolded" width="400"> |
+| <img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/screenshots/overview-tiles-dark.png" alt="The overview, dark theme" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/screenshots/overview-open-dark.png" alt="A device unfolded, dark theme" width="400"> |
+
+| `illustration: false` | A single device |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/screenshots/overview-plain.png" alt="The overview without its picture" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/screenshots/overview-single.png" alt="A single device" width="400"> |
+| <img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/screenshots/overview-plain-dark.png" alt="The overview without its picture, dark theme" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-vacuum-card/main/screenshots/overview-single-dark.png" alt="A single device, dark theme" width="400"> |
+
 ## Supported integrations
 
 | Integration | Brands | What the cards show |
@@ -319,6 +339,35 @@ crop:
 In the visual editor, the values are under **Map crop (pixels)**.
 
 Click the map to open it full screen; click anywhere or press Escape to close it.
+
+### Vacuum Overview options
+
+```yaml
+type: custom:vacuum-overview-card
+
+# The robots of a list, in its order
+type: custom:vacuum-overview-card
+title: Robots
+entities:
+  - vacuum.ground_floor
+  - entity: vacuum.upstairs
+    name: Upstairs
+    image: qrevo
+    color: dark
+```
+
+| Option | Type | Default | Description |
+|---|---|---|---|
+| `area` | string | the whole home | The room whose devices are shown |
+| `entities` | list | the ones found | The devices shown, in this order. An item is an entity id, or an object with `entity` and its options, which its unfolded card then has too: `name`, `hidden: true` (kept in the list, not shown), `image`, `color`, `collapsed`, `rooms`… |
+| `exclude` | list | | Devices left out of the ones found (YAML only) |
+| `title` | string | the room's name | Card title |
+| `sort` | string | `state`, or `config` with `entities` | `state` (what works or needs a hand first), `config` (the order of the list) or `name`. The tiles keep their places for a minute after they moved or the card was touched (ten seconds for a new alert), and while one is unfolded: never under a finger about to tap again. |
+| `columns` | number | `2` | Tiles in a row, 1 to 4; one on a very narrow card |
+| `illustration` | boolean | `true` | The illustrated header (`false`: the plain header) |
+| `illustration_theme` | string | `auto` | `auto` (night with a dark theme), `day` or `night` |
+| `room_type` | string | `default` | The room of the header, as on the other cards |
+| `language` | string | Home Assistant's | The card's language |
 
 ## Screenshots
 
