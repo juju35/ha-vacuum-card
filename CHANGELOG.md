@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.33.1 - 2026-12-29
+
+### Fixes
+- The Narwal logo is on a transparent background: it had a grey checkerboard behind it.
+
 ## 2.33.0 - 2026-12-29
 
 ### Features
