@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.32.2 - 2026-12-29
+
+### Fixes
+- **Overview on a phone**: the only button of a tile is round, as on a wide screen, no longer stretched over its width.
+
 ## 2.32.1 - 2026-12-29
 
 ### Performance
