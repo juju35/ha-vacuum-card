@@ -896,16 +896,23 @@ export class VacuumBase extends HTMLElement {
     return this._config.illustration !== false;
   }
 
+  // The picture of the header: the room, and the device in what it does. `block`: draws the device's picture.
+  _sceneOf(dev, status, block) {
+    const night = vcIsNight(this._hass, this._config);
+    const room = roomTypeOf(this._config);
+    const pic = this._picture(dev, status);
+    const error = (status && statusClass(status.state) === "crit") || !!this._error(dev) || !!this._dockProblem(dev);
+    const art = pic ? `<div class="vc-dev" style="${vcPlace(pic)}">${block(pic)}</div>` : "";
+    return `${room ? roomBackdrop(room, night, [386, 46, 70, 46]) : '<div class="vc-ground" aria-hidden="true"></div>'}
+        <div class="vc-scene">${vcSceneSvg(night, { bare: !!room, out: status?.state === "cleaning", error })}${art}${error && art ? vcSignSvg() : ""}</div>`;
+  }
+
   // The banner: the icon, the title and the status (then `sub`) on the wall at the left, the device's picture (opens
   // the vacuum) standing on the parquet at the right.
   _banner(dev, status, sub) {
     const c = this._config;
     const night = vcIsNight(this._hass, c);
-    const room = roomTypeOf(c);
-    const pic = this._picture(dev, status);
     const zoom = this._zoomButton();
-    const error = (status && statusClass(status.state) === "crit") || !!this._error(dev) || !!this._dockProblem(dev);
-    const art = pic ? `<div class="vc-dev" style="${vcPlace(pic)}">${this._pictureBlock(dev, status, pic)}</div>` : "";
     // The status pill right after the title (on its own line under the subtitle when it does not fit there), in
     // the colour of the header icon.
     const st = status
@@ -915,8 +922,7 @@ export class VacuumBase extends HTMLElement {
       : "";
     return `
       <div class="banner${night ? " night" : ""}">
-        ${room ? roomBackdrop(room, night, [386, 46, 70, 46]) : '<div class="vc-ground" aria-hidden="true"></div>'}
-        <div class="vc-scene">${vcSceneSvg(night, { bare: !!room, out: status?.state === "cleaning", error })}${art}${error && art ? vcSignSvg() : ""}</div>
+        ${this._sceneOf(dev, status, (pic) => this._pictureBlock(dev, status, pic))}
         <div class="htext">
           ${c.show_logo !== false ? this._logo(dev, this._iconState(dev, status)) : ""}
           <div class="titles">

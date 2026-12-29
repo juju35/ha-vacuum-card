@@ -3,6 +3,8 @@
 // that shows exactly the same state: only the theme differs (checked by test/screenshots.test.mjs).
 import { schedules, cleaning, returning, washing, drying, f25Cleaning, ecovacsCleaning, ecovacsReturning, ecovacsWashing, ecovacsDrying, dysonCleaning, dysonReturning, irobotCleaning, irobotReturning, irobotEmptying, braavaMopping, switchbotCleaning, switchbotReturning, switchbotS10Cleaning, narwalCleaning, eufyCleaning, dreameHistory } from "./mock-states.mjs";
 
+const OVERVIEW = ["vacuum.aspirateur", "vacuum.studio", "vacuum.couloir", "vacuum.grenier", "vacuum.salle_de_jeux"];
+
 export const shots = [
   { file: "card", type: "vacuum-card", theme: "light", width: 460, config: {} },
   { file: "card-dark", type: "vacuum-card", theme: "dark", width: 460, config: {} },
@@ -18,6 +20,15 @@ export const shots = [
   { file: "card-f25-dark", type: "vacuum-card", theme: "dark", width: 460, config: { device: "Roborock F25 Ultra" } },
   { file: "card-xiaomi", type: "vacuum-card", theme: "light", width: 460, config: { device: "Robot vacuum", show_map: "always", map_entity: "camera.dustbusters_map" } },
   { file: "card-xiaomi-dark", type: "vacuum-card", theme: "dark", width: 460, config: { device: "Robot vacuum", show_map: "always", map_entity: "camera.dustbusters_map" } },
+  // The overview: its tiles, a robot unfolded, its plain header, a single robot.
+  { file: "overview-tiles", type: "vacuum-overview-card", theme: "light", width: 460, overrides: cleaning, config: { entities: OVERVIEW } },
+  { file: "overview-tiles-dark", type: "vacuum-overview-card", theme: "dark", width: 460, overrides: cleaning, config: { entities: OVERVIEW } },
+  { file: "overview-open", type: "vacuum-overview-card", theme: "light", width: 460, overrides: cleaning, config: { entities: OVERVIEW }, clicks: ['[data-k="o-vacuum.studio"]'] },
+  { file: "overview-open-dark", type: "vacuum-overview-card", theme: "dark", width: 460, overrides: cleaning, config: { entities: OVERVIEW }, clicks: ['[data-k="o-vacuum.studio"]'] },
+  { file: "overview-plain", type: "vacuum-overview-card", theme: "light", width: 460, overrides: cleaning, config: { entities: OVERVIEW, illustration: false } },
+  { file: "overview-plain-dark", type: "vacuum-overview-card", theme: "dark", width: 460, overrides: cleaning, config: { entities: OVERVIEW, illustration: false } },
+  { file: "overview-single", type: "vacuum-overview-card", theme: "light", width: 460, overrides: cleaning, config: { entities: ["vacuum.aspirateur"] } },
+  { file: "overview-single-dark", type: "vacuum-overview-card", theme: "dark", width: 460, overrides: cleaning, config: { entities: ["vacuum.aspirateur"] } },
   { file: "mini-card", type: "vacuum-mini-card", theme: "light", width: 380, config: {} },
   { file: "mini-card-dark", type: "vacuum-mini-card", theme: "dark", width: 380, config: {} },
   { file: "mini-card-room", type: "vacuum-mini-card", theme: "light", width: 380, config: { room_type: "kitchen" } },
