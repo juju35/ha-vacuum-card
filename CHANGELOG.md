@@ -1,14 +1,12 @@
 # Changelog
 
-## 2.32.2 - 2026-12-29
-
-### Fixes
-- **Overview on a phone**: the only button of a tile is round, as on a wide screen, no longer stretched over its width.
-
 ## 2.32.1 - 2026-12-29
 
 ### Performance
 - The card is lighter (500 → 428 KB, 186 → 131 KB compressed): the brand logos it carries are stored in fewer colors.
+
+### Fixes
+- **Overview on a phone**: the only button of a tile is round, as on a wide screen, no longer stretched over its width.
 
 ## 2.32.0 - 2026-12-29
 
