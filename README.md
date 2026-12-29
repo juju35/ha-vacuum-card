@@ -81,7 +81,7 @@ The cards work on top of the integrations you already use — [Roborock](https:/
 
 `custom:vacuum-overview-card` — The robot vacuums of `entities`, else of `area`, else of the whole home, one tile each.
 
-- **On a tile**: a robot at work takes the whole row, with its room, how far it is and its pause / dock buttons; the others are small, with their battery; what needs a hand (an error, a dock to see to, a worn part) is written on the tile, in red or amber; a tap on the rest unfolds the **full card** under the header, folded back by its cross, Escape, a second tap or a click elsewhere; a long press opens the device's dialog
+- **On a tile**: a robot at work takes the whole row, with its room, how far it is and its pause / dock buttons; the others are small, with their battery; what needs a hand (an error, a dock to see to, a worn part) is written on the tile, in red or amber; a tap on the rest unfolds the **full card** under its row, folded back by its cross, Escape, a second tap or a click elsewhere; a long press opens the device's dialog
 - **Illustrated header**, like the other cards': the robot that needs a hand, else the one at work, in what it does, how many work, and a button that sends them all to their dock; `illustration: false` for the plain header
 - **Robots** are found through the registries, as on the full card; lawn mowers are left out
 - **A single device** gets a header of its own, with its buttons, rather than a list of one
@@ -362,7 +362,7 @@ entities:
 | `entities` | list | the ones found | The devices shown, in this order. An item is an entity id, or an object with `entity` and its options, which its unfolded card then has too: `name`, `hidden: true` (kept in the list, not shown), `image`, `color`, `collapsed`, `rooms`… |
 | `exclude` | list | | Devices left out of the ones found (YAML only) |
 | `title` | string | the room's name | Card title |
-| `sort` | string | `state`, or `config` with `entities` | `state` (what works or needs a hand first), `config` (the order of the list) or `name` |
+| `sort` | string | `state`, or `config` with `entities` | `state` (what works or needs a hand first), `config` (the order of the list) or `name`. The tiles keep their places for a minute after they moved or the card was touched, and while one is unfolded: never under a finger about to tap again. |
 | `columns` | number | `2` | Tiles in a row, 1 to 4; one on a very narrow card |
 | `illustration` | boolean | `true` | The illustrated header (`false`: the plain header) |
 | `illustration_theme` | string | `auto` | `auto` (night with a dark theme), `day` or `night` |

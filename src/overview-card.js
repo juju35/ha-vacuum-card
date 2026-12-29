@@ -124,7 +124,7 @@ export class VacuumOverviewCard extends OvCard {
       kindName: MODEL_PRESETS.find((m) => m.value === (conf.image && conf.image !== "auto" ? conf.image : dev.model))?.label || dev.model || "",
       pic: pic ? `<img src="${esc(pic)}" alt="">` : svgIcon(ICONS[deviceTypeOf(dev)] || ICONS.home),
       actions,
-      bar: done ? { level: Math.min(1, done / 100) } : null,
+      bar: done ? { level: Math.min(100, Math.round(done)) / 100 } : null,
     };
   }
 

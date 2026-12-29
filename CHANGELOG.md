@@ -3,10 +3,11 @@
 ## 2.32.0 - 2026-12-29
 
 ### Features
-- **Vacuum Overview** (`custom:vacuum-overview-card`): the robot vacuums of a room (`area`), of a list (`entities`) or of the whole home. A robot at work takes the whole row, with its room, its progress and its buttons; the others are small tiles with their battery, and what needs a hand is written on them. A tap on a tile unfolds the full card under the header.
+- **Vacuum Overview** (`custom:vacuum-overview-card`): the robot vacuums of a room (`area`), of a list (`entities`) or of the whole home. A robot at work takes the whole row, with its room, its progress and its buttons; the others are small tiles with their battery, and what needs a hand is written on them. A tap on a tile unfolds the full card under its row.
 - Its header is illustrated like the other cards' (`illustration: false` for the plain one), with how many robots work or are to check, and a button that sends them all to their dock when several are out.
 - A home with a **single robot** gets that robot's own header, with its buttons, rather than a list of one.
 - Its visual editor lists the robots: drag them in the order you want, tap a picture to choose another one or its colour, hide one with its eye.
+- The page never jumps: a card unfolds under the row of its tile, and the tiles keep their places for a minute after they moved or the card was touched.
 
 ## 2.31.0 - 2026-12-28
 
