@@ -153,7 +153,7 @@ Or manually:
 
 ### Upgrading from ha-roborock-card (1.x)
 
-The repository was renamed from `ha-roborock-card` to `ha-vacuum-card` (GitHub redirects the former address, the Marketplace keeps updating it) and the file from `roborock-card.js` to `vacuum-card.js`. With the Marketplace, check after the update that **Settings → Dashboards → ⋮ → Resources** points to `vacuum-card.js` (`/local/community/ha-vacuum-card/vacuum-card.js` for a new install; an existing install may keep its `ha-roborock-card` folder) and remove the former `roborock-card.js` resource. For a manual install, replace the file and the resource URL as above; the releases still carry a `roborock-card.js` copy for the transition. Dashboards using `custom:roborock-card` keep working: the former types stay registered (see [Card types](#card-types)).
+The repository was renamed from `ha-roborock-card` to `ha-vacuum-card` (GitHub redirects the former address, the Marketplace keeps updating it) and the file from `roborock-card.js` to `vacuum-card.js`. With the Marketplace, check after the update that **Settings → Dashboards → ⋮ → Resources** points to `vacuum-card.js` (`/local/community/ha-vacuum-card/vacuum-card.js` for a new install; an existing install may keep its `ha-roborock-card` folder) and remove the former `roborock-card.js` resource. For a manual install, replace the file and the resource URL as above; the releases still carry a small `roborock-card.js` for the transition, which only loads `vacuum-card.js` from the same folder: install both. Dashboards using `custom:roborock-card` keep working: the former types stay registered (see [Card types](#card-types)).
 
 ## Configuration
 
@@ -1002,7 +1002,7 @@ Models the cards recognize from the model id the integration reports (drawn pict
 
 ```bash
 npm install
-npm run build        # bundles src/vacuum-card.js + the logos of images/ into dist/vacuum-card.js (and a dist/roborock-card.js copy)
+npm run build        # bundles src/vacuum-card.js + the logos of images/ into dist/vacuum-card.js (and dist/roborock-card.js, which loads it)
 npm run check        # builds and checks the card (run in CI)
 node scripts/models.mjs  # renders the drawn model galleries (images/models-*.svg) and the recognized models list of the README
 npm run screenshots  # renders the cards (and one GIF per animated state, needs ffmpeg) with mock data into screenshots/
@@ -1016,7 +1016,7 @@ The source is split into ES modules under `src/` (entry `src/index.js`, one file
 
 1. Bump `version` in `package.json`
 2. Add a `## <version>` section at the top of [CHANGELOG.md](https://github.com/juju35/ha-vacuum-card/blob/main/CHANGELOG.md)
-3. Merge to `main`, then run the **Release** workflow by hand (`gh workflow run release.yml`): it builds the card, creates the tag and the GitHub release with the changelog section as notes, and attaches `vacuum-card.js` (and the `roborock-card.js` copy)
+3. Merge to `main`, then run the **Release** workflow by hand (`gh workflow run release.yml`): it builds the card, creates the tag and the GitHub release with the changelog section as notes, and attaches `vacuum-card.js` (and `roborock-card.js`, which loads it)
 
 ## Translations
 

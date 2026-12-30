@@ -77,13 +77,13 @@ const main = async () => {
   const target = `${root}dist/vacuum-card.js`;
   mkdirSync(`${root}dist`, { recursive: true });
   writeFileSync(target, out);
-  // Same file under the former name, attached to the releases for manual installs that still load it.
-  writeFileSync(`${root}dist/roborock-card.js`, out);
-  console.log(`Built dist/vacuum-card.js and dist/roborock-card.js (${(out.length / 1024).toFixed(1)} KB)`);
+  // The former name, for the resources that still point to it: a line that loads the card, which must be beside it.
+  writeFileSync(`${root}dist/roborock-card.js`, `import("./vacuum-card.js?v=${pkg.version}").catch((err) => console.error("roborock-card.js only loads vacuum-card.js, which must be in the same folder", err));\n`);
+  console.log(`Built dist/vacuum-card.js (${(out.length / 1024).toFixed(1)} KB)`);
 
   // Translations: English stays in the bundle, each other language goes to dist/vacuum-card.i18n.<lang>.js,
   // fetched when a card needs it (scripts/i18n-split.mjs).
-  splitDist(`${root}dist`, "vacuum-card.js", { version: pkg.version, aliases: ["roborock-card.js"] });
+  splitDist(`${root}dist`, "vacuum-card.js", { version: pkg.version });
 };
 
 if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) await main();
