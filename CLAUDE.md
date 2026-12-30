@@ -69,6 +69,7 @@ This builds on other Home Assistant integrations, so keep the `## Supported inte
 - `src/` holds ES modules (entry `src/index.js`), bundled by esbuild in `scripts/build.mjs` into the flat classic script `dist/vacuum-card.js`; no `import`/`export` may be left in the bundle.
 - Translations: one file per language in `src/i18n/<lang>.js` (`export default { … };`), gathered by `src/i18n/strings.js` and inlined back into a single `STRINGS` literal at build for `scripts/i18n-split.mjs`.
 - Tests evaluate the bundle (`test/source.mjs`), not a source file.
+- `npm run build` ends with `scripts/minify.mjs` (esbuild): what is released and captured is minified, never the sources or what the unit tests read.
 
 ## Translations
 - English is the source. Keep every language in sync when a user-facing string changes.
