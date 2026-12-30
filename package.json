@@ -5,8 +5,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node scripts/build.mjs",
-    "check": "node scripts/build.mjs && node --check dist/vacuum-card.js",
+    "build": "node scripts/build.mjs && node scripts/minify.mjs",
+    "check": "npm run build && node --check dist/vacuum-card.js",
     "test": "node --test test/*.test.mjs",
     "screenshots": "node scripts/screenshots.mjs"
   },
