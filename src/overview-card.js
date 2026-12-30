@@ -31,6 +31,11 @@ export class VacuumOverviewCard extends OvCard {
     .pic img { width: 100%; height: 100%; object-fit: contain; }
     .icon { fill: currentColor; }`;
 
+  // The drawings a device of `entities` can have, for a page that lets them be chosen (see the editor).
+  static pictures(asked) {
+    return VacuumOverviewCardEditor.pictures(asked);
+  }
+
   _t(key, vars) {
     return t(this._hass, this._config, key, vars);
   }
