@@ -7,7 +7,7 @@ import { STRINGS } from "./i18n/strings.js";
 import { VALETUDO_MAP, VECTOR_MAP, WASH_SUFFIX, ago, esc, findDevice, fitMap, hours, intlLocale, isValetudoError, lang, num, pretty, statusClass, svgIcon, t, tankClass, valetudoSensor, valid } from "./helpers.js";
 import { fitScene, vcIsNight, vcPlace, vcSceneSvg, vcSignSvg } from "./banner.js";
 import { BASE_STYLE, DIALOG_STYLE } from "./styles.js";
-import { SCHEDULE_TAG, canSchedule, firstChoice, homeTime, isPast, isSingleStart, plannedStarts, scheduleData, scheduleStates } from "./schedule.js";
+import { SCHEDULE_TAG, canSchedule, firstChoice, fmtStart, homeTime, isPast, isSingleStart, plannedStarts, sameStart, scheduleData, scheduleStates } from "./schedule.js";
 import { CONFIRM_GUARD_MS, DATA_IMGS, imgTag, isOutside, morph, watchOutside } from "./dom.js";
 import { FOCUS_SELECTOR, ROOM_ADAPTERS, ROOM_PASSES, VACUUM_ACTIONS, VACUUM_FEATURES, ZOOM_KEY, focusKey, roomItems, sortRooms } from "./actions.js";
 import { fitRoom, roomBackdrop, roomTypeOf } from "./room-scene.js";
@@ -37,7 +37,11 @@ export class VacuumBase extends HTMLElement {
     // The day and the time as they are typed: read at OK, no redraw meanwhile.
     this.shadowRoot.addEventListener("input", (ev) => {
       const key = /^when_(date|time)$/.exec(ev.target?.dataset?.action || "")?.[1];
-      if (key && this._confirm?.when) this._confirm.when = { ...this._confirm.when, [key]: ev.target.value };
+      if (key && this._confirm?.when) {
+        this._confirm.when = { ...this._confirm.when, [key]: ev.target.value };
+        this._forgetPast();
+        this._showTwin();
+      }
     });
     // No rewrite of the card between the press and the release: Home Assistant updates the card several times a
     // second, and a rewrite under the pointer replaces the element pressed, so that the click lands on the card itself
@@ -570,6 +574,10 @@ export class VacuumBase extends HTMLElement {
         this._confirm.when = later ? this._confirm.when || firstChoice(this._hass) : null;
         this._confirm.past = false;
         this._update();
+      } else if (action === "see_plan") {
+        const { entity: entityId } = el.dataset;
+        this._closeConfirm();
+        this.dispatchEvent(new CustomEvent("hass-more-info", { detail: { entityId }, bubbles: true, composed: true }));
       } else if (action === "confirm_cancel" || (action === "confirm_backdrop" && path[0] === el)) {
         this._closeConfirm();
       }
@@ -647,11 +655,44 @@ export class VacuumBase extends HTMLElement {
       this._update();
       return;
     }
+    // Already planned then: said, and nothing is sent.
+    if (this._twin()) return this._update();
     this._closeConfirm();
     if (remove) this._changeStart(remove, () => this._call("scheduler", "remove", { entity_id: remove }));
     else if (planned) this._changeStart(planned, (slot) => this._call("scheduler", "edit", { entity_id: planned, ...scheduleData(entity, when, null, slot) }));
     else if (when) this._call("scheduler", "add", { ...scheduleData(entity, when, this._config.schedule_conditions), name: `${this._dev?.name || ""} ${name}`.trim(), tags: [SCHEDULE_TAG] });
     else this._call("button", "press", { entity_id: entity });
+  }
+
+  // The start already planned for the routine and the moment of the popup.
+  _twin(c = this._confirm) {
+    return c?.when ? sameStart(this._hass, c.entity, c.when, c.planned) : undefined;
+  }
+
+  _twinHtml(twin) {
+    if (!twin) return "";
+    const at = fmtStart(this._hass, this._locale(), twin.at);
+    return `<span>${esc(this._t("already_planned", { time: at }))}</span><button class="btn" data-action="see_plan" data-entity="${esc(twin.id)}"><span>${esc(this._t("see"))}</span></button>`;
+  }
+
+  // Another day or time typed: no longer a past one until OK is pressed again.
+  _forgetPast() {
+    if (!this._confirm.past) return;
+    this._confirm.past = false;
+    this.shadowRoot?.querySelector?.('.modal [role="alert"]')?.remove();
+    // The popup drawn is no longer the one kept
+    this._html = "";
+  }
+
+  // While the day or the time is typed: in place, as rewriting the popup would take the field from under the keyboard.
+  _showTwin() {
+    const box = this.shadowRoot?.querySelector?.(".when-dup");
+    const ok = this.shadowRoot?.querySelector?.('.modal [data-action="confirm_ok"]');
+    if (!box || !ok) return;
+    const html = this._twinHtml(this._twin());
+    if (box.innerHTML !== html) box.innerHTML = html;
+    ok.classList?.toggle("disabled", !!html);
+    ok.setAttribute?.("aria-disabled", String(!!html));
   }
 
   // A planned start is read first: its conditions, perhaps changed in Scheduler's own card, are kept. Gone, not read, or
@@ -695,7 +736,7 @@ export class VacuumBase extends HTMLElement {
         ${this._whenHtml(c)}
         <div class="modal-actions">
           <button class="btn" data-action="confirm_cancel"><span>${esc(this._t("cancel"))}</span></button>
-          <button class="btn primary" data-action="confirm_ok"><span>${esc(c.when ? this._t("schedule") : c.ok)}</span></button>
+          <button class="btn primary${c.when && this._twin(c) ? " disabled" : ""}" data-action="confirm_ok"${c.when ? ` aria-disabled="${!!this._twin(c)}"` : ""}><span>${esc(c.when ? this._t("schedule") : c.ok)}</span></button>
         </div>
       </div>
     </div>`;
@@ -708,6 +749,7 @@ export class VacuumBase extends HTMLElement {
     return [
       c.later ? `<div class="when-row">${pick("when_now", ICONS.play, "now", !c.when)}${pick("when_later", ICONS.clock, "later", !!c.when)}</div>` : "",
       c.when ? `<div class="when-row">${field("date", c.when.date, ` min="${homeTime(this._hass, Date.now()).date}"`)}${field("time", c.when.time)}</div>` : "",
+      c.when ? `<div class="when-past when-dup" role="status">${this._twinHtml(this._twin(c))}</div>` : "",
       c.when && c.past ? `<div class="when-past" role="alert">${esc(this._t("past_time"))}</div>` : "",
     ].join("");
   }

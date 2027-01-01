@@ -19,6 +19,8 @@ export default {
   remove: "Fjern",
   remove_start: "Fjern den planlagte start af {name}?",
   past_time: "Vælg et fremtidigt tidspunkt.",
+  already_planned: "Allerede planlagt: {time}",
+  see: "Vis",
   when_date: "Dag",
   when_time: "Tidspunkt",
   schedule_failed: "Den planlagte start kunne ikke ændres.",

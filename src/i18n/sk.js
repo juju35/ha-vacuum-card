@@ -19,6 +19,8 @@ export default {
   remove: "Odstrániť",
   remove_start: "Odstrániť naplánované spustenie: {name}?",
   past_time: "Vyberte čas v budúcnosti.",
+  already_planned: "Už naplánované: {time}",
+  see: "Zobraziť",
   when_date: "Deň",
   when_time: "Čas",
   schedule_failed: "Naplánované spustenie sa nepodarilo zmeniť.",

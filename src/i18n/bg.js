@@ -19,6 +19,8 @@ export default {
   remove: "Премахване",
   remove_start: "Да се премахне ли планираният старт: {name}?",
   past_time: "Изберете бъдещ момент.",
+  already_planned: "Вече е планирано: {time}",
+  see: "Показване",
   when_date: "Ден",
   when_time: "Час",
   schedule_failed: "Планираният старт не можа да се промени.",

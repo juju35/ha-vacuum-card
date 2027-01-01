@@ -19,6 +19,8 @@ export default {
   remove: "Odstrani",
   remove_start: "Odstranim načrtovani zagon: {name}?",
   past_time: "Izberite čas v prihodnosti.",
+  already_planned: "Že načrtovano: {time}",
+  see: "Pokaži",
   when_date: "Dan",
   when_time: "Ura",
   schedule_failed: "Načrtovanega zagona ni bilo mogoče spremeniti.",

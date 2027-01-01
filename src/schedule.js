@@ -55,6 +55,17 @@ export const homeTime = (hass, ms) => {
 
 const dayAfter = (date) => new Date(Date.parse(`${date}T12:00:00Z`) + 864e5).toISOString().slice(0, 10);
 
+// The start already planned for this routine at that very minute, in the card or in Scheduler; `except`: the one being
+// moved. A double entry would run the routine twice (#174).
+export const sameStart = (hass, button, when, except) => {
+  if (!when?.date || !when.time) return undefined;
+  return plannedStarts(hass, [button]).find((p) => {
+    if (!p.on || p.id === except) return false;
+    const at = homeTime(hass, p.at);
+    return at.date === when.date && at.time === when.time.slice(0, 5);
+  });
+};
+
 // Proposed first: tomorrow at 10:00.
 export const firstChoice = (hass, now = Date.now()) => ({ date: dayAfter(homeTime(hass, now).date), time: "10:00" });
 

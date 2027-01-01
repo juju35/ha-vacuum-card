@@ -19,6 +19,8 @@ export default {
   remove: "Supprimer",
   remove_start: "Supprimer le départ prévu de {name} ?",
   past_time: "Choisissez un moment à venir.",
+  already_planned: "Déjà programmé : {time}",
+  see: "Voir",
   when_date: "Jour",
   when_time: "Heure",
   schedule_failed: "Le départ prévu n’a pas pu être modifié.",

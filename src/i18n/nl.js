@@ -19,6 +19,8 @@ export default {
   remove: "Verwijderen",
   remove_start: "Geplande start van {name} verwijderen?",
   past_time: "Kies een tijdstip in de toekomst.",
+  already_planned: "Al gepland: {time}",
+  see: "Tonen",
   when_date: "Dag",
   when_time: "Tijd",
   schedule_failed: "De geplande start kon niet worden gewijzigd.",

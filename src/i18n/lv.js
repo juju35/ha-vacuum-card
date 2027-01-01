@@ -19,6 +19,8 @@ export default {
   remove: "Noņemt",
   remove_start: "Vai noņemt ieplānoto palaišanu: {name}?",
   past_time: "Izvēlieties laiku nākotnē.",
+  already_planned: "Jau ieplānots: {time}",
+  see: "Rādīt",
   when_date: "Diena",
   when_time: "Laiks",
   schedule_failed: "Ieplānoto palaišanu neizdevās mainīt.",
