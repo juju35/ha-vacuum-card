@@ -218,3 +218,18 @@ test("another routine, another minute, a schedule turned off or the start being 
   click(card, { action: "plan_edit", entity: "switch.schedule_kitchen", label: "Kitchen" });
   assert.doesNotMatch(card.shadowRoot.innerHTML, /Already planned/);
 });
+
+test("a past time is no longer said once another one is typed, and said again if it is pressed", () => {
+  const { card, html } = mount();
+  run(card);
+  click(card, { action: "when_later" });
+  type(card, "date", "2020-01-01");
+  click(card, { action: "confirm_ok" });
+  assert.match(html(), /Choose a time to come/);
+  type(card, "date", "2020-01-02");
+  card._update();
+  assert.doesNotMatch(html(), /Choose a time to come/);
+  type(card, "date", "2020-01-01");
+  click(card, { action: "confirm_ok" });
+  assert.match(html(), /Choose a time to come/);
+});

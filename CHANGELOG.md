@@ -5,6 +5,9 @@
 ### Features
 - **Planned starts**: a routine already planned at the same day and time, in the card or in Scheduler, is no longer planned twice. The card says *Already planned* and **Show** opens the schedule; the same goes when a start is moved (#174).
 
+### Fixes
+- **Planned starts**: *Choose a time to come* goes as soon as another day or time is typed.
+
 ## 2.35.0 - 2027-01-01
 
 ### Features

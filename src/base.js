@@ -39,6 +39,7 @@ export class VacuumBase extends HTMLElement {
       const key = /^when_(date|time)$/.exec(ev.target?.dataset?.action || "")?.[1];
       if (key && this._confirm?.when) {
         this._confirm.when = { ...this._confirm.when, [key]: ev.target.value };
+        this._forgetPast();
         this._showTwin();
       }
     });
@@ -672,6 +673,15 @@ export class VacuumBase extends HTMLElement {
     if (!twin) return "";
     const at = fmtStart(this._hass, this._locale(), twin.at);
     return `<span>${esc(this._t("already_planned", { time: at }))}</span><button class="btn" data-action="see_plan" data-entity="${esc(twin.id)}"><span>${esc(this._t("see"))}</span></button>`;
+  }
+
+  // Another day or time typed: no longer a past one until OK is pressed again.
+  _forgetPast() {
+    if (!this._confirm.past) return;
+    this._confirm.past = false;
+    this.shadowRoot?.querySelector?.('.modal [role="alert"]')?.remove();
+    // The popup drawn is no longer the one kept
+    this._html = "";
   }
 
   // While the day or the time is typed: in place, as rewriting the popup would take the field from under the keyboard.
