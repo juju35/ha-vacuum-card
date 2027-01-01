@@ -67,7 +67,7 @@ export class VacuumEditorBase extends HTMLElement {
       {
         type: "grid",
         name: "",
-        schema: [["show_logo", true], ["illustration", true], ...this.constructor.toggles].map(([name]) => ({ name, selector: { boolean: {} } })),
+        schema: [["show_logo", true], ["illustration", true], ["animations", true], ...this.constructor.toggles].map(([name]) => ({ name, selector: { boolean: {} } })),
       },
       {
         name: "language",
@@ -107,7 +107,7 @@ export class VacuumEditorBase extends HTMLElement {
 
   _render() {
     if (!this._hass || !this._config) return;
-    const toggles = [["show_logo", true], ["illustration", true], ...this.constructor.toggles];
+    const toggles = [["show_logo", true], ["illustration", true], ["animations", true], ...this.constructor.toggles];
     if (!this._form) {
       this._form = document.createElement("ha-form");
       this._form.addEventListener("value-changed", (ev) => {

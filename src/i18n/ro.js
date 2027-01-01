@@ -89,6 +89,7 @@ export default {
   color_auto: "Automat (după model)",
   color_white: "Alb",
   color_dark: "Negru",
+  animations: "Animații",
   illustration: "Ilustrație animată",
   illustration_theme: "Tema ilustrației",
   theme_auto: "Automat: noapte cu o temă întunecată, zi cu o temă luminoasă",

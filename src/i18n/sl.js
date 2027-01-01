@@ -89,6 +89,7 @@ export default {
   color_auto: "Samodejno (glede na model)",
   color_white: "Bela",
   color_dark: "Črna",
+  animations: "Animacije",
   illustration: "Animirana ilustracija",
   illustration_theme: "Tema ilustracije",
   theme_auto: "Samodejno: noč s temno temo, dan s svetlo temo",

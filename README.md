@@ -241,6 +241,7 @@ language: fr
 | `image` | both | `auto` | Device picture: `auto` (per model), a model id to draw another model (e.g. `roborock.vacuum.a72` for the Q5 Pro — the visual editor lists the models by brand and name), `none`, or the URL of your own picture (e.g. `/local/my-robot.png`). The former presets `saros_20`, `s8_maxv_ultra`, `qrevo`, `q7`, `f25_ultra` and `dyad_pro` still work |
 | `color` | both | `auto` | Color of the drawn picture: `auto` (per model), `white` or `dark` — for models sold in both colors (F25 Ultra, S7, Q5…); SwitchBot robots are drawn white, but the K11+ / K11+ Pro (also sold in black) |
 | `illustration` | both | `true` | Illustrated header: the device's picture in a living room, on a parquet strip; `false` keeps the classic header (icon, title, status chip) with the picture beside the battery |
+| `animations` | both | `true` | The animations and the transitions: `false` stops everything that moves in this card, as the reduced motion setting of the system does for all of them |
 | `illustration_theme` | both | `auto` | Day or night look of the illustrated header: `auto` (follows the Home Assistant theme: night with a dark theme, day with a light theme), `day` or `night` |
 | `room_type` | both | — | The room behind the device of the illustrated header. Not set: the living room. `none`: a plain wall; or a room, with its walls, its floor and its furniture: `living`, `kitchen`, `dining`, `bedroom`, `kids`, `nursery`, `teen`, `guest`, `bathroom`, `toilets`, `hallway`, `entry`, `office`, `laundry`, `garage`, `workshop`, `cellar`, `attic`, `cinema`, `gym`, `games`, `loggia`, `veranda`, `terrace`, `garden`, `pool` |
 | `show_logo` | both | `true` | Show the header icon of the kind of device, colored with the device state (running: state color, at rest: grey, warning: amber, error: red), with the brand logo (opens the brand's site in a new tab), see [Brands](#brands) |
@@ -369,6 +370,7 @@ entities:
 | `columns` | number | `2` | Tiles in a row, 1 to 4; one on a very narrow card |
 | `fold` | boolean / `auto` | — | Folds the card on its header, with the button of the mini cards: `true` folded, `false` unfolded, `auto` unfolded when a robot is at work, or something is wrong. A single device then has the header of a list. Not set, nothing folds. **YAML only** |
 | `illustration` | boolean | `true` | The illustrated header (`false`: the plain header) |
+| `animations` | boolean | `true` | The animations and the transitions: `false` stops everything that moves in this card, as the reduced motion setting of the system does for all of them |
 | `illustration_theme` | string | `auto` | `auto` (night with a dark theme), `day` or `night` |
 | `room_type` | string | `default` | The room of the header, as on the other cards |
 | `language` | string | Home Assistant's | The card's language |

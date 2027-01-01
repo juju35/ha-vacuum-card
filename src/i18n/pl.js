@@ -89,6 +89,7 @@ export default {
   color_auto: "Automatyczny (według modelu)",
   color_white: "Biały",
   color_dark: "Czarny",
+  animations: "Animacje",
   illustration: "Animowana ilustracja",
   illustration_theme: "Motyw ilustracji",
   theme_auto: "Automatycznie: noc przy ciemnym motywie, dzień przy jasnym motywie",

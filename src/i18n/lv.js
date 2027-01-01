@@ -89,6 +89,7 @@ export default {
   color_auto: "Automātiski (pēc modeļa)",
   color_white: "Balta",
   color_dark: "Melna",
+  animations: "Animācijas",
   illustration: "Animēta ilustrācija",
   illustration_theme: "Ilustrācijas motīvs",
   theme_auto: "Automātiski: nakts ar tumšu tēmu, diena ar gaišu tēmu",

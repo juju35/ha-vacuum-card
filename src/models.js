@@ -306,4 +306,5 @@ export const deviceTypeOf = (dev) => {
   if (platformBrand(dev) === "switchbot" || brandOf(dev.model) === "switchbot") return /\bs[123]0\b/i.test(switchbotName(dev) || name) ? "robot_mop" : "robot_vacuum";
   return dev.platform === "braava_240_ble" || /braava|combo|\bm6\b/i.test(name) ? "robot_mop" : "robot_vacuum";
 };
-export const svgUri = (svg) => svg && `data:image/svg+xml,${encodeURIComponent(svg)}`;
+// `still`: without the animations (`animations: false`), which a card's styles cannot stop inside an image.
+export const svgUri = (svg, still) => svg && `data:image/svg+xml,${encodeURIComponent(still ? svg.replace(/<\/svg>\s*$/, "<style>* { animation: none !important; }</style></svg>") : svg)}`;

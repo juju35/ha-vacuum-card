@@ -364,7 +364,7 @@ export class VacuumBase extends HTMLElement {
   }
 
   _vectorMapConfig(entity, tag) {
-    if (tag !== VALETUDO_MAP) return { ...(this._config.vector_map_options || {}), entity, embedded: true };
+    if (tag !== VALETUDO_MAP) return { ...(this._config.animations === false ? { animations: false } : {}), ...(this._config.vector_map_options || {}), entity, embedded: true };
     // The card already shows the name, the status, the battery and the controls: only the map of valetudo-map-card.
     return {
       title: "",
@@ -866,7 +866,7 @@ export class VacuumBase extends HTMLElement {
     // iRobot, Eufy: the base emptying the bin.
     if (status?.state === "emptying_the_bin" && (isRoomba(dev) || dev.platform === "robovac_mqtt")) activity = "emptying";
     const white = colorOf(this._config.color);
-    return svgUri(preset ? IMAGES[img](activity, white) : autoSvg(model ? presetDevice(img) : dev, activity, white));
+    return svgUri(preset ? IMAGES[img](activity, white) : autoSvg(model ? presetDevice(img) : dev, activity, white), this._config.animations === false);
   }
 
   // Icon of the kind of device, tinted with the brand color, with the logo of the brand of the model (else of the

@@ -89,6 +89,7 @@ export default {
   color_auto: "Automatisk (efter modell)",
   color_white: "Vit",
   color_dark: "Svart",
+  animations: "Animationer",
   illustration: "Animerad illustration",
   illustration_theme: "Illustrationens tema",
   theme_auto: "Automatiskt: natt med ett mörkt tema, dag med ett ljust tema",
