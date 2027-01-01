@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.34.2 - 2027-01-01
+
+### Fixes
+- **Header icon**: the robot vacuum, the mopping robot and the wet-dry vacuum now show a Material Design icon, as on the other cards.
+
 ## 2.34.1 - 2026-12-31
 
 ### Performance
