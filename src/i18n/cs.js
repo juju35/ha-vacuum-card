@@ -89,6 +89,7 @@ export default {
   color_auto: "Automaticky (podle modelu)",
   color_white: "Bílá",
   color_dark: "Černá",
+  animations: "Animace",
   illustration: "Animovaná ilustrace",
   illustration_theme: "Motiv ilustrace",
   theme_auto: "Automaticky: noc s tmavým motivem, den se světlým motivem",

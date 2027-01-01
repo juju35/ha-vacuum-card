@@ -89,6 +89,7 @@ export default {
   color_auto: "Automatikus (modell szerint)",
   color_white: "Fehér",
   color_dark: "Fekete",
+  animations: "Animációk",
   illustration: "Animált illusztráció",
   illustration_theme: "Az illusztráció témája",
   theme_auto: "Automatikus: éjszaka sötét témával, nappal világos témával",

@@ -89,6 +89,7 @@ export default {
   color_auto: "Αυτόματα (ανά μοντέλο)",
   color_white: "Λευκό",
   color_dark: "Μαύρο",
+  animations: "Κινούμενα σχέδια",
   illustration: "Κινούμενη εικονογράφηση",
   illustration_theme: "Θέμα εικονογράφησης",
   theme_auto: "Αυτόματο: νύχτα με σκούρο θέμα, μέρα με ανοιχτό θέμα",

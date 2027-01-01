@@ -25,7 +25,7 @@ const robotOf = (hass, id) => {
 export class VacuumOverviewCard extends OvCard {
   static tag = "vacuum-overview-card";
   static full = "vacuum-card";
-  static defaults = { illustration: true, illustration_theme: "auto", room_type: "default", columns: 2 };
+  static defaults = { illustration: true, animations: true, illustration_theme: "auto", room_type: "default", columns: 2 };
   static styles = `${BANNER_STYLE}
     .banner .ground { display: none; }
     .pic img { width: 100%; height: 100%; object-fit: contain; }
@@ -55,8 +55,8 @@ export class VacuumOverviewCard extends OvCard {
   // The full card reads the robot, with its own options.
   _reader(conf, dev) {
     const { hidden, name, entity, ...rest } = conf;
-    const { language, room_type, illustration_theme } = this._config;
-    const config = { type: "custom:vacuum-card", language, room_type, illustration_theme, vector_map: false, valetudo_map: false, ...rest, device: dev.id };
+    const { language, room_type, illustration_theme, animations } = this._config;
+    const config = { type: "custom:vacuum-card", language, room_type, illustration_theme, animations, vector_map: false, valetudo_map: false, ...rest, device: dev.id };
     const key = JSON.stringify(config);
     const readers = (this._readers ||= new Map());
     let card = readers.get(entity);
@@ -212,6 +212,7 @@ export const VacuumOverviewCardEditor = ovEditor({
     { name: "sort", selector: choice(["config", "state", "name"], (v) => tr(`ov_sort_${v}`)) },
     { name: "columns", selector: { number: { min: 1, max: 4, mode: "slider" } } },
     { name: "illustration", selector: { boolean: {} } },
+    { name: "animations", selector: { boolean: {} } },
     { name: "illustration_theme", selector: choice(["auto", "day", "night"], (v) => tr(`theme_${v}`)) },
     { name: "room_type", selector: choice(["default", ...ROOM_TYPES], (v) => tr(`room_${v}`)) },
   ],
