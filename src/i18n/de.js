@@ -19,6 +19,8 @@ export default {
   remove: "Entfernen",
   remove_start: "Geplanten Start von {name} entfernen?",
   past_time: "Wähle einen zukünftigen Zeitpunkt.",
+  already_planned: "Bereits geplant: {time}",
+  see: "Anzeigen",
   when_date: "Tag",
   when_time: "Uhrzeit",
   schedule_failed: "Der geplante Start konnte nicht geändert werden.",

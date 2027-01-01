@@ -186,3 +186,35 @@ test("a new planned start redraws the card, another schedule of the house does n
   card.hass = { ...hass, states: { ...hass.states, [id]: { ...hass.states[id], state: "off" } } };
   assert.equal(renders, 1);
 });
+
+test("a routine already planned at that time is said, and not planned twice (#174)", () => {
+  const { card, hass, html } = mount({ planned: true });
+  const events = [];
+  card.dispatchEvent = (e) => events.push([e.type, e.detail]);
+  run(card);
+  click(card, { action: "when_later" });
+  assert.doesNotMatch(html(), /Already planned/);
+  // The kitchen starts tomorrow at 10:00 UTC, 11:00 in Paris.
+  type(card, "time", "11:00");
+  click(card, { action: "confirm_ok" });
+  assert.equal(hass.calls.length, 0);
+  assert.match(html(), /Already planned: Tomorrow, 11:00[\s\S]*data-action="see_plan" data-entity="switch\.schedule_kitchen"/);
+  assert.match(html(), /class="btn primary disabled" data-action="confirm_ok" aria-disabled="true"/);
+  click(card, { action: "see_plan", entity: "switch.schedule_kitchen" });
+  assert.deepEqual(plain(events), [["hass-more-info", { entityId: "switch.schedule_kitchen" }]]);
+  assert.doesNotMatch(html(), /class="modal"/);
+});
+
+test("another routine, another minute, a schedule turned off or the start being moved are no double", () => {
+  const { card, hass } = mount({ planned: true });
+  const at = { date: "2025-12-01", time: "11:00" };
+  assert.equal(vc.sameStart(hass, KITCHEN, at)?.id, "switch.schedule_kitchen");
+  assert.equal(vc.sameStart(hass, KITCHEN, { ...at, time: "11:01" }), undefined);
+  assert.equal(vc.sameStart(hass, KITCHEN, { ...at, time: "" }), undefined);
+  assert.equal(vc.sameStart(hass, "button.aspirateur_chambres", at), undefined);
+  assert.equal(vc.sameStart(hass, KITCHEN, at, "switch.schedule_kitchen"), undefined);
+  const off = { ...hass.states["switch.schedule_kitchen"], state: "off" };
+  assert.equal(vc.sameStart({ ...hass, states: { ...hass.states, "switch.schedule_kitchen": off } }, KITCHEN, at), undefined);
+  click(card, { action: "plan_edit", entity: "switch.schedule_kitchen", label: "Kitchen" });
+  assert.doesNotMatch(card.shadowRoot.innerHTML, /Already planned/);
+});

@@ -19,6 +19,8 @@ export default {
   remove: "Rimuovi",
   remove_start: "Rimuovere l’avvio programmato di {name}?",
   past_time: "Scegli un momento futuro.",
+  already_planned: "Già programmata: {time}",
+  see: "Mostra",
   when_date: "Giorno",
   when_time: "Ora",
   schedule_failed: "Impossibile modificare l’avvio programmato.",

@@ -140,5 +140,7 @@ export const DIALOG_STYLE = `
   /* The browser's own calendar and clock marks, and its pickers */
   .when.dark { color-scheme: dark; }
   .when:focus-visible { outline: 2px solid var(--primary-color, var(--vc-accent)); outline-offset: 1px; }
+  .when-dup { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+  .when-dup:empty { display: none; }
   .when-past { font-size: 13px; color: color-mix(in srgb, var(--vc-crit) 60%, var(--primary-text-color)); }
 `;

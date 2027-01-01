@@ -19,6 +19,8 @@ export default {
   remove: "Eltávolítás",
   remove_start: "Eltávolítja az ütemezett indítást: {name}?",
   past_time: "Válasszon jövőbeli időpontot.",
+  already_planned: "Már ütemezve: {time}",
+  see: "Megnyitás",
   when_date: "Nap",
   when_time: "Idő",
   schedule_failed: "Az ütemezett indítást nem sikerült módosítani.",

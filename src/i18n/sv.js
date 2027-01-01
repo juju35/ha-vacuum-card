@@ -19,6 +19,8 @@ export default {
   remove: "Ta bort",
   remove_start: "Ta bort den schemalagda starten av {name}?",
   past_time: "Välj en kommande tidpunkt.",
+  already_planned: "Redan planerat: {time}",
+  see: "Visa",
   when_date: "Dag",
   when_time: "Tid",
   schedule_failed: "Den schemalagda starten kunde inte ändras.",

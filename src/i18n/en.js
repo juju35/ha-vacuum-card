@@ -19,6 +19,8 @@ export default {
   remove: "Remove",
   remove_start: "Remove the planned start of {name}?",
   past_time: "Choose a time to come.",
+  already_planned: "Already planned: {time}",
+  see: "Show",
   when_date: "Day",
   when_time: "Time",
   schedule_failed: "The planned start could not be changed.",

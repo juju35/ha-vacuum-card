@@ -19,6 +19,8 @@ export default {
   remove: "Remover",
   remove_start: "Remover o início agendado de {name}?",
   past_time: "Escolha um momento futuro.",
+  already_planned: "Já programada: {time}",
+  see: "Ver",
   when_date: "Dia",
   when_time: "Hora",
   schedule_failed: "Não foi possível alterar o início agendado.",

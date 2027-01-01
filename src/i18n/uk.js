@@ -19,6 +19,8 @@ export default {
   remove: "Видалити",
   remove_start: "Видалити запланований запуск: {name}?",
   past_time: "Виберіть час у майбутньому.",
+  already_planned: "Уже заплановано: {time}",
+  see: "Показати",
   when_date: "День",
   when_time: "Час",
   schedule_failed: "Не вдалося змінити запланований запуск.",

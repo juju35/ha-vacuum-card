@@ -19,6 +19,8 @@ export default {
   remove: "Elimină",
   remove_start: "Eliminați pornirea programată: {name}?",
   past_time: "Alegeți un moment viitor.",
+  already_planned: "Deja programat: {time}",
+  see: "Vezi",
   when_date: "Zi",
   when_time: "Ora",
   schedule_failed: "Pornirea programată nu a putut fi modificată.",
