@@ -5,7 +5,7 @@ import { fmtStart } from "./schedule.js";
 import { eufyDockKey, eufyTankClass } from "./eufy.js";
 import { DEFAULT_COLLAPSED, accentStyle } from "./integrations.js";
 import { ICONS } from "./icons.js";
-import { CONSUMABLES, VALETUDO_MAP, DREAME_DOCK_TILES, NARWAL_DOCK_FLAGS, TIME_UNITS, WASH_SUFFIX, areaUnitOf, dreameDockClass, esc, findDevice, fitMap, fmtHours, fmtNum, historyKey, hours, lang, lastHistoryUrl, mapIds, num, pretty, resolve, statusClass, svgIcon, tankClass, valid, embeddedMap, withQuery } from "./helpers.js";
+import { CONSUMABLES, STATION_PARTS, VALETUDO_MAP, DREAME_DOCK_TILES, NARWAL_DOCK_FLAGS, TIME_UNITS, WASH_SUFFIX, areaUnitOf, dreameDockClass, esc, findDevice, fitMap, fmtHours, fmtNum, historyKey, hours, lang, lastHistoryUrl, mapIds, num, pretty, resolve, statusClass, svgIcon, tankClass, valid, embeddedMap, withQuery } from "./helpers.js";
 import { BANNER_STYLE } from "./banner.js";
 import { BASE_STYLE } from "./styles.js";
 import { VACUUM_FEATURES, ZOOM_KEY } from "./actions.js";
@@ -385,19 +385,20 @@ export class VacuumCard extends VacuumBase {
     return `<div class="tile clickable ${cls}" role="button" tabindex="0" data-entity="${esc(id || "")}"><div class="k">${svgIcon(icon)}<span>${esc(label)}</span></div><div class="v">${esc(value)}</div></div>`;
   }
 
-  _dock(dev) {
+  // The tiles of the station, each what it opens, its icon, its label, its value and its class.
+  _dockTiles(dev) {
     const d = dev.dock;
     const tiles = [];
     const dockErr = this._s(d.dock_error);
     if (valid(dockErr)) {
       const ok = dockErr.state === "ok";
-      tiles.push(this._tile(dockErr.entity_id, ICONS.dock, this._t("dock_state"), ok ? this._t("ok") : this._fmt(dockErr, "e_"), ok ? "ok" : "crit"));
+      tiles.push(this._tileOf(dockErr.entity_id, ICONS.dock, this._t("dock_state"), ok ? this._t("ok") : this._fmt(dockErr, "e_"), ok ? "ok" : "crit"));
     }
     const flag = (key, icon, label, problemText) => {
       const s = this._s(d[key]);
       if (!s) return;
       const on = s.state === "on";
-      tiles.push(this._tile(s.entity_id, icon, this._t(label), on ? this._t(problemText) : this._t("ok"), on ? "crit" : "ok"));
+      tiles.push(this._tileOf(s.entity_id, icon, this._t(label), on ? this._t(problemText) : this._t("ok"), on ? "crit" : "ok"));
     };
     flag("clean_box_empty", ICONS.water, "clean_water", "empty");
     flag("dirty_box_full", ICONS.water_off, "dirty_water", "full");
@@ -408,23 +409,23 @@ export class VacuumCard extends VacuumBase {
       const s = this._s(d[key]);
       if (!valid(s)) continue;
       const on = s.state === "on";
-      tiles.push(this._tile(s.entity_id, ICONS.bin, this._t(label), on ? this._fmt(s, "n_") : this._t("ok"), on ? "crit" : "ok"));
+      tiles.push(this._tileOf(s.entity_id, ICONS.bin, this._t(label), on ? this._fmt(s, "n_") : this._t("ok"), on ? "crit" : "ok"));
     }
     // Narwal: detergent left in the station, in percent.
     const detergent = this._s(d.detergent_level);
     const detPct = valid(detergent) ? num(detergent) : null;
-    if (detPct !== null) tiles.push(this._tile(detergent.entity_id, ICONS.fluid, this._t("cleaning_fluid"), `${Math.round(detPct)} %`, tankClass(detPct)));
+    if (detPct !== null) tiles.push(this._tileOf(detergent.entity_id, ICONS.fluid, this._t("cleaning_fluid"), `${Math.round(detPct)} %`, tankClass(detPct)));
     // Dreame Vacuum: enum status sensors of the station, shown with the integration's own wording.
     const station = this._s(d.self_wash_base_status);
     if (valid(station)) {
       const cls = { idle: "ok", paused: "warn" }[station.state] ?? "active";
-      tiles.push(this._tile(station.entity_id, ICONS.dock, this._t("dock_state"), this._fmt(station), cls));
+      tiles.push(this._tileOf(station.entity_id, ICONS.dock, this._t("dock_state"), this._fmt(station), cls));
     }
     for (const [key, icon, label] of DREAME_DOCK_TILES) {
       const s = this._s(d[key]);
       if (!valid(s)) continue;
       const cls = dreameDockClass(key, s.state);
-      if (cls) tiles.push(this._tile(s.entity_id, icon, this._t(label), cls === "ok" ? this._t("ok") : this._fmt(s), cls));
+      if (cls) tiles.push(this._tileOf(s.entity_id, icon, this._t(label), cls === "ok" ? this._t("ok") : this._fmt(s), cls));
     }
     // Eufy: what the station does, its two tanks (a level, or the clean one in percent).
     const eufyDock = this._s(d.eufy_dock_status);
@@ -432,23 +433,23 @@ export class VacuumCard extends VacuumBase {
       const idle = /^idle$/i.test(eufyDock.state);
       const key = eufyDockKey(eufyDock.state);
       const label = this._t(key);
-      tiles.push(this._tile(eufyDock.entity_id, ICONS.dock, this._t("dock_state"), label === key ? pretty(eufyDock.state) : label, idle ? "ok" : "active"));
+      tiles.push(this._tileOf(eufyDock.entity_id, ICONS.dock, this._t("dock_state"), label === key ? pretty(eufyDock.state) : label, idle ? "ok" : "active"));
     }
     const eufyTank = (s, icon, label, dirty) => {
       const text = /^empty$/i.test(s.state) ? this._t("empty") : this._fmt(s);
-      tiles.push(this._tile(s.entity_id, icon, this._t(label), text, eufyTankClass(s.state, dirty)));
+      tiles.push(this._tileOf(s.entity_id, icon, this._t(label), text, eufyTankClass(s.state, dirty)));
     };
     const cleanPct = this._s(d.eufy_clean_percent);
     if (valid(this._s(d.eufy_clean_level))) eufyTank(this._s(d.eufy_clean_level), ICONS.water, "clean_water", false);
-    else if (valid(cleanPct) && num(cleanPct) !== null) tiles.push(this._tile(cleanPct.entity_id, ICONS.water, this._t("clean_water"), `${Math.round(num(cleanPct))} %`, tankClass(num(cleanPct))));
+    else if (valid(cleanPct) && num(cleanPct) !== null) tiles.push(this._tileOf(cleanPct.entity_id, ICONS.water, this._t("clean_water"), `${Math.round(num(cleanPct))} %`, tankClass(num(cleanPct))));
     if (valid(this._s(d.eufy_dirty_level))) eufyTank(this._s(d.eufy_dirty_level), ICONS.water_off, "dirty_water", true);
     // iRobot Combo j9+: water tank of the Clean Base, in percent.
     const dockTank = this._s(dev.entities.dock_tank_level);
     const tankPct = valid(dockTank) ? num(dockTank) : null;
     if (tankPct !== null)
-      tiles.push(this._tile(dockTank.entity_id, ICONS.water, this._t("clean_water"), `${Math.round(tankPct)} %`, tankClass(tankPct)));
+      tiles.push(this._tileOf(dockTank.entity_id, ICONS.water, this._t("clean_water"), `${Math.round(tankPct)} %`, tankClass(tankPct)));
     const dust = this._s(d.dust_collection_mode);
-    if (valid(dust)) tiles.push(this._tile(dust.entity_id, ICONS.bin, this._t("dust_mode"), this._fmt(dust)));
+    if (valid(dust)) tiles.push(this._tileOf(dust.entity_id, ICONS.bin, this._t("dust_mode"), this._fmt(dust)));
     // Drying: the remaining time only refreshes on the next poll of the integration (about 30 s after
     // the dryer starts), so the tile also shows while the drying switch or status is on.
     const dry = this._s(d.mop_drying_remaining_time);
@@ -459,8 +460,40 @@ export class VacuumCard extends VacuumBase {
     const drying = [d.mop_drying, d.mop_drying_status].some((id) => this._isOn(id)) || station?.state === "drying";
     if (dryH > 0 || drying) {
       const value = dryH > 0 ? fmtHours(dryH, this._locale()) : dryPct !== null ? `${Math.round(dryPct)} %` : this._t("running");
-      tiles.push(this._tile(dry?.entity_id || dreameDry?.entity_id || d.mop_drying || station?.entity_id, ICONS.fan, this._t("drying"), value, "active"));
+      tiles.push(this._tileOf(dry?.entity_id || dreameDry?.entity_id || d.mop_drying || station?.entity_id, ICONS.fan, this._t("drying"), value, "active"));
     }
+    return tiles;
+  }
+
+  _tileOf(id, icon, label, value, cls = "") {
+    return { id, icon, label, value, cls };
+  }
+
+  // What the robot and its station ask for, the gravest first (#176): a fault, a tank to fill or to empty, a bag or a
+  // part worn out or nearly. « dock »: of the station. Only read: what is opened from it does nothing by itself.
+  _attention(dev) {
+    const out = [];
+    const add = (part, entity, text, cls) => entity && !out.some((x) => x.entity === entity) && out.push({ part, entity, text, cls });
+    const err = this._error(dev);
+    if (err && err.entity !== dev.dock.dock_error) add("robot", err.entity, err.text, "crit");
+    // The station pausing its wash asks for nothing.
+    for (const x of this._dockTiles(dev)) {
+      if (x.cls !== "crit" && (x.cls !== "warn" || x.id === dev.dock.self_wash_base_status)) continue;
+      add("dock", x.id, x.id === dev.dock.dock_error ? x.value : `${x.label} · ${x.value}`, x.cls);
+    }
+    const tank = this._s(dev.entities.tank_level);
+    const pct = valid(tank) ? num(tank) : null;
+    if (pct !== null && ["crit", "warn"].includes(tankClass(pct))) add("robot", tank.entity_id, `${this._t("robot_tank")} · ${Math.round(pct)} %`, tankClass(pct));
+    for (const { s, label, text, cls } of this._config.show_consumables === false ? [] : this._consumableLevels(dev)) {
+      if (cls !== "crit" && cls !== "warn") continue;
+      const dock = STATION_PARTS.includes(label) || Object.values(dev.dock).includes(s.entity_id);
+      add(dock ? "dock" : "robot", s.entity_id, `${this._t(label)} · ${text}`, cls);
+    }
+    return out.sort((x, y) => (x.cls === "crit" ? 0 : 1) - (y.cls === "crit" ? 0 : 1));
+  }
+
+  _dock(dev) {
+    const tiles = this._dockTiles(dev).map((x) => this._tile(x.id, x.icon, x.label, x.value, x.cls));
     const actions = this._dockActions(dev);
     if (!tiles.length && !actions) return "";
     return `<div>

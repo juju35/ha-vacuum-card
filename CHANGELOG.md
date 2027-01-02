@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Features
+- **Mini card: what asks for a look**: when the robot or its station has a fault, a tank to see to or a part worn out or nearly, the pill says which of the two and what, like *Dock · Dirty water · Full*, and opens its detail; the status goes under the title. Several of them: their number, and a list by robot and station at a tap. `maintenance_path` opens the page you follow the maintenance on. Nothing is reset nor started from there (#176).
+
 ## 2.36.0 - 2027-01-01
 
 ### Features

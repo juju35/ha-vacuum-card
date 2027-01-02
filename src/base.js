@@ -567,7 +567,16 @@ export class VacuumBase extends HTMLElement {
     if (this._confirm) {
       ev.stopPropagation();
       const action = el?.dataset.action;
-      if (action === "confirm_ok") {
+      if (this._confirm.asks && action === "open_maintenance") {
+        this._closeConfirm();
+        this._openMaintenance();
+      } else if (this._confirm.asks && el?.dataset.entity) {
+        const { entity: entityId } = el.dataset;
+        this._closeConfirm();
+        this.dispatchEvent(new CustomEvent("hass-more-info", { detail: { entityId }, bubbles: true, composed: true }));
+      } else if (this._confirm.asks && action === "confirm_ok") {
+        this._closeConfirm();
+      } else if (action === "confirm_ok") {
         this._confirmed();
       } else if (action === "when_now" || action === "when_later") {
         const later = action === "when_later";
@@ -614,6 +623,8 @@ export class VacuumBase extends HTMLElement {
     }
     if (action === "zoom_vector") return this._vectorMap?.localName === VALETUDO_MAP ? this._zoomMapCard?.(entity) : this._vectorMap?.openFullscreen?.();
     if (action === "zoom") return this._toggleZoom(ev);
+    if (action === "open_maintenance") return this._openMaintenance();
+    if (action === "see_asks") return this._openConfirm({ asks: true, later: true });
     if (action === "toggle_section") {
       const key = el.dataset.section;
       // The folded state chosen by hand is stored as is, not as a flip of the default: the dock default
@@ -730,6 +741,7 @@ export class VacuumBase extends HTMLElement {
 
   _confirmHtml() {
     const c = this._confirm;
+    if (c.asks) return this._asksHtml();
     return `<style>${DIALOG_STYLE}</style><div class="backdrop" data-action="confirm_backdrop">
       <div class="modal" role="dialog" aria-modal="true">
         <div class="msg">${esc(c.text)}</div>
@@ -957,11 +969,7 @@ export class VacuumBase extends HTMLElement {
     const zoom = this._zoomButton();
     // The status pill right after the title (on its own line under the subtitle when it does not fit there), in
     // the colour of the header icon.
-    const st = status
-      ? `<span class="chip clickable ${this._iconState(dev, status) || statusClass(status.state)}" role="button" tabindex="0" data-entity="${esc(status.entity)}" title="${esc(status.text)}" aria-label="${esc(
-          status.text,
-        )}"><span class="dot"></span><span class="chip-text">${esc(status.text)}</span></span>`
-      : "";
+    const st = this._statusChip(dev, status, (status && this._iconState(dev, status)) || statusClass(status?.state));
     return `
       <div class="banner${night ? " night" : ""}">
         ${this._sceneOf(dev, status, (pic) => this._pictureBlock(dev, status, pic))}
@@ -976,6 +984,16 @@ export class VacuumBase extends HTMLElement {
       </div>`;
   }
 
+  // The pill of the header: the status, or what the robot and its station ask for (the mini card, `_ask`).
+  _statusChip(dev, status, cls) {
+    const ask = this._ask?.(dev);
+    const chip = ask || (status && { entity: status.entity, text: status.text, cls });
+    if (!chip) return "";
+    return `<span class="chip clickable ${chip.cls}" role="button" tabindex="0"${chip.action ? ` data-action="${chip.action}"` : ` data-entity="${esc(chip.entity)}"`} title="${esc(chip.text)}" aria-label="${esc(
+      chip.text,
+    )}"><span class="dot"></span><span class="chip-text">${esc(chip.text)}</span></span>`;
+  }
+
   _header(dev, status, sub) {
     const c = this._config;
     if (this._illustrated()) return this._banner(dev, status, sub);
@@ -985,13 +1003,7 @@ export class VacuumBase extends HTMLElement {
           c.show_logo !== false ? this._logo(dev, this._iconState(dev, status)) : ""
         }
         <div class="titles">
-          <div class="trow"><div class="name">${esc(c.title || dev.name)}</div>${
-            status
-              ? `<span class="chip clickable ${statusClass(status.state)}" role="button" tabindex="0" data-entity="${esc(status.entity)}" title="${esc(status.text)}" aria-label="${esc(
-                  status.text,
-                )}"><span class="dot"></span><span class="chip-text">${esc(status.text)}</span></span>`
-              : ""
-          }</div>
+          <div class="trow"><div class="name">${esc(c.title || dev.name)}</div>${this._statusChip(dev, status, statusClass(status?.state))}</div>
           ${sub ? `<div class="sub" title="${esc(sub)}">${esc(sub)}</div>` : ""}
         </div>
         ${this._zoomButton()}
