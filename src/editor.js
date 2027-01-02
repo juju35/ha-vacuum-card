@@ -160,6 +160,7 @@ export class VacuumEditorBase extends HTMLElement {
     this._form.computeLabel = (s) => t(this._hass, this._config, s.name);
     this._form.computeHelper = (s) => {
       if (s.name === "zoom") return t(this._hass, this._config, "zoom_helper");
+      if (s.name === "maintenance_path") return t(this._hass, this._config, "maintenance_path_helper");
       return s.name === "crop" && this._mapSize ? t(this._hass, this._config, "map_size", { w: this._mapSize.w, h: this._mapSize.h }) : undefined;
     };
     this._form.schema = this._schema();
@@ -270,6 +271,6 @@ export class VacuumMiniCardEditor extends VacuumEditorBase {
   }
 
   static extraFields(tr) {
-    return VacuumCardEditor.extraFields(tr);
+    return [{ name: "maintenance_path", selector: { navigation: {} } }, ...VacuumCardEditor.extraFields(tr)];
   }
 }

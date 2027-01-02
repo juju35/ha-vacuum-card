@@ -250,6 +250,7 @@ language: fr
 | `rooms` | both | — | Rooms of the room selector, as a list of `id` (segment id) and `name`, in the order shown: needed with Xiaomi Miio, which cannot list them; with Roborock, Dreame Vacuum and Valetudo, replaces the rooms read from the robot. See [Room selection](#room-selection) |
 | `valetudo_topic_prefix` | both | `valetudo` | Valetudo only: the MQTT topic prefix set in Valetudo (**Connectivity → MQTT**). The room selector sends its commands under this prefix. Change it only if you changed it in Valetudo. YAML only |
 | `zoom` | mini | `true` | Detail button at the top right of the mini card: it shows the full card's content (with the same options, so `show_modes`, `show_dock`, `show_map`, `collapsed`, `map_entity`, `crop`… can be set on the mini card too, in YAML or in its visual editor) and switches back to the compact view; a click outside the card also brings the compact view back. `false` removes the button |
+| `maintenance_path` | mini | — | The page where you follow the maintenance (`/maintenance`, a dashboard): the pill of the mini card opens it, see [What asks for a look](#what-asks-for-a-look) |
 | `show_modes` | both | `true` | Cleaning mode, suction power, mop intensity and route; a tap on one opens its choices in the card, or its details when it can only be read |
 | `show_routines` | both | `true` | Routines buttons (Roborock integration; the favorites of the iRobot app with Roomba+), and their [planned starts](#planned-starts) |
 | `schedule_conditions` | both | — | *YAML only.* What must be true for a planned routine to start (see [Planned starts](#planned-starts)) |
@@ -267,6 +268,22 @@ language: fr
 | `map_entity` | both | — | Camera or image entity to show as the map instead of the integration's map, e.g. the camera of [Xiaomi Cloud Map Extractor](https://github.com/PiotrMachowski/Home-Assistant-custom-components-Xiaomi-Cloud-Map-Extractor) |
 | `crop` | both | — | Crop the map, in pixels of the map image: `top`, `bottom`, `left` and/or `right` (see below) |
 | `language` | both | Auto | Force language: `fr`, `en`, `de`, `es`, `sr`, `sr-Latn`, `it`, `nl`, `pt`, `pl`, `ro`, `da`, `sv`, `bg`, `ru`, `uk`, `hu`, `sk`, `cs`, `sl`, `lv` or `el` (auto-detects from HA settings) |
+
+### What asks for a look
+
+On the mini card, the pill says it when the robot or its station needs something, and which of the two: *Robot · Side brush · 4 %*, *Dock · Dirty water · Full*. The status goes under the title meanwhile.
+
+- It counts a fault, a tank to fill or to empty, a bag to replace, and a part worn out or nearly (under 10 %, or 10 hours). With `show_consumables: false`, the parts are left out.
+- A single one: a tap opens its detail in Home Assistant, or the page of `maintenance_path`.
+- Several: the pill says how many, and a tap lists them by robot and station. Each line opens its detail, and a button the page of `maintenance_path`.
+
+It only shows: nothing is reset nor started from there.
+
+```yaml
+type: custom:vacuum-mini-card
+device: Upstairs robot
+maintenance_path: /maintenance   # a page of your Home Assistant
+```
 
 ### Planned starts
 

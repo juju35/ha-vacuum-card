@@ -142,6 +142,9 @@ export const _cache = new WeakMap();
  * Entities are keyed by translation_key ("_<domain>" when they have none). Dock entities live on a
  * separate "<name> Dock" device and are merged into their robot under the "dock" map.
  */
+// The consumables that are in the station, by label; the others are on the robot.
+export const STATION_PARTS = ["strainer", "cleaning_brush", "dust_bag", "cleaning_tray", "station_bag"];
+
 // Dreame Vacuum station tiles: [key, icon, label], and the class of a state (null: not shown). Installed / idle
 // read "OK"; a missing or full tank, a missing dust bag are critical; low water or detergent, a bag to check warn.
 export const DREAME_DOCK_TILES = [

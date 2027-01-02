@@ -5,7 +5,7 @@ import { accentStyle } from "./integrations.js";
 import { ICONS } from "./icons.js";
 import { esc, findDevice, svgIcon } from "./helpers.js";
 import { BANNER_STYLE } from "./banner.js";
-import { BASE_STYLE } from "./styles.js";
+import { BASE_STYLE, DIALOG_STYLE } from "./styles.js";
 import { isOutside, watchOutside } from "./dom.js";
 import { VacuumCard } from "./card.js";
 
@@ -44,6 +44,16 @@ export const MINI_STYLE = `
   @container (max-width: 200px) {
     .picture { display: none; }
   }
+`;
+
+const ASKS_STYLE = `
+  .modal { overflow-y: auto; }
+  .asks { display: grid; gap: 6px; }
+  .asks .k { font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: .04em; color: var(--secondary-text-color); }
+  .ask { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 6px 10px; border-radius: 10px;
+         font-size: 13px; line-height: 1.35; background: color-mix(in srgb, var(--c) 10%, transparent); }
+  .ask .dot { flex: none; } .ask > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+  .ask:focus-visible { outline: 2px solid var(--primary-color, var(--vc-accent)); outline-offset: 1px; }
 `;
 
 // The mini card is a full card drawn compact: its detail button (top right, `zoom: false` removes it) switches it
@@ -97,6 +107,58 @@ export class VacuumMiniCard extends VacuumCard {
     this.dispatchEvent(new CustomEvent("iron-resize", { bubbles: true, composed: true }));
   }
 
+  // What the robot and its station ask for, in place of the status: which of the two it is, and its detail at a click
+  // (`maintenance_path`: the page it is followed on). Several of them: how many, and their list at a click.
+  _ask(dev) {
+    if (this._zoomed) return null;
+    const asks = this._attention(dev);
+    if (!asks.length) return null;
+    const [first] = asks;
+    if (asks.length > 1) return { action: "see_asks", text: this._t("to_see", { n: asks.length }), cls: first.cls };
+    const text = `${this._partName(first.part)} · ${first.text}`;
+    return this._maintenancePath() ? { action: "open_maintenance", text, cls: first.cls } : { entity: first.entity, text, cls: first.cls };
+  }
+
+  _partName(part) {
+    return this._t(part === "dock" ? "station" : "robot");
+  }
+
+  // A page of this Home Assistant only: a path, never an address.
+  _maintenancePath() {
+    const path = this._config.maintenance_path;
+    return typeof path === "string" && /^\/(?![/\\])/.test(path) ? path : "";
+  }
+
+  _openMaintenance() {
+    const path = this._maintenancePath();
+    if (!path) return;
+    window.history.pushState(null, "", path);
+    window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: false } }));
+  }
+
+  // The list, by robot and station; a line opens its entity and changes nothing.
+  _asksHtml() {
+    const asks = this._attention(this._dev);
+    const group = (part) => {
+      const rows = asks.filter((x) => x.part === part);
+      if (!rows.length) return "";
+      return `<div class="asks"><div class="k">${esc(this._partName(part))}</div>${rows
+        .map((x) => `<button class="ask ${x.cls}" data-entity="${esc(x.entity)}"><span class="dot"></span><span>${esc(x.text)}</span></button>`)
+        .join("")}</div>`;
+    };
+    return `<style>${DIALOG_STYLE}${ASKS_STYLE}
+  /* High enough for the whole list: the card grows under it. */
+  ha-card.dialog-open.tall { min-height: ${Math.min(560, 150 + 52 * asks.length)}px; }</style><div class="backdrop" data-action="confirm_backdrop">
+      <div class="modal" role="dialog" aria-modal="true" aria-label="${esc(this._t("consumables"))}">
+        ${group("robot")}${group("dock")}
+        <div class="modal-actions">
+          ${this._maintenancePath() ? `<button class="btn" data-action="open_maintenance"><span>${esc(this._t("consumables"))}</span></button>` : ""}
+          <button class="btn primary" data-action="confirm_ok"><span>${esc(this._t("close"))}</span></button>
+        </div>
+      </div>
+    </div>`;
+  }
+
   // The click never reaches the header or an action (stopped in _onClick). From the keyboard (Enter / Space: no
   // click count), the focus moves to the button that replaced this one, in the same place: preventScroll, the page
   // must not jump to it when the card grows or shrinks.
@@ -120,7 +182,7 @@ export class VacuumMiniCard extends VacuumCard {
     const rooms = this._roomPanel(dev);
     return `<style>${BASE_STYLE}${MINI_STYLE}${this._illustrated() ? BANNER_STYLE : ""}${accentStyle(dev, this._hass)}</style>
       <ha-card>
-        ${this._header(dev, status, "")}
+        ${this._header(dev, status, this._ask(dev) && this._config.show_subtitle !== false ? status?.text || "" : "")}
         <div class="content">
           ${this._illustrated() ? "" : this._pictureBlock(dev, status)}
           <div class="info">

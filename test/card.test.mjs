@@ -2178,3 +2178,42 @@ test("a setting opens its choices in the card and sends the one chosen (#155)", 
   assert.doesNotMatch(html(), /set_setting/);
   assert.equal(card._settingOf({ entity_id: "sensor.mode", state: "mop", attributes: { options: ["mop", "vacuum"] } }), null);
 });
+
+test("mini card: the pill tells the robot from its station, and opens what asks for a look (#176)", () => {
+  const SIDE = "sensor.aspirateur_brosse_laterale";
+  const DIRTY = "binary_sensor.station_eau_sale";
+  const mini = (changes = {}, config = {}) => {
+    const st = { ...states, "sensor.aspirateur_capteurs": { ...states["sensor.aspirateur_capteurs"], state: "25" } };
+    for (const [id, state] of Object.entries(changes)) st[id] = { ...st[id], state };
+    const hass = makeHass(st);
+    const card = new vc.VacuumMiniCard();
+    card.setConfig({ device: "saros", show_map: "never", ...config });
+    card.hass = hass;
+    const events = [];
+    card.dispatchEvent = (ev) => events.push(ev) > 0;
+    return { card, hass, events, pill: () => /<span class="chip clickable[^>]*>[\s\S]*?chip-text">([^<]*)/.exec(card.shadowRoot.innerHTML)?.[1], html: () => card.shadowRoot.innerHTML };
+  };
+  const calm = mini();
+  const status = calm.pill();
+  assert.doesNotMatch(status, /Robot ·|Dock ·|to check/);
+  // One of them: which it is, its detail at a click, the status under the title.
+  const robot = mini({ [SIDE]: "4" });
+  assert.match(robot.pill(), /^Robot · Side brush · 4/);
+  assert.match(robot.html(), new RegExp(`class="chip clickable warn"[^>]*data-entity="${SIDE}"`));
+  assert.match(robot.html(), new RegExp(`class="line2"[^>]*><span class="sub">${status}`));
+  assert.match(mini({ [DIRTY]: "on" }).pill(), /^Dock · Dirty water · Full/);
+  assert.equal(mini({ [SIDE]: "4" }, { show_consumables: false }).pill(), status);
+  // Several: their number, then the list by robot and station; a line opens its entity and calls nothing.
+  const both = mini({ [SIDE]: "4", [DIRTY]: "on" });
+  assert.equal(both.pill(), "2 to check");
+  click(both.card, { action: "see_asks" });
+  assert.match(both.html(), /class="k">Robot<[\s\S]*Side brush[\s\S]*class="k">Dock<[\s\S]*Dirty water/);
+  assert.doesNotMatch(both.html(), /data-action="(confirm_cancel|reset)"|data-action="open_maintenance"/);
+  click(both.card, { entity: DIRTY });
+  assert.equal(both.events.at(-1).detail.entityId, DIRTY);
+  assert.doesNotMatch(both.html(), /dialog-open/);
+  assert.equal(both.hass.calls.length, 0);
+  // A page of this Home Assistant only.
+  assert.match(mini({ [SIDE]: "4" }, { maintenance_path: "/maintenance" }).html(), /class="chip clickable warn"[^>]*data-action="open_maintenance"/);
+  for (const maintenance_path of ["https://example.com", "//example.com", "/\\example.com", "javascript:alert(1)", 3]) assert.doesNotMatch(mini({ [SIDE]: "4" }, { maintenance_path }).html(), /open_maintenance/, String(maintenance_path));
+});
